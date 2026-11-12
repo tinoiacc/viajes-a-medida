@@ -501,3 +501,67 @@ Content-Type: application/json
 Authorization: Bearer {{login.response.body.token}}
 
 { "estado": "PROPUESTA_ENVIADA" }
+
+################ HU-09: MANTENIMIENTO DEL CATÁLOGO ################
+# Con el seed recién corrido: el servicio 1 es "Hotel Altos del Valle" y su tarifa es la 1.
+
+### Crit. 2: listado con el estado de cada servicio (Vigente, Vencido o Baja)
+GET {{api}}/servicios/mantenimiento
+Authorization: Bearer {{login.response.body.token}}
+
+### Listado filtrado por proveedor y destino
+GET {{api}}/servicios/mantenimiento?idProveedor=1&idDestino=1
+Authorization: Bearer {{login.response.body.token}}
+
+### Crit. 1: editar el monto de la tarifa 1 (160 → 175)
+PATCH {{api}}/tarifas/1
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{ "montoNeto": 175, "vigenciaDesde": "2026-11-01", "vigenciaHasta": "2027-03-31" }
+
+### Crit. 1: fin de vigencia anterior al inicio → 400
+PATCH {{api}}/tarifas/1
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{ "montoNeto": 175, "vigenciaDesde": "2026-11-01", "vigenciaHasta": "2026-10-01" }
+
+### Crit. 1: tarifa que no existe → 404
+PATCH {{api}}/tarifas/9999
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{ "montoNeto": 175, "vigenciaDesde": "2026-11-01", "vigenciaHasta": "2027-03-31" }
+
+### Crit. 2: vigencia que ya pasó → el servicio 1 queda "Vencido" y el armado no lo usa
+PATCH {{api}}/tarifas/1
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{ "montoNeto": 175, "vigenciaDesde": "2026-01-01", "vigenciaHasta": "2026-06-30" }
+
+### Volver la tarifa 1 a su valor original
+PATCH {{api}}/tarifas/1
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{ "montoNeto": 160, "vigenciaDesde": "2026-11-01", "vigenciaHasta": "2027-03-31" }
+
+### Crit. 3: dar de baja el servicio 1 → queda "Baja"
+PATCH {{api}}/servicios/1/estado
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{ "activo": false }
+
+### Crit. 3: ya no figura entre los disponibles (autocompletado de la carga)
+GET {{api}}/servicios?idProveedor=1&idDestino=1
+Authorization: Bearer {{login.response.body.token}}
+
+### Reactivar el servicio 1
+PATCH {{api}}/servicios/1/estado
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{ "activo": true }

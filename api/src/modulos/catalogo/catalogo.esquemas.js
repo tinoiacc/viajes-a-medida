@@ -50,3 +50,29 @@ export const esquemaImportacion = z.object({
   contenido: z.string({ message: 'Falta el contenido del archivo' })
     .min(1, { message: 'El archivo está vacío' }),
 });
+
+// ---------- HU-09: mantenimiento del catálogo ----------
+
+export const parametroId = z.object({
+  id: z.coerce.number().int().positive({ message: 'Identificador inválido' }),
+});
+
+// Filtros del listado de mantenimiento (los dos son opcionales)
+export const filtroMantenimiento = z.object({
+  idProveedor: z.coerce.number().int().positive().optional(),
+  idDestino: z.coerce.number().int().positive().optional(),
+});
+
+// Criterio 1: edición de la tarifa y de su vigencia (mismas reglas que en la carga)
+export const esquemaEdicionTarifa = z
+  .object({
+    montoNeto: camposServicio.montoNeto,
+    vigenciaDesde: camposServicio.vigenciaDesde,
+    vigenciaHasta: camposServicio.vigenciaHasta,
+  })
+  .refine(vigenciaValida, mensajeVigencia);
+
+// Criterio 3: dar de baja un servicio (activo: false) o reactivarlo (activo: true)
+export const esquemaEstadoServicio = z.object({
+  activo: z.boolean({ message: 'Indique si el servicio queda activo' }),
+});

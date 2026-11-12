@@ -8,10 +8,11 @@ import { ensamblar, ErrorEnsamblaje } from './motorEnsamblaje.js';
 // Los adicionales no se ensamblan: los agrega el agente al ajustar la propuesta
 const TIPOS_ENSAMBLADOS = ['Alojamiento', 'Traslado', 'Excursion'];
 
-// Servicios de un destino con tarifa vigente durante todo el tramo (la última cargada)
+// Servicios activos de un destino con tarifa vigente durante todo el tramo (la última cargada).
+// HU-09: los vencidos quedan afuera por la vigencia y los dados de baja, por el campo activo
 async function catalogoDelTramo(tramo) {
   const servicios = await prisma.servicio.findMany({
-    where: { idDestino: tramo.idDestino, tipo: { in: TIPOS_ENSAMBLADOS } },
+    where: { idDestino: tramo.idDestino, tipo: { in: TIPOS_ENSAMBLADOS }, activo: true },
     include: {
       tarifas: {
         where: { vigenciaDesde: { lte: tramo.fechaDesde }, vigenciaHasta: { gte: tramo.fechaHasta } },
@@ -79,4 +80,4 @@ export async function generarOpciones(idSolicitud) {
   }
 
   return { ...(await obtenerSolicitud(idSolicitud)), avisos: resultado.avisos };
-}
+}

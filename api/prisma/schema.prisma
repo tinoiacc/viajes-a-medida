@@ -54,9 +54,10 @@ model Servicio {
   id              Int               @id @default(autoincrement())
   idProveedor     Int               @map("id_proveedor")
   idDestino       Int               @map("id_destino")
-  tipo            String            @db.VarChar(15) // Alojamiento | Traslado | Excursion
+  tipo            String            @db.VarChar(15) // Alojamiento | Traslado | Excursion | Adicional
   nombre          String            @db.VarChar(150)
   categoria       String?           @db.VarChar(10)
+  activo          Boolean           @default(true) // HU-09: false = dado de baja
   proveedor       Proveedor         @relation(fields: [idProveedor], references: [id])
   destino         Destino           @relation(fields: [idDestino], references: [id])
   tarifas         Tarifa[]

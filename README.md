@@ -16,6 +16,7 @@ El cliente de una agencia de viajes minorista carga su pedido con un asistente p
 | Cliente | Ver el estado y, cuando la propuesta está validada, las opciones con su precio | HU-05, HU-06 |
 | Agente | Ingresar con correo y contraseña | HU-07 |
 | Agente | Cargar el catálogo a mano o importando la plantilla estándar (CSV) | HU-08 |
+| Agente | Mantener el catálogo: editar la tarifa y la vigencia, ver los servicios vencidos y dar de baja o reactivar un servicio | HU-09 |
 | Agente | Ver las solicitudes, filtrarlas por estado y abrir su detalle | HU-10 |
 | Agente | Armar las opciones automáticamente y ver el desglose del precio | HU-11, HU-12 |
 | Agente | Cargar el aéreo, reemplazar, agregar o quitar servicios, descartar opciones y validar la propuesta | HU-13, HU-14 |
@@ -113,6 +114,7 @@ Las tarifas tienen vigencia **del 1 de noviembre de 2026 al 31 de marzo de 2027*
 3. **Agente:** cargar un aéreo, reemplazar un hotel, agregar la asistencia al viajero y **Validar y enviar propuesta**.
 4. **Cliente:** *Consultá tu solicitud* con el código y el apellido: aparecen las opciones.
 5. **Agente:** pestaña *Catálogo* → cargar un servicio a mano e importar `datos-demo/proveedor_lagos.csv`.
+6. **Agente:** pestaña *Catálogo* → *Mantenimiento* → editar una tarifa, poner una vigencia que ya pasó para verlo como *Vencido* y dar de baja un servicio: ninguno de los dos vuelve a aparecer al armar opciones.
 
 ## Correo electrónico
 
@@ -134,7 +136,7 @@ Las tarifas tienen vigencia **del 1 de noviembre de 2026 al 31 de marzo de 2027*
 
 ## Pruebas
 
-**Pruebas automáticas** de la máquina de estados y de los motores de precios y de ensamblaje (31 pruebas):
+**Pruebas automáticas** de la máquina de estados, de los motores de precios y de ensamblaje y del mantenimiento del catálogo (43 pruebas):
 
 ```bash
 cd api

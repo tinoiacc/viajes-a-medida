@@ -118,6 +118,7 @@ export async function listarAlternativas(idOpcion, idLinea) {
       tipo: linea.servicio.tipo,
       idDestino: linea.servicio.idDestino,
       id: { not: linea.idServicio },
+      activo: true, // HU-09, crit. 3: los dados de baja no se ofrecen
     },
     include: { proveedor: true },
     orderBy: { nombre: 'asc' },
@@ -148,6 +149,7 @@ export async function reemplazarServicio(idOpcion, idLinea, idServicioNuevo) {
 
   const nuevo = await prisma.servicio.findUnique({ where: { id: idServicioNuevo } });
   if (!nuevo) throw new ErrorHttp(404, 'El servicio no existe');
+  if (!nuevo.activo) throw new ErrorHttp(409, 'El servicio fue dado de baja');
   if (nuevo.tipo !== linea.servicio.tipo || nuevo.idDestino !== linea.servicio.idDestino) {
     throw new ErrorHttp(409, 'El reemplazo debe ser del mismo tipo y del mismo destino');
   }
@@ -179,6 +181,7 @@ export async function agregarServicio(idOpcion, { idServicio, cantidad }) {
 
   const servicio = await prisma.servicio.findUnique({ where: { id: idServicio } });
   if (!servicio) throw new ErrorHttp(404, 'El servicio no existe');
+  if (!servicio.activo) throw new ErrorHttp(409, 'El servicio fue dado de baja');
   if (!AGREGABLES.includes(servicio.tipo)) {
     throw new ErrorHttp(409, 'Solo se agregan excursiones y adicionales; el alojamiento y el traslado se reemplazan');
   }
@@ -233,7 +236,7 @@ export async function listarAgregables(idOpcion) {
 
   for (const tramo of opcion.solicitud.destinos) {
     const servicios = await prisma.servicio.findMany({
-      where: { idDestino: tramo.idDestino, tipo: { in: AGREGABLES } },
+      where: { idDestino: tramo.idDestino, tipo: { in: AGREGABLES }, activo: true },
       include: { proveedor: true, destino: true },
       orderBy: [{ tipo: 'asc' }, { nombre: 'asc' }],
     });
@@ -254,4 +257,4 @@ export async function listarAgregables(idOpcion) {
     }
   }
   return resultado;
-}
+}

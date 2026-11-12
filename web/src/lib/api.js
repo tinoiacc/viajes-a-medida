@@ -76,5 +76,15 @@ export function apiAgente(token, alExpirar) {
     cargarServicio: (datos) => llamar('/servicios', { metodo: 'POST', cuerpo: datos }),
     importar: (idProveedor, contenido) =>
       llamar('/servicios/importar', { metodo: 'POST', cuerpo: { idProveedor, contenido } }),
+    // HU-09: mantenimiento del catálogo
+    mantenimiento: (idProveedor, idDestino) => {
+      const filtros = new URLSearchParams();
+      if (idProveedor) filtros.set('idProveedor', idProveedor);
+      if (idDestino) filtros.set('idDestino', idDestino);
+      return llamar(`/servicios/mantenimiento?${filtros}`);
+    },
+    editarTarifa: (idTarifa, datos) => llamar(`/tarifas/${idTarifa}`, { metodo: 'PATCH', cuerpo: datos }),
+    cambiarEstadoServicio: (idServicio, activo) =>
+      llamar(`/servicios/${idServicio}/estado`, { metodo: 'PATCH', cuerpo: { activo } }),
   };
-}
+}

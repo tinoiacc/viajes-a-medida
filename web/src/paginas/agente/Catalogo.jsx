@@ -3,6 +3,7 @@ import { api } from '../../lib/api.js';
 import { useSesion } from '../../lib/sesion.jsx';
 import { estrellas, formatearFecha, plural } from '../../lib/formato.js';
 import { Campo } from '../../componentes/Campo.jsx';
+import { Mantenimiento } from './Mantenimiento.jsx';
 
 const TIPOS = [['Alojamiento', 'Alojamiento'], ['Traslado', 'Traslado'], ['Excursion', 'Excursión'], ['Adicional', 'Adicional']];
 const AYUDA_TARIFA = {
@@ -19,7 +20,7 @@ const PLANTILLA =
   'tipo,destino,servicio,categoria,tarifa_neta,moneda,base,vigencia_desde,vigencia_hasta\n' +
   'Alojamiento,San Carlos de Bariloche,Hotel de ejemplo,4,150.00,USD,2,2026-11-01,2027-03-31\n';
 
-// HU-08: carga del catálogo, a mano o con la plantilla estándar
+// HU-08: carga del catálogo, a mano o con la plantilla estándar. HU-09: su mantenimiento
 export function Catalogo() {
   const { agente } = useSesion();
   const [vista, setVista] = useState('manual');
@@ -43,11 +44,14 @@ export function Catalogo() {
         <button type="button" className={vista === 'importar' ? 'active' : ''} onClick={() => setVista('importar')}>
           Importar CSV
         </button>
+        <button type="button" className={vista === 'mantenimiento' ? 'active' : ''} onClick={() => setVista('mantenimiento')}>
+          Mantenimiento
+        </button>
       </div>
       {error && <p className="alerta alerta-error">{error}</p>}
-      {vista === 'manual'
-        ? <CargaManual agente={agente} proveedores={proveedores} destinos={destinos} />
-        : <ImportarCsv agente={agente} proveedores={proveedores} />}
+      {vista === 'manual' && <CargaManual agente={agente} proveedores={proveedores} destinos={destinos} />}
+      {vista === 'importar' && <ImportarCsv agente={agente} proveedores={proveedores} />}
+      {vista === 'mantenimiento' && <Mantenimiento agente={agente} proveedores={proveedores} destinos={destinos} />}
     </>
   );
 }
@@ -318,4 +322,4 @@ function ImportarCsv({ agente, proveedores }) {
       )}
     </form>
   );
-}
+}
