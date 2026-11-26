@@ -1,33 +1,30 @@
-import { NavLink, Route, Routes } from 'react-router';
+import { NavLink, Outlet } from 'react-router';
 import { useSesion } from '../../lib/sesion.jsx';
 import { LoginAgente } from './LoginAgente.jsx';
-import { ListaSolicitudes } from './ListaSolicitudes.jsx';
-import { DetalleSolicitud } from './DetalleSolicitud.jsx';
-import { Catalogo } from './Catalogo.jsx';
 
 // HU-07: sin sesión iniciada, el panel muestra el ingreso
 export function PanelAgente() {
-  const { sesion, cerrarSesion } = useSesion();
+  const { sesion, cerrarSesion, agente } = useSesion();
   if (!sesion) return <LoginAgente />;
+
+  // Avisa a la API para que el token deje de valer, y después cierra la sesión acá
+  const salir = () => agente.salir().catch(() => {}).finally(cerrarSesion);
 
   return (
     <section>
       <div className="barra-panel">
         <nav className="pestanas">
-          <NavLink to="/agente" end>Solicitudes</NavLink>
-          <NavLink to="/agente/catalogo">Catálogo</NavLink>
+          <NavLink to="/agente" end viewTransition>Solicitudes</NavLink>
+          <NavLink to="/agente/catalogo" viewTransition>Catálogo</NavLink>
         </nav>
         <div className="sesion-agente">
           <span className="texto-suave">{sesion.usuario.nombre}</span>
-          <button type="button" className="boton boton-secundario boton-chico" onClick={cerrarSesion}>Salir</button>
+          <button type="button" className="boton boton-secundario boton-chico" onClick={salir}>Salir</button>
         </div>
       </div>
 
-      <Routes>
-        <Route index element={<ListaSolicitudes />} />
-        <Route path="solicitudes/:id" element={<DetalleSolicitud />} />
-        <Route path="catalogo" element={<Catalogo />} />
-      </Routes>
+      {/* La pantalla del panel que corresponda (ver rutas.jsx) */}
+      <Outlet />
     </section>
   );
-}
+}

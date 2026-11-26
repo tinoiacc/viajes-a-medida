@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "test": "vitest run",
+    "agente": "node prisma/agente.js",
     "postinstall": "prisma generate",
     "dev": "nodemon src/server.js",
     "start": "node src/server.js"

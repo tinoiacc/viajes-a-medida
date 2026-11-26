@@ -1,213 +1,756 @@
+/* =========================================================================
+   Valenti Viajes — estilos
+   Estética del Instagram @valentiviajes: bloques de color plano en pares de
+   alto contraste (azul / amarillo / crema), títulos gruesos en mayúsculas,
+   acentos en pincel y el avión del logo como ícono. Sin negro ni grises.
+   ========================================================================= */
+
 :root {
-  --color-primario: #24768f;
-  --color-primario-oscuro: #1b5f74;
-  --color-primario-suave: #dcecf3;
-  --color-fondo: #edf4f7;
-  --color-superficie: #ffffff;
-  --color-borde: #d6e4eb;
-  --color-texto: #1f2a33;
-  --color-texto-suave: #5b6873;
-  --color-error: #b42318;
-  --color-error-suave: #fdecea;
-  --color-exito: #1e7b4a;
-  --color-exito-suave: #e6f4ec;
-  --color-aviso: #8a5a00;
-  --color-aviso-suave: #fff4d6;
-  --radio: 12px;
-  --sombra: 0 1px 2px rgba(16, 24, 40, 0.06);
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  color: var(--color-texto);
-  background: var(--color-fondo);
+  /* Paleta de la marca */
+  --azul: #00558e;
+  --azul-hondo: #003f6a; /* hover y sombras de los botones azules */
+  --azul-velo: rgba(0, 85, 142, 0.14); /* bordes finos y separadores */
+  --azul-tenue: #dfeaf2; /* fondos suaves de avisos informativos */
+  --amarillo: #fcc149;
+  --amarillo-hondo: #e9a72a; /* hover y sombras de los botones amarillos */
+  --amarillo-tenue: #fff1cf;
+  --crema: #f3efea;
+  --crema-hondo: #e9e1d6;
+  --papel: #fffcf7; /* fondo de las tarjetas: blanco cálido */
+  --coral: #c2452d; /* solo para errores y bajas */
+  --coral-tenue: #fbe4dd;
+
+  /* Texto */
+  --texto: var(--azul);
+  --texto-suave: rgba(0, 85, 142, 0.72);
+
+  /* Tipografías */
+  --fuente: 'Nunito', system-ui, 'Segoe UI', sans-serif;
+  --fuente-pincel: 'Caveat Brush', 'Segoe Print', cursive;
+
+  /* Formas */
+  --radio: 24px;
+  --radio-chico: 14px;
+  --sombra: 0 14px 30px -18px rgba(0, 63, 106, 0.45);
+  --sombra-alta: 0 24px 40px -20px rgba(0, 63, 106, 0.55);
+
+  font-family: var(--fuente);
+  color: var(--texto);
+  background: var(--crema);
+  -webkit-font-smoothing: antialiased;
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; }
-h1 { font-size: 1.6rem; margin: 0 0 1rem; }
-h2 { font-size: 1.15rem; margin: 1.25rem 0 0.5rem; }
+html { scroll-behavior: smooth; }
+body { margin: 0; line-height: 1.5; }
+::selection { background: var(--amarillo); color: var(--azul); }
+
+/* Títulos: sans serif muy gruesa, redondeada y en mayúsculas */
+h1, h2, h3 { font-weight: 900; text-transform: uppercase; letter-spacing: 0.01em; line-height: 1.08; }
+h1 { font-size: clamp(1.8rem, 3.4vw, 2.5rem); margin: 0 0 1rem; }
+h2 { font-size: clamp(1.2rem, 2.2vw, 1.5rem); margin: 1.5rem 0 0.6rem; }
 h2:first-child { margin-top: 0; }
 h3 { font-size: 1rem; margin: 0 0 0.5rem; }
-a { color: var(--color-primario); }
+a { color: var(--azul); font-weight: 700; }
+p { margin: 0 0 0.75rem; }
 
-/* Estructura */
-.contenedor { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
-.encabezado { background: var(--color-primario); }
-.encabezado-interno { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; flex-wrap: wrap; }
-.marca { font-weight: 700; font-size: 1.1rem; color: #fff; text-decoration: none; }
-.navegacion { display: flex; gap: 4px; flex-wrap: wrap; }
-.navegacion { align-items: center; }
-.navegacion a { padding: 8px 14px; border: 1px solid rgba(255, 255, 255, 0.45); border-radius: 999px; color: rgba(255, 255, 255, 0.9); text-decoration: none; }
-.navegacion a:hover { border-color: #fff; color: #fff; background: rgba(255, 255, 255, 0.1); }
-.navegacion a.active { background: rgba(255, 255, 255, 0.2); border-color: #fff; color: #fff; font-weight: 600; }
-/* El ingreso de agentes se distingue de las opciones del cliente */
-.navegacion a.nav-agentes { margin-left: 8px; background: #fff; border-color: #fff; color: var(--color-primario); font-weight: 600; }
-.navegacion a.nav-agentes:hover, .navegacion a.nav-agentes.active { background: var(--color-primario-suave); border-color: var(--color-primario-suave); color: var(--color-primario-oscuro); }
-.contenido { padding-top: 24px; padding-bottom: 48px; }
-.pie { text-align: center; color: var(--color-texto-suave); font-size: 0.85rem; padding: 24px 16px; }
-.tarjeta { background: var(--color-superficie); border: 1px solid var(--color-borde); border-radius: var(--radio); padding: 24px; box-shadow: var(--sombra); }
-.centrada { max-width: 560px; margin: 0 auto; text-align: center; }
-.texto-suave { color: var(--color-texto-suave); }
-
-/* Botones */
-.boton { display: inline-block; background: var(--color-primario); color: #fff; border: 1px solid var(--color-primario); border-radius: 999px; padding: 10px 20px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
-.boton:hover { background: var(--color-primario-oscuro); }
-.boton:disabled { opacity: 0.5; cursor: not-allowed; }
-.boton-secundario { background: var(--color-superficie); color: var(--color-primario); }
-.boton-secundario:hover { background: var(--color-primario-suave); }
-.boton-enlace { background: none; border: none; color: var(--color-error); padding: 0; margin-top: 4px; cursor: pointer; font: inherit; }
-
-/* Formularios */
-.campo { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; flex: 1; min-width: 160px; }
-.campo-etiqueta { font-weight: 600; font-size: 0.9rem; }
-.campo input, .campo select { font: inherit; padding: 10px 12px; border: 1px solid var(--color-borde); border-radius: 8px; background: #fff; }
-.campo input:focus, .campo select:focus { outline: 2px solid var(--color-primario); outline-offset: 1px; }
-.campo-ayuda { font-size: 0.82rem; color: var(--color-texto-suave); }
-.campo-error { font-size: 0.85rem; color: var(--color-error); margin: 0; }
-.fila { display: flex; gap: 16px; flex-wrap: wrap; }
-.tramo { border: 1px solid var(--color-borde); border-radius: var(--radio); padding: 12px 16px; margin: 0 0 14px; }
-.tramo legend { font-weight: 600; padding: 0 6px; }
-.casilla { display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; }
-.casilla input { margin-top: 4px; }
-
-/* Asistente */
-.pasos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; list-style: none; padding: 0; margin: 0 0 20px; }
-.paso { text-align: center; padding: 8px; border-radius: 999px; border: 1px solid var(--color-borde); color: var(--color-texto-suave); font-size: 0.9rem; background: var(--color-superficie); }
-.paso.hecho { background: var(--color-primario-suave); color: var(--color-primario); border-color: transparent; }
-.paso.actual { background: var(--color-primario); color: #fff; border-color: var(--color-primario); font-weight: 600; }
-.asistente { display: grid; grid-template-columns: 1fr 280px; gap: 20px; align-items: start; }
-.resumen dl, .detalle { margin: 0; }
-.resumen dt, .detalle dt { font-size: 0.8rem; color: var(--color-texto-suave); margin-top: 10px; }
-.resumen dd, .detalle dd { margin: 2px 0 0; }
-.acciones { display: flex; justify-content: space-between; gap: 12px; margin-top: 20px; }
-.deslizador { margin-bottom: 20px; }
-.deslizador input { width: 100%; accent-color: var(--color-primario); }
-.deslizador-extremos { display: flex; justify-content: space-between; gap: 8px; font-size: 0.82rem; color: var(--color-texto-suave); }
-.deslizador-extremos strong { color: var(--color-primario); }
-.codigo { font-size: 2rem; font-weight: 700; letter-spacing: 0.08em; color: var(--color-primario); margin: 8px 0 16px; }
-
-/* Alertas y estados */
-.alerta { padding: 12px 16px; border-radius: 8px; margin: 12px 0; }
-.alerta-error { background: var(--color-error-suave); color: var(--color-error); }
-.alerta-info { background: var(--color-primario-suave); color: var(--color-primario-oscuro); }
-.estado { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; background: var(--color-primario-suave); color: var(--color-primario); }
-.estado-EN_ARMADO { background: var(--color-aviso-suave); color: var(--color-aviso); }
-.estado-PROPUESTA_ENVIADA { background: var(--color-exito-suave); color: var(--color-exito); }
-.estado-DESESTIMADA { background: var(--color-error-suave); color: var(--color-error); }
-
-/* Inicio */
-.portada { text-align: center; padding: 24px 0 32px; }
-.portada p { max-width: 560px; margin: 0 auto; }
-.opciones-inicio { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
-.opciones-inicio .tarjeta { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
-
-/* Seguimiento */
-.formulario-consulta { max-width: 480px; margin: 0 auto; }
-.cabecera-solicitud { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-/* Avance de la solicitud: las etapas cumplidas, la actual y las que faltan */
-.estado-solicitud { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-.estado-solicitud p { margin: 0; font-size: 0.85rem; }
-.linea-estados { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; list-style: none; margin: 0; padding: 0; font-size: 0.82rem; color: var(--color-texto-suave); }
-.linea-estados li { display: flex; align-items: center; gap: 6px; }
-.linea-estados li + li::before { content: ''; width: 24px; height: 2px; background: var(--color-borde); }
-.linea-estados li.hecho::before, .linea-estados li.actual::before { background: var(--color-primario); }
-.linea-estados .punto { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--color-borde); background: var(--color-superficie); }
-.linea-estados .hecho { color: var(--color-primario); }
-.linea-estados .hecho .punto { background: var(--color-primario); border-color: var(--color-primario); }
-.linea-estados .actual { color: var(--color-texto); font-weight: 600; }
-.linea-estados .actual .punto { background: var(--color-primario); border-color: var(--color-primario); box-shadow: 0 0 0 3px var(--color-primario-suave); }
-.opciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 16px 0; }
-.tarjeta-opcion { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
-.opcion-numero { font-size: 0.8rem; font-weight: 600; color: var(--color-primario); text-transform: uppercase; letter-spacing: 0.04em; }
-.lista-servicios { margin: 0; padding-left: 18px; color: var(--color-texto-suave); font-size: 0.9rem; }
-.precio { font-size: 1.5rem; font-weight: 700; margin: 4px 0 0; }
-.detalle-servicios { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-.detalle-servicios td { padding: 6px 0; border-top: 1px solid var(--color-borde); vertical-align: top; }
-.nota { font-size: 0.82rem; color: var(--color-texto-suave); font-style: italic; }
-/* Opción elegida y contacto con la agencia */
-.acciones-opcion { display: flex; gap: 8px; flex-wrap: wrap; }
-.tarjeta-opcion.elegida { border-color: var(--color-primario); box-shadow: 0 0 0 2px var(--color-primario-suave); }
-.contacto { margin: 8px 0 16px; }
-.contacto-fila { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
-.mensaje-predeterminado { flex: 1; min-width: 260px; margin: 0; padding: 12px 16px; background: var(--color-fondo); border: 1px solid var(--color-borde); border-radius: 8px; white-space: pre-wrap; font: inherit; font-size: 0.92rem; }
-.contacto-telefono { display: flex; flex-direction: column; gap: 8px; min-width: 220px; }
-.contacto-telefono .numero { font-size: 1.25rem; font-weight: 700; color: var(--color-primario); text-decoration: none; }
-.contacto-telefono .boton { text-align: center; }
-
-/* Pantallas angostas (celular) */
-@media (max-width: 760px) {
-  .asistente { grid-template-columns: 1fr; }
-  .pasos { grid-template-columns: repeat(2, 1fr); }
-  .estado-solicitud { align-items: flex-start; }
+/* Acento manuscrito tipo pincel (siempre en amarillo, sobre azul) */
+.pincel {
+  display: inline-block;
+  font-family: var(--fuente-pincel);
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--amarillo);
+  transform: rotate(-3deg);
 }
 
-/* Textos largos y comentarios */
-.campo textarea { font: inherit; padding: 10px 12px; border: 1px solid var(--color-borde); border-radius: 8px; resize: vertical; }
+/* El avión del logo como ícono: se pinta con el color del texto */
+.icono-avion {
+  display: inline-block;
+  width: 1.15em;
+  height: 1.1em;
+  background: currentColor;
+  -webkit-mask: url('/avion-sello.png') center / contain no-repeat;
+  mask: url('/avion-sello.png') center / contain no-repeat;
+  vertical-align: -0.15em;
+  flex-shrink: 0;
+}
+
+/* ---------- Estructura ---------- */
+/* dvh: el alto real de la pantalla, aunque el celular muestre u oculte la barra de direcciones */
+.app { min-height: 100dvh; display: flex; flex-direction: column; }
+.contenedor { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+.contenido { flex: 1; padding-top: 28px; padding-bottom: 64px; }
+.texto-suave { color: var(--texto-suave); }
+.centrada { max-width: 560px; margin: 0 auto; text-align: center; }
+
+/* Las pantallas entran con un leve deslizamiento */
+.contenido > * { animation: aparecer 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.contenido > *:nth-child(2) { animation-delay: 0.08s; }
+.contenido > *:nth-child(3) { animation-delay: 0.16s; }
+.contenido > *:nth-child(4) { animation-delay: 0.24s; }
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- Encabezado ---------- */
+.encabezado {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(243, 239, 234, 0.9);
+  backdrop-filter: blur(10px);
+  border-bottom: 2px solid var(--azul-velo);
+}
+.encabezado-interno { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 76px; flex-wrap: wrap; }
+.marca { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.marca-v { height: 46px; width: auto; transition: transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.marca:hover .marca-v { transform: rotate(-8deg) scale(1.06); }
+.marca-texto { height: 36px; width: auto; }
+.navegacion { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.navegacion a {
+  padding: 9px 16px;
+  border-radius: 999px;
+  color: var(--azul);
+  font-size: 0.8rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s;
+}
+.navegacion a:hover { background: var(--amarillo-tenue); }
+.navegacion a.active { background: var(--azul); color: var(--crema); }
+
+/* ---------- Pie ---------- */
+.pie { margin-top: auto; background: var(--azul); color: var(--crema); border-radius: 40px 40px 0 0; }
+.pie-interno { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding-top: 36px; padding-bottom: 36px; }
+.pie-marca { display: flex; flex-direction: column; gap: 2px; }
+.pie-nombre { font-weight: 900; font-size: 1.4rem; text-transform: uppercase; letter-spacing: 0.02em; }
+.pie-nombre .icono-avion { color: var(--amarillo); margin-right: 8px; }
+.pie .pincel { font-size: 1.5rem; }
+.pie-datos { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; font-weight: 700; }
+.pie-datos a { color: var(--amarillo); text-decoration: none; }
+.pie-datos a:hover { text-decoration: underline; }
+.pie-datos a.pie-agentes { margin-top: 6px; color: var(--crema); font-size: 0.75rem; font-weight: 600; }
+
+/* ---------- Botones ---------- */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border: 2px solid var(--azul);
+  border-radius: 999px;
+  background: var(--azul);
+  color: var(--crema);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--azul-hondo);
+  transition: transform 0.15s, box-shadow 0.15s, background 0.2s, color 0.2s;
+}
+.boton:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--azul-hondo); }
+.boton:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--azul-hondo); }
+.boton:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.boton:focus-visible, .navegacion a:focus-visible { outline: 3px solid var(--amarillo); outline-offset: 3px; }
+.boton-secundario { background: transparent; color: var(--azul); box-shadow: 0 4px 0 var(--azul-velo); }
+.boton-secundario:hover { background: var(--papel); box-shadow: 0 6px 0 var(--azul-velo); }
+.boton-secundario:active { box-shadow: 0 1px 0 var(--azul-velo); }
+.boton-amarillo { background: var(--amarillo); border-color: var(--amarillo); color: var(--azul); box-shadow: 0 4px 0 var(--amarillo-hondo); }
+.boton-amarillo:hover { box-shadow: 0 6px 0 var(--amarillo-hondo); }
+.boton-amarillo:active { box-shadow: 0 1px 0 var(--amarillo-hondo); }
+/* Contorno crema, para usar sobre fondos azules */
+.boton-claro { background: transparent; border-color: var(--crema); color: var(--crema); box-shadow: none; }
+.boton-claro:hover { background: var(--crema); color: var(--azul); box-shadow: none; }
+.boton-chico { padding: 7px 15px; font-size: 0.75rem; box-shadow: 0 3px 0 var(--azul-hondo); }
+.boton-secundario.boton-chico { box-shadow: 0 3px 0 var(--azul-velo); }
+.boton-peligro { background: transparent; color: var(--coral); border-color: var(--coral); box-shadow: 0 3px 0 var(--coral-tenue); }
+.boton-peligro:hover { background: var(--coral-tenue); box-shadow: 0 5px 0 var(--coral-tenue); }
+.boton-enlace { background: none; border: none; color: var(--coral); padding: 0; margin-top: 4px; cursor: pointer; font: inherit; font-weight: 800; }
+.boton-enlace:hover { text-decoration: underline; }
+.boton-enlace.enlace { color: var(--azul); }
+
+/* ---------- Tarjetas y bloques ---------- */
+.tarjeta { background: var(--papel); border: 2px solid var(--crema-hondo); border-radius: var(--radio); padding: 28px; box-shadow: var(--sombra); }
+
+/* Banda de título de las pantallas del cliente: azul con acento amarillo */
+.banda {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 24px;
+  padding: 32px 36px;
+  border-radius: var(--radio);
+  background: var(--azul);
+  color: var(--crema);
+}
+.banda > * { position: relative; z-index: 1; } /* el texto queda por encima de la marca de agua */
+.banda h1 { margin: 0; font-size: clamp(1.9rem, 4vw, 2.9rem); }
+.banda h1 .pincel { font-size: 1.15em; margin-left: 6px; }
+.banda p { margin: 10px 0 0; color: var(--crema); opacity: 0.85; }
+.banda::after {
+  content: '';
+  position: absolute;
+  right: -30px;
+  bottom: -40px;
+  width: 170px;
+  height: 160px;
+  background: var(--azul-hondo);
+  -webkit-mask: url('/avion-sello.png') center / contain no-repeat;
+  mask: url('/avion-sello.png') center / contain no-repeat;
+  transform: rotate(-12deg);
+}
+
+/* ---------- Formularios ---------- */
+.campo { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; flex: 1; min-width: 160px; }
+.campo-etiqueta { font-weight: 900; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.07em; }
+.campo input, .campo select, .campo textarea, .filtro select {
+  font: inherit;
+  color: var(--azul);
+  padding: 11px 14px;
+  border: 2px solid var(--azul-velo);
+  border-radius: var(--radio-chico);
+  background: var(--papel);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.campo textarea { resize: vertical; }
+.campo input::placeholder, .campo textarea::placeholder { color: rgba(0, 85, 142, 0.45); }
+.campo input:focus, .campo select:focus, .campo textarea:focus, .filtro select:focus {
+  outline: none;
+  border-color: var(--azul);
+  box-shadow: 0 0 0 4px rgba(252, 193, 73, 0.55);
+}
+.campo input[type='file'] { padding: 9px; background: var(--crema); border-style: dashed; cursor: pointer; }
+.campo input[type='file']::file-selector-button {
+  margin-right: 12px; padding: 6px 14px; border: none; border-radius: 999px;
+  background: var(--azul); color: var(--crema); font: inherit; font-weight: 800; cursor: pointer;
+}
+.campo-ayuda { font-size: 0.82rem; color: var(--texto-suave); }
+.campo-error { font-size: 0.85rem; font-weight: 700; color: var(--coral); margin: 0; }
+.fila { display: flex; gap: 16px; flex-wrap: wrap; }
+.tramo { border: 2px dashed var(--azul-velo); border-radius: var(--radio); padding: 14px 18px 4px; margin: 0 0 16px; }
+.tramo legend {
+  padding: 3px 12px; border-radius: 999px; background: var(--amarillo); color: var(--azul);
+  font-weight: 900; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.07em;
+}
+.casilla { display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; cursor: pointer; }
+.casilla input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--azul); flex-shrink: 0; }
+.grupo-opciones { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Las casillas y botones de opción del asistente se ven como fichas */
+.grupo-opciones .casilla {
+  margin-top: 4px; padding: 8px 14px; border: 2px solid var(--azul-velo); border-radius: 999px;
+  background: var(--papel); font-weight: 700; transition: border-color 0.2s, background 0.2s;
+}
+.grupo-opciones .casilla input { margin-top: 2px; }
+.grupo-opciones .casilla:hover { border-color: var(--azul); }
+.grupo-opciones .casilla:has(input:checked) { border-color: var(--azul); background: var(--amarillo-tenue); }
+
+/* ---------- Asistente ---------- */
+.pasos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; list-style: none; padding: 0; margin: 0 0 24px; }
+.paso {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 10px 8px; border-radius: 999px; border: 2px solid var(--azul-velo); background: var(--papel);
+  color: var(--texto-suave); font-size: 0.75rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; text-align: center;
+  transition: background 0.3s, color 0.3s;
+}
+.paso.hecho { background: var(--amarillo); border-color: var(--amarillo); color: var(--azul); }
+.paso.actual { background: var(--azul); border-color: var(--azul); color: var(--crema); box-shadow: 0 4px 0 var(--azul-hondo); }
+.paso.actual::before {
+  content: ''; width: 16px; height: 15px; background: var(--amarillo);
+  -webkit-mask: url('/avion-sello.png') center / contain no-repeat;
+  mask: url('/avion-sello.png') center / contain no-repeat;
+  animation: despegar 1.6s ease-in-out infinite;
+}
+@keyframes despegar {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(3px, -3px); }
+}
+.asistente { display: grid; grid-template-columns: 1fr 300px; gap: 24px; align-items: start; }
+
+/* "Tu pedido": una tarjeta de embarque azul */
+.resumen {
+  position: sticky; top: 100px; overflow: hidden;
+  background: var(--azul); border-color: var(--azul); color: var(--crema); padding: 24px;
+}
+.resumen h3 { display: flex; align-items: center; gap: 8px; margin: 0 -24px 6px; padding: 0 24px 16px; border-bottom: 2px dashed rgba(243, 239, 234, 0.35); }
+.resumen h3::before {
+  content: ''; width: 20px; height: 19px; background: var(--amarillo);
+  -webkit-mask: url('/avion-sello.png') center / contain no-repeat;
+  mask: url('/avion-sello.png') center / contain no-repeat;
+}
+/* Muescas de la tarjeta de embarque, a la altura de la línea punteada */
+.resumen::before, .resumen::after {
+  content: ''; position: absolute; top: 48px; width: 22px; height: 22px; border-radius: 50%; background: var(--crema);
+}
+.resumen::before { left: -13px; }
+.resumen::after { right: -13px; }
+.resumen dl, .detalle { margin: 0; }
+.resumen dt, .detalle dt { font-size: 0.7rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.08em; color: var(--texto-suave); margin-top: 12px; }
+.resumen dt { color: var(--amarillo); }
+.resumen dd, .detalle dd { margin: 2px 0 0; font-weight: 700; }
+.acciones { display: flex; justify-content: space-between; gap: 12px; margin-top: 24px; }
+.deslizador { margin-bottom: 24px; }
+.deslizador input { width: 100%; accent-color: var(--azul); height: 6px; margin: 10px 0 6px; cursor: pointer; }
+.deslizador-extremos { display: flex; justify-content: space-between; gap: 8px; font-size: 0.82rem; color: var(--texto-suave); }
+.deslizador-extremos strong { padding: 0 10px; border-radius: 999px; background: var(--amarillo); color: var(--azul); }
+.icono-confirmacion { display: block; margin: 0 auto 12px; font-size: 3.4rem; color: var(--amarillo); animation: despegar 1.8s ease-in-out infinite; }
+.codigo-fila { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; margin: 8px 0 18px; }
+.codigo-fila .codigo { margin: 0; }
+.codigo {
+  display: inline-block; margin: 8px 0 18px; padding: 10px 26px;
+  border: 3px dashed var(--azul); border-radius: var(--radio-chico); background: var(--amarillo);
+  color: var(--azul); font-size: 2rem; font-weight: 900; letter-spacing: 0.12em;
+  user-select: all; /* un clic selecciona el código entero */
+}
+
+/* ---------- Alertas y estados ---------- */
+.alerta { padding: 12px 18px; border-radius: var(--radio-chico); margin: 12px 0; font-weight: 700; }
+.alerta-error { background: var(--coral-tenue); color: var(--coral); }
+.alerta-info { background: var(--azul-tenue); color: var(--azul); }
+.alerta-aviso { background: var(--amarillo-tenue); color: var(--azul-hondo); border-left: 6px solid var(--amarillo); }
+.alerta-exito { background: var(--amarillo); color: var(--azul); }
+.estado {
+  display: inline-block; padding: 5px 12px; border-radius: 999px; white-space: nowrap;
+  font-size: 0.7rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em;
+  background: var(--crema-hondo); color: var(--azul);
+}
+.estado-EN_ARMADO, .estado-Vencido { background: var(--amarillo); color: var(--azul); }
+.estado-PROPUESTA_ENVIADA, .estado-Vigente { background: var(--azul); color: var(--crema); }
+.estado-DESESTIMADA, .estado-Baja { background: var(--coral-tenue); color: var(--coral); }
+
+/* ---------- Inicio ---------- */
+.portada {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  align-items: center;
+  gap: 24px;
+  overflow: hidden;
+  padding: clamp(32px, 6vw, 72px);
+  border-radius: 36px;
+  background: var(--azul);
+  color: var(--crema);
+}
+.portada-saludo { font-size: 1.9rem; margin-bottom: 6px; }
+.portada h1 { font-size: clamp(2.4rem, 5.6vw, 4.2rem); line-height: 0.98; margin-bottom: 18px; }
+.portada h1 .pincel { display: block; margin-top: 6px; font-size: 1.12em; transform: rotate(-4deg); transform-origin: left; }
+.portada-bajada { max-width: 470px; font-size: 1.08rem; opacity: 0.9; }
+.portada-acciones { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 26px; }
+
+/* El sol y el avión del logo volando sobre una ruta punteada */
+.portada-vuelo { position: relative; width: 400px; height: 300px; justify-self: center; }
+.sol {
+  position: absolute; right: 30px; top: 0; width: 170px; height: 170px; border-radius: 50%;
+  background: var(--amarillo);
+  outline: 3px dashed var(--amarillo);
+  outline-offset: 16px;
+  animation: girar 40s linear infinite;
+}
+@keyframes girar { to { transform: rotate(360deg); } }
+.ruta { position: absolute; inset: 0; width: 400px; height: 300px; overflow: visible; }
+.ruta path {
+  fill: none; stroke: var(--crema); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 2 14; opacity: 0.75;
+  animation: estela 1.2s linear infinite;
+}
+@keyframes estela { to { stroke-dashoffset: -16; } }
+.avion-volando {
+  position: absolute; left: 0; top: 0; width: 64px; height: 61px; color: var(--crema);
+  offset-path: path('M 20 280 C 120 270, 150 150, 240 140 S 360 70, 390 30');
+  offset-rotate: 0deg;
+  offset-anchor: center;
+  animation: volar 7s cubic-bezier(0.45, 0, 0.35, 1) infinite;
+}
+@keyframes volar {
+  0% { offset-distance: 0%; opacity: 0; transform: scale(0.6); }
+  12% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { offset-distance: 100%; opacity: 0; transform: scale(1.15); }
+}
+
+/* Frase de la marca en un bloque amarillo */
+/* Va rotando cada 10 segundos: el fondo cambia de color suave y el texto entra deslizándose */
+.frase-marca {
+  display: flex; align-items: center; gap: clamp(16px, 3vw, 32px);
+  margin: 20px 0; padding: clamp(28px, 5vw, 48px);
+  border: 3px solid transparent; border-radius: 36px;
+  transition: background-color 1.2s ease, color 1.2s ease, border-color 1.2s ease;
+}
+.frase-amarillo { background: var(--amarillo); color: var(--azul); }
+.frase-azul { background: var(--azul); color: var(--crema); }
+.frase-azul .icono-avion { color: var(--amarillo); }
+.frase-crema { background: var(--papel); color: var(--azul); border-color: var(--azul); }
+.frase-crema .icono-avion { color: var(--amarillo); }
+.frase-marca .icono-avion {
+  font-size: clamp(3rem, 7vw, 5rem); transition: color 1.2s ease;
+  animation: llegar 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both, despegar 3s ease-in-out 0.9s infinite;
+}
+.frase-contenido { flex: 1; }
+/* Alto mínimo de dos renglones, para que el bloque no salte cuando cambia el largo de la frase */
+.frase-marca p {
+  margin: 0; min-height: 2.1em; display: flex; align-items: center;
+  font-size: clamp(1.4rem, 3.6vw, 2.6rem); font-weight: 900; text-transform: uppercase; line-height: 1.05; text-wrap: balance;
+  animation: entrar-frase 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes entrar-frase {
+  from { opacity: 0; transform: translateY(14px); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+/* El avión llega volando desde la izquierda con cada frase nueva */
+@keyframes llegar {
+  from { opacity: 0; transform: translate(-24px, 10px) rotate(-12deg); }
+  to { opacity: 1; transform: none; }
+}
+.frase-controles { display: flex; align-items: center; gap: 4px; margin: 10px 0 0 -7px; }
+.frase-puntos { display: flex; }
+/* Cada puntito se ve de 10 px, pero se puede tocar en 24 x 24 (el relleno no se pinta) */
+.frase-puntos button {
+  width: 24px; height: 24px; padding: 7px; border: none; border-radius: 999px; cursor: pointer;
+  color: inherit; background: color-mix(in srgb, currentColor 30%, transparent); background-clip: content-box;
+  transition: width 0.4s ease, background-color 0.4s ease;
+}
+.frase-puntos button[aria-current] { width: 42px; background-color: currentColor; }
+/* Pausa: dos barritas; pausada, un triángulo de "reproducir" */
+.frase-pausa {
+  display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: none; border-radius: 999px;
+  background: none; color: inherit; cursor: pointer;
+}
+.frase-pausa::before { content: ''; width: 3px; height: 11px; border-inline: 3.5px solid currentColor; }
+.frase-pausa[aria-pressed='true']::before { width: 10px; border: none; background: currentColor; clip-path: polygon(10% 0, 100% 50%, 10% 100%); }
+.frase-controles button:focus-visible { outline: 3px solid currentColor; outline-offset: 1px; }
+
+/* Los dos accesos: un bloque azul y uno claro */
+.opciones-inicio { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+.bloque {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
+  padding: 36px; border-radius: 36px; transition: transform 0.3s;
+}
+.bloque:hover { transform: translateY(-4px) rotate(-0.4deg); }
+.bloque h2 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.1rem); }
+.bloque p { margin: 0 0 8px; }
+.bloque .boton { margin-top: auto; }
+.bloque-azul { background: var(--azul); color: var(--crema); }
+.bloque-azul .pincel { font-size: 1.6rem; margin-bottom: -6px; }
+.bloque-claro { background: var(--papel); border: 3px solid var(--azul); }
+
+/* ---------- Paquetes ---------- */
+.seccion-paquetes { margin-top: 48px; scroll-margin-top: 96px; }
+.cabecera-paquetes { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+.cabecera-paquetes .boton { white-space: nowrap; flex-shrink: 0; }
+.cabecera-paquetes h2 { margin: 0; font-size: clamp(1.6rem, 3.6vw, 2.4rem); }
+.cabecera-paquetes h2::before {
+  content: ''; display: inline-block; width: 0.95em; height: 0.9em; margin-right: 12px; vertical-align: -0.08em;
+  background: var(--amarillo);
+  -webkit-mask: url('/avion-sello.png') center / contain no-repeat;
+  mask: url('/avion-sello.png') center / contain no-repeat;
+}
+.filtros-paquetes { margin-bottom: 20px; animation: aparecer 0.35s ease both; }
+.acciones-filtros { display: flex; justify-content: flex-end; gap: 10px; }
+.grilla-paquetes { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 22px; }
+
+/* Cada paquete: la foto entera con el título y el precio encima */
+.tarjeta.tarjeta-paquete {
+  position: relative; display: block; aspect-ratio: 4 / 5; padding: 0; overflow: hidden;
+  border: none; border-radius: 28px; color: var(--crema); text-decoration: none; background: var(--azul);
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s;
+}
+.tarjeta-paquete img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.tarjeta-paquete::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(0, 63, 106, 0.92) 0%, rgba(0, 85, 142, 0.35) 38%, transparent 60%);
+}
+.tarjeta-paquete:hover { transform: translateY(-6px); box-shadow: var(--sombra-alta); }
+.tarjeta-paquete:hover img { transform: scale(1.07); }
+.tarjeta-paquete:focus-visible { outline: 4px solid var(--amarillo); outline-offset: 4px; }
+.pie-paquete {
+  position: absolute; inset: 0; z-index: 1;
+  display: flex; flex-direction: column-reverse; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 20px;
+}
+.pie-paquete .precio-paquete { align-self: flex-end; transform: rotate(3deg); transition: transform 0.3s; }
+.tarjeta-paquete:hover .pie-paquete .precio-paquete { transform: rotate(-2deg) scale(1.05); }
+.pie-paquete h3 { margin: 0; font-size: 1.45rem; line-height: 1.05; text-shadow: 0 2px 12px rgba(0, 63, 106, 0.5); }
+
+.precio-paquete { display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--texto-suave); }
+.precio-paquete strong { font-size: 1.15rem; letter-spacing: 0; color: var(--azul); }
+/* Sobre la foto, el precio va en una ficha amarilla */
+.pie-paquete .precio-paquete, .portada-paquete .precio-paquete {
+  padding: 7px 14px; border-radius: 18px; background: var(--amarillo); color: var(--azul); box-shadow: 0 4px 0 var(--amarillo-hondo);
+}
+
+/* Detalle de un paquete: foto grande con el título encima */
+.detalle-paquete { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; max-width: 860px; margin: 0 auto; }
+.portada-paquete { position: relative; width: 100%; overflow: hidden; border-radius: 36px; background: var(--azul); }
+.imagen-paquete { display: block; width: 100%; height: clamp(280px, 52vw, 480px); object-fit: cover; animation: acercar 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes acercar { from { transform: scale(1.08); } to { transform: none; } }
+.portada-paquete::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(0, 63, 106, 0.9) 0%, rgba(0, 85, 142, 0.25) 45%, transparent 65%);
+}
+.portada-paquete-texto {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 1;
+  display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap;
+  padding: clamp(20px, 4vw, 36px); color: var(--crema);
+}
+.portada-paquete-texto h1 { margin: 0; font-size: clamp(1.9rem, 4.6vw, 3.2rem); text-shadow: 0 2px 16px rgba(0, 63, 106, 0.5); }
+.detalle-paquete .tarjeta { width: 100%; font-size: 1.05rem; }
+.detalle-paquete .tarjeta .boton { margin-top: 12px; }
+
+/* Miniaturas y vista previa del panel del agente */
+.miniatura { display: block; width: 76px; height: 58px; object-fit: cover; border-radius: 12px; }
+.vista-previa { display: block; max-width: 320px; border-radius: 18px; margin: -4px 0 16px; box-shadow: var(--sombra); }
+
+/* ---------- Seguimiento ---------- */
+.formulario-consulta { max-width: 520px; margin: 0 auto; }
+.cabecera-solicitud { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.estado-solicitud { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.estado-solicitud p { margin: 0; font-size: 0.85rem; }
+
+/* Avance de la solicitud: el avión marca la etapa actual */
+.linea-estados { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; list-style: none; margin: 0; padding: 0; font-size: 0.75rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; color: var(--texto-suave); }
+.linea-estados li { display: flex; align-items: center; gap: 6px; }
+.linea-estados li + li::before { content: ''; width: 26px; border-top: 3px dotted var(--azul-velo); }
+.linea-estados li.hecho::before, .linea-estados li.actual::before { border-top-color: var(--azul); }
+.linea-estados .punto { width: 12px; height: 12px; border-radius: 50%; border: 3px solid var(--azul-velo); background: var(--papel); }
+.linea-estados .hecho { color: var(--azul); }
+.linea-estados .hecho .punto { background: var(--amarillo); border-color: var(--amarillo); }
+.linea-estados .actual { color: var(--azul); }
+.linea-estados .actual .punto {
+  width: 22px; height: 21px; border: none; border-radius: 0; background: var(--azul);
+  -webkit-mask: url('/avion-sello.png') center / contain no-repeat;
+  mask: url('/avion-sello.png') center / contain no-repeat;
+  animation: despegar 1.6s ease-in-out infinite;
+}
+
+.opciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin: 18px 0; }
+.tarjeta-opcion { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s; }
+.tarjeta-opcion:hover { transform: translateY(-3px); }
+.opcion-numero { padding: 4px 12px; border-radius: 999px; background: var(--azul); color: var(--crema); font-size: 0.7rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.08em; }
+.lista-servicios { margin: 0; padding-left: 20px; color: var(--texto-suave); font-size: 0.92rem; }
+.lista-servicios li::marker { color: var(--amarillo); }
+.precio { font-size: 1.8rem; font-weight: 900; margin: 6px 0 0; }
+.detalle-servicios { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.detalle-servicios td { padding: 8px 0; border-top: 2px dotted var(--azul-velo); vertical-align: top; }
+.nota { font-size: 0.85rem; color: var(--texto-suave); font-style: italic; }
+.acciones-opcion { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.tarjeta-opcion.elegida { border-color: var(--amarillo); box-shadow: 0 0 0 4px var(--amarillo), var(--sombra-alta); }
+
+/* Contacto con la agencia: bloque azul con el mensaje listo */
+.contacto { margin: 12px 0 20px; background: var(--azul); border-color: var(--azul); color: var(--crema); }
+.contacto .texto-suave { color: var(--crema); opacity: 0.85; }
+.contacto .alerta-info { background: rgba(243, 239, 234, 0.14); color: var(--crema); }
+.contacto-fila { display: flex; gap: 22px; align-items: flex-start; flex-wrap: wrap; }
+.mensaje-predeterminado { flex: 1; min-width: 260px; margin: 0; padding: 16px 18px; background: var(--crema); color: var(--azul); border-radius: var(--radio-chico); white-space: pre-wrap; font: inherit; font-size: 0.92rem; }
+.contacto-telefono { display: flex; flex-direction: column; gap: 10px; min-width: 230px; }
+.contacto .campo-etiqueta { color: var(--amarillo); }
+.contacto-telefono .numero { font-size: 1.4rem; font-weight: 900; color: var(--crema); text-decoration: none; }
+.contacto-telefono .boton { background: var(--amarillo); border-color: var(--amarillo); color: var(--azul); box-shadow: 0 4px 0 var(--amarillo-hondo); }
+.contacto-telefono .boton-secundario { background: transparent; border-color: var(--crema); color: var(--crema); box-shadow: none; }
+.contacto-telefono .boton-secundario:hover { background: var(--crema); color: var(--azul); }
+
+/* ---------- Textos largos y comentarios ---------- */
 .texto-con-saltos { white-space: pre-wrap; }
-.comentarios { margin-top: 16px; padding: 12px 16px; background: var(--color-aviso-suave); border-radius: 8px; }
+.comentarios { margin-top: 16px; padding: 14px 18px; background: var(--amarillo-tenue); border-left: 6px solid var(--amarillo); border-radius: var(--radio-chico); }
 .comentarios p { margin: 4px 0 0; white-space: pre-wrap; }
 
-/* Más variantes de botones y alertas */
-.boton-chico { padding: 6px 14px; font-size: 0.9rem; }
-.boton-peligro { background: var(--color-superficie); color: var(--color-error); border-color: var(--color-error); }
-.boton-peligro:hover { background: var(--color-error-suave); }
-.boton-enlace.enlace { color: var(--color-primario); }
-.alerta-aviso { background: var(--color-aviso-suave); color: var(--color-aviso); }
-.alerta-exito { background: var(--color-exito-suave); color: var(--color-exito); }
-
-/* Panel del agente */
-.barra-panel { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+/* ---------- Panel del agente ---------- */
+.barra-panel { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; padding: 10px; border-radius: 999px; background: var(--papel); border: 2px solid var(--crema-hondo); }
 .pestanas { display: flex; gap: 4px; flex-wrap: wrap; }
-.pestanas a, .pestanas button { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--color-borde); background: var(--color-superficie); color: var(--color-texto-suave); text-decoration: none; font: inherit; cursor: pointer; }
-.pestanas a.active, .pestanas button.active { background: var(--color-primario); border-color: var(--color-primario); color: #fff; font-weight: 600; }
-.pestanas-secundarias { margin-bottom: 16px; }
-.sesion-agente { display: flex; align-items: center; gap: 10px; }
+.pestanas a, .pestanas button {
+  padding: 8px 16px; border-radius: 999px; border: 2px solid transparent; background: transparent; color: var(--azul);
+  font: inherit; font-size: 0.78rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; text-decoration: none; cursor: pointer;
+}
+.pestanas a:hover, .pestanas button:hover { background: var(--amarillo-tenue); }
+.pestanas a.active, .pestanas button.active { background: var(--azul); color: var(--crema); }
+.pestanas-secundarias { margin-bottom: 18px; padding: 6px; border-radius: 999px; background: var(--crema-hondo); width: fit-content; }
+.sesion-agente { display: flex; align-items: center; gap: 10px; padding-right: 4px; font-weight: 800; }
 .filtro { display: flex; flex-direction: column; gap: 6px; }
-.filtro select { font: inherit; padding: 8px 10px; border: 1px solid var(--color-borde); border-radius: 8px; }
-.volver { display: inline-block; margin-bottom: 12px; text-decoration: none; }
+.volver { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 14px; text-decoration: none; font-weight: 900; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.05em; }
+.volver:hover { text-decoration: underline; }
 
 /* Tablas */
 .tabla-contenedor { overflow-x: auto; }
 .tarjeta.tabla-contenedor { padding: 0; }
 .tabla { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
-.tabla th { text-align: left; font-size: 0.8rem; color: var(--color-texto-suave); font-weight: 600; padding: 10px 12px; border-bottom: 1px solid var(--color-borde); }
-.tabla td { padding: 10px 12px; border-bottom: 1px solid var(--color-borde); vertical-align: top; }
-.fila-clic { cursor: pointer; }
-.fila-clic:hover, .fila-clic:focus { background: var(--color-primario-suave); outline: none; }
+.tabla th { text-align: left; font-size: 0.7rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.08em; color: var(--azul); background: var(--crema); padding: 12px 14px; }
+.tabla td { padding: 12px 14px; border-top: 2px solid var(--crema); vertical-align: top; }
+.tabla tr:has(.miniatura) td { vertical-align: middle; }
+.fila-clic { cursor: pointer; transition: background 0.2s; }
+.fila-clic:hover, .fila-clic:focus-within { background: var(--amarillo-tenue); }
 
 /* Detalle de la solicitud */
 .cambio-estado { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
 .grilla-datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 4px 24px; }
-.seccion-opciones { margin-top: 24px; align-items: center; }
-.opciones-agente { display: flex; flex-direction: column; gap: 16px; margin: 12px 0; }
-.opcion-agente.descartada { opacity: 0.6; }
+.seccion-opciones { margin-top: 28px; align-items: center; }
+.opciones-agente { display: flex; flex-direction: column; gap: 18px; margin: 12px 0; }
+.opcion-agente.descartada { opacity: 0.55; }
 .cabecera-opcion { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
 .tabla-servicios { margin: 8px 0 12px; }
 .acciones-fila { white-space: nowrap; text-align: right; }
 .acciones-fila .boton-enlace { margin: 0 0 0 12px; }
 .alternativas { display: flex; flex-direction: column; gap: 6px; }
-.alternativa { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 8px 12px; border: 1px solid var(--color-borde); border-radius: 8px; background: var(--color-fondo); font: inherit; cursor: pointer; }
-.alternativa:hover { border-color: var(--color-primario); }
+.alternativa { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 10px 14px; border: 2px solid var(--azul-velo); border-radius: var(--radio-chico); background: var(--crema); color: var(--azul); font: inherit; cursor: pointer; transition: border-color 0.2s, background 0.2s; }
+.alternativa:hover { border-color: var(--azul); background: var(--amarillo-tenue); }
 .bloque-agregar { margin-bottom: 12px; }
 .fila-aereo, .fila-agregar { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-top: 8px; }
 .fila-aereo .campo, .fila-agregar .campo { margin-bottom: 0; }
 .campo-angosto { flex: 0 1 180px; min-width: 120px; }
 .desglose { display: grid; grid-template-columns: 1fr auto; gap: 6px 24px; max-width: 420px; margin: 12px 0 12px auto; }
-.desglose dt { color: var(--color-texto-suave); }
-.desglose dd { margin: 0; text-align: right; }
-.desglose .total { font-weight: 700; font-size: 1.1rem; color: var(--color-texto); border-top: 1px solid var(--color-borde); padding-top: 6px; }
-.validar { display: flex; justify-content: flex-end; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 8px; }
+.desglose dt { color: var(--texto-suave); }
+.desglose dd { margin: 0; text-align: right; font-weight: 700; }
+.desglose .total { font-weight: 900; font-size: 1.15rem; color: var(--azul); border-top: 2px dashed var(--azul-velo); padding-top: 8px; }
+.validar { display: flex; justify-content: flex-end; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 12px; }
 
 /* Catálogo */
 .selector-tipo { display: flex; gap: 6px; flex-wrap: wrap; }
-.opcion-tipo { padding: 8px 14px; border: 1px solid var(--color-borde); border-radius: 999px; background: var(--color-superficie); font: inherit; cursor: pointer; }
-.opcion-tipo.activa { background: var(--color-primario-suave); border-color: var(--color-primario); color: var(--color-primario); font-weight: 600; }
-.bloque-cargados, .resultado-importacion { margin-top: 16px; }
+.opcion-tipo { padding: 8px 16px; border: 2px solid var(--azul-velo); border-radius: 999px; background: var(--papel); color: var(--azul); font: inherit; font-weight: 800; cursor: pointer; }
+.opcion-tipo:hover { border-color: var(--azul); }
+.opcion-tipo.activa { background: var(--amarillo); border-color: var(--amarillo); color: var(--azul); }
+.bloque-cargados, .resultado-importacion { margin-top: 18px; }
 
-/* Mantenimiento del catálogo (HU-09) */
-.estado-Vigente { background: var(--color-exito-suave); color: var(--color-exito); }
-.estado-Vencido { background: var(--color-aviso-suave); color: var(--color-aviso); }
-.estado-Baja { background: var(--color-error-suave); color: var(--color-error); }
-.fila-baja td { color: var(--color-texto-suave); }
+/* Mantenimiento del catálogo */
+.fila-baja td { color: var(--texto-suave); }
+.fila-baja .miniatura { opacity: 0.5; }
 .lista-tarifas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.tarifa-vencida { color: var(--color-texto-suave); }
+.tarifa-vencida { color: var(--texto-suave); text-decoration: line-through; text-decoration-color: var(--amarillo); }
 .edicion-tarifa { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
 .edicion-tarifa .campo { margin-bottom: 0; }
+
+/* Confirmación dentro de la página, con el <dialog> nativo (reemplaza el cartel del navegador) */
+dialog.modal { width: min(460px, 100% - 40px); color: var(--texto); text-align: center; overscroll-behavior: contain; }
+dialog.modal[open] { animation: aparecer 0.25s ease both; }
+/* El fondo oscurece la página. overflow y overscroll-behavior evitan que la rueda o el dedo
+   sobre el fondo desplacen la página de atrás */
+dialog.modal::backdrop {
+  background: rgba(0, 63, 106, 0.55); overflow: hidden; overscroll-behavior: contain;
+  animation: oscurecer 0.2s ease both;
+}
+@keyframes oscurecer { from { opacity: 0; } }
+.modal .icono-avion { font-size: 2.6rem; color: var(--amarillo); margin-bottom: 10px; }
+.modal p { font-size: 1.05rem; font-weight: 700; }
+.modal .acciones { justify-content: center; flex-wrap: wrap; }
+
+/* ---------- Desplegables con el estilo de la marca ----------
+   appearance: base-select deja darle estilo a la lista que se abre, igual que la de los buscadores
+   (Chrome, Edge y Safari; Firefox muestra la del sistema, como siempre). Solo con mouse: en el
+   celular queda la lista propia del teléfono, que es más cómoda para elegir con el dedo */
+@media (pointer: fine) {
+  @supports (appearance: base-select) {
+    .campo select, .filtro select, .campo select::picker(select), .filtro select::picker(select) { appearance: base-select; }
+    .campo select, .filtro select { cursor: pointer; }
+    .filtro select { min-width: 13rem; } /* ya no toma el ancho de la opción más larga: que no cambie de ancho al elegir */
+    .campo select::picker-icon, .filtro select::picker-icon { color: var(--azul); transition: rotate 0.2s; }
+    .campo select:open::picker-icon, .filtro select:open::picker-icon { rotate: 180deg; }
+    .campo select::picker(select), .filtro select::picker(select) {
+      margin-block: 6px; padding: 6px; max-height: 260px;
+      background: var(--papel); border: 2px solid var(--azul); border-radius: var(--radio-chico); box-shadow: var(--sombra-alta);
+    }
+    .campo option, .filtro option { padding: 8px 12px; border-radius: 10px; font-weight: 600; color: var(--azul); cursor: pointer; }
+    .campo option:hover, .campo option:focus-visible, .filtro option:hover, .filtro option:focus-visible {
+      background: var(--amarillo-tenue); outline: none;
+    }
+    .campo option:checked, .filtro option:checked { font-weight: 900; }
+    .campo option::checkmark, .filtro option::checkmark { color: var(--amarillo-hondo); }
+  }
+}
+
+/* Botón de copiar: durante 2 segundos el aviso tapa el botón, como si cambiara su texto.
+   Es un elemento aparte (role="status") para que también lo anuncien los lectores de pantalla */
+.copiar { position: relative; display: inline-grid; }
+.aviso-copiado {
+  position: absolute; top: 50%; left: 50%; translate: -50% -50%; min-width: 100%; min-height: 100%;
+  display: grid; place-items: center; padding: 0 14px; border-radius: 999px;
+  background: var(--amarillo); color: var(--azul); font-size: 0.75rem; font-weight: 900;
+  text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; pointer-events: none;
+  transition: opacity 0.2s, translate 0.15s;
+}
+.copiar:hover .aviso-copiado { translate: -50% calc(-50% - 2px); } /* acompaña al botón, que sube un poco */
+.aviso-copiado:empty { opacity: 0; }
+
+/* Lista desplegable con buscador */
+.selector-buscable { position: relative; }
+.selector-buscable input { width: 100%; padding-right: 36px; cursor: pointer; }
+.selector-buscable input:focus { cursor: text; }
+.selector-buscable input:disabled { cursor: not-allowed; opacity: 0.55; }
+.selector-buscable::after { /* flechita, para que se vea que despliega */
+  content: ''; position: absolute; right: 16px; top: 50%; width: 8px; height: 8px; margin-top: -6px;
+  border-right: 2.5px solid var(--azul); border-bottom: 2.5px solid var(--azul); transform: rotate(45deg); pointer-events: none;
+}
+.opciones-buscables {
+  position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 30;
+  max-height: 260px; overflow-y: auto; margin: 0; padding: 6px; list-style: none;
+  background: var(--papel); border: 2px solid var(--azul); border-radius: var(--radio-chico); box-shadow: var(--sombra-alta);
+}
+.opciones-buscables li { padding: 8px 12px; border-radius: 10px; cursor: pointer; font-weight: 600; }
+.opciones-buscables li.resaltada { background: var(--amarillo-tenue); }
+.opciones-buscables li[aria-selected='true'] { font-weight: 900; }
+.opciones-buscables li.opcion-fija { margin-bottom: 4px; border-bottom: 2px dashed var(--azul-velo); border-radius: 10px 10px 0 0; font-weight: 900; }
+.opciones-buscables li.sin-coincidencias { cursor: default; color: var(--texto-suave); font-style: italic; }
+
+/* Proveedor nuevo dentro del formulario del catálogo */
+.fila-agregar input { flex: 1; min-width: 180px; }
+.fila-agregar input, .fila-agregar select { margin: 0; }
+
+/* ---------- Transiciones entre pantallas (View Transitions) ---------- */
+/* Al cambiar de pantalla, la vieja se funde con la nueva (lo hace el navegador solo).
+   Al abrir un paquete, la tarjeta "crece" hasta la portada del detalle: la foto por un lado y el
+   título con el precio por otro (así el título viaja arriba de la foto). La tarjeta lleva los nombres
+   solo mientras se abre (NavLink le pone la clase "transitioning"): nunca hay dos con el mismo nombre */
+.tarjeta-paquete.transitioning, .portada-paquete { view-transition-name: foto-paquete; }
+.tarjeta-paquete.transitioning .pie-paquete, .portada-paquete-texto { view-transition-name: texto-paquete; }
+/* La foto cambia de forma: se recorta en vez de estirarse y mantiene las puntas redondeadas */
+::view-transition-group(foto-paquete) {
+  overflow: clip; border-radius: 32px;
+  animation-duration: 0.45s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+::view-transition-old(foto-paquete),
+::view-transition-new(foto-paquete) { height: 100%; object-fit: cover; }
+/* El título cambia de proporción (en la tarjeta ocupa dos renglones): se achica sin deformarse, abajo a la izquierda */
+::view-transition-group(texto-paquete) { animation-duration: 0.45s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+::view-transition-old(texto-paquete),
+::view-transition-new(texto-paquete) { height: 100%; object-fit: contain; object-position: left bottom; }
+
+/* Al cambiar de pantalla el foco pasa al título (para el lector de pantalla): no hace falta remarcarlo */
+main[tabindex='-1']:focus, main h1[tabindex='-1']:focus { outline: none; }
+
+/* ---------- Pantallas angostas (celular) ---------- */
+@media (max-width: 860px) {
+  .portada { grid-template-columns: 1fr; }
+  .portada-vuelo { transform: scale(0.75); margin: -40px 0 -50px; }
+  .asistente { grid-template-columns: 1fr; }
+  .resumen { position: relative; top: 0; }
+}
+@media (max-width: 760px) {
+  .encabezado { position: static; }
+  .encabezado-interno { justify-content: center; gap: 6px; padding-top: 12px; padding-bottom: 10px; }
+  .marca-v { height: 38px; }
+  .marca-texto { height: 30px; }
+  .navegacion { justify-content: center; gap: 2px; }
+  .navegacion a { padding: 7px 11px; font-size: 0.72rem; }
+  /* Las fotos de los paquetes, más bajas: una debajo de la otra ocupaban demasiado */
+  .tarjeta.tarjeta-paquete { aspect-ratio: 4 / 3; }
+  .pasos { grid-template-columns: repeat(2, 1fr); }
+  .estado-solicitud { align-items: flex-start; }
+  .pie-interno, .pie-datos { align-items: flex-start; }
+  .frase-marca { flex-direction: column; text-align: center; }
+  .frase-marca p { justify-content: center; }
+  .frase-controles { justify-content: center; margin-left: 0; }
+  .barra-panel { border-radius: var(--radio); }
+}
+@media (max-width: 520px) {
+  .portada-vuelo { display: none; }
+  .banda { padding: 24px; }
+  .tarjeta { padding: 20px; }
+}
+
+/* Quien prefiere menos movimiento, no ve animaciones */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  html { scroll-behavior: auto; }
+}

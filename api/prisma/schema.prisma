@@ -34,6 +34,8 @@ model Usuario {
   email          String      @unique @db.VarChar(150)
   hashContrasena String      @map("hash_contrasena") @db.VarChar(100)
   rol            String      @db.VarChar(20)
+  // Sube al cambiar la contraseña o al cerrar sesión: invalida los tokens ya entregados
+  versionSesion  Int         @default(0) @map("version_sesion")
   solicitudes    Solicitud[]
 
   @@map("usuario")

@@ -1,30 +1,21 @@
 import 'dotenv/config';
 import { readFile } from 'node:fs/promises';
-import bcrypt from 'bcryptjs';
 import { prisma } from '../src/lib/prisma.js';
 import { importarCatalogo } from '../src/modulos/catalogo/etl.js';
 
 async function limpiar() {
-  // Vacía todas las tablas y reinicia los contadores de ID
+  // Vacía las tablas y reinicia los contadores de ID. Las cuentas de los agentes
+  // (tabla usuario) no se tocan: se crean aparte con  npm run agente
   await prisma.$executeRawUnsafe(`
     TRUNCATE TABLE opcion_servicio, opcion, destino_solicitado, solicitud,
       paquete_servicio, paquete, tarifa, servicio, proveedor, destino,
-      parametro_comercial, usuario
+      parametro_comercial
     RESTART IDENTITY CASCADE
   `);
 }
 
 async function main() {
   await limpiar();
-
-  await prisma.usuario.create({
-    data: {
-      nombre: 'Agente de Viajes',
-      email: 'agente@demo.com',
-      hashContrasena: await bcrypt.hash('Agente#2026', 10),
-      rol: 'AGENTE',
-    },
-  });
 
   await prisma.destino.createMany({
     data: [
@@ -63,6 +54,10 @@ async function main() {
       console.log(`  ✗ fila ${r.fila}: ${r.motivo}`);
     }
   }
+
+  if ((await prisma.usuario.count()) === 0) {
+    console.log('\nTodavía no hay ninguna cuenta de agente: creala con  npm run agente');
+  }
 }
 
 main()
@@ -70,4 +65,4 @@ main()
     console.error(e);
     process.exit(1);
   })
-  .finally(() => prisma.$disconnect());
+  .finally(() => prisma.$disconnect());

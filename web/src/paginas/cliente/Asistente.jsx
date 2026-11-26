@@ -135,7 +135,9 @@ export function Asistente() {
 
   return (
     <section>
-      <h1>Armá tu viaje a medida</h1>
+      <div className="banda">
+        <h1>Armá tu viaje <span className="pincel">a medida</span></h1>
+      </div>
 
       <ol className="pasos">
         {PASOS.map((nombre, i) => (
@@ -178,6 +180,7 @@ export function Asistente() {
 function SolicitudEnviada({ resultado, email }) {
   return (
     <section className="tarjeta centrada">
+      <span className="icono-avion icono-confirmacion" aria-hidden="true" />
       <h1>¡Recibimos tu solicitud!</h1>
       <p>Tu código de seguimiento es</p>
       <p className="codigo">{resultado.codigoSeguimiento}</p>

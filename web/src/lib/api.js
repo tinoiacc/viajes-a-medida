@@ -55,6 +55,7 @@ export function apiAgente(token, alExpirar) {
   };
 
   return {
+    salir: () => llamar('/auth/salir', { metodo: 'POST' }),
     solicitudes: (estado) => llamar(`/panel/solicitudes${estado ? `?estado=${estado}` : ''}`),
     solicitud: (id) => llamar(`/panel/solicitudes/${id}`),
     cambiarEstado: (id, estado) =>

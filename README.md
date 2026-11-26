@@ -74,13 +74,16 @@ Abrir `api/.env` y completar:
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-Crear las tablas, cargar los datos de demostración y levantar la API:
+Crear las tablas, cargar los datos de demostración, crear la cuenta del agente y levantar la API:
 
 ```bash
 npx prisma migrate dev
 npx prisma db seed
+npm run agente
 npm run dev
 ```
+
+`npm run agente` pide el correo, el nombre y la contraseña del agente (al menos 12 caracteres). La contraseña no se ve mientras se escribe y no queda guardada en ningún archivo: en la base solo queda su hash. Volviendo a correrlo con el mismo correo se cambia la contraseña (y se cierran las sesiones abiertas). Si la terminal no permite ocultar lo que se escribe, el comando avisa y no sigue: en ese caso, usar PowerShell.
 
 Tiene que aparecer `API escuchando en http://localhost:3000`. Dejar esta terminal abierta.
 
@@ -98,15 +101,13 @@ Abrir **http://localhost:5173** en el navegador.
 
 ### 4. Ingresar como agente
 
-En el menú **Agentes**:
+Desde el enlace **Acceso agentes**, al pie de la página, con la cuenta creada con `npm run agente`. Con **Salir** se cierra la sesión: el token deja de valer aunque no haya vencido.
 
-| Usuario | Contraseña |
-| --- | --- |
-| `agente@demo.com` | `Agente#2026` |
+La cuenta de demostración de las versiones anteriores (`agente@demo.com`) ya no puede ingresar: su contraseña quedó publicada en el historial del repositorio. `npm run agente` la borra si todavía está en la base.
 
 ## Datos de demostración
 
-`npx prisma db seed` vacía la base y carga:
+`npx prisma db seed` vacía la base (menos las cuentas de agente) y carga:
 
 - **Destinos:** San Carlos de Bariloche, San Martín de los Andes y El Calafate.
 - **Proveedores:** Andes Receptivo (USD) y Lagos del Sur (ARS), importados desde los CSV de `datos-demo/`.

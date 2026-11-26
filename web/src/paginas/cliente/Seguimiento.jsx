@@ -41,8 +41,10 @@ export function Seguimiento() {
 
   return (
     <section className="formulario-consulta">
-      <h1>Consultá tu solicitud</h1>
-      <p className="texto-suave">Ingresá el código que recibiste por correo y tu apellido.</p>
+      <div className="banda">
+        <h1>Consultá <span className="pincel">tu solicitud</span></h1>
+        <p>Ingresá el código que recibiste por correo y tu apellido.</p>
+      </div>
       <form className="tarjeta" onSubmit={consultar}>
         <Campo etiqueta="Código de seguimiento">
           <input value={codigo} placeholder="XXXX-XXXX" autoComplete="off"

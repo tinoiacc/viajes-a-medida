@@ -9,17 +9,26 @@ GET {{api}}/destinos
 ################ HU-07: LOGIN ################
 
 ### Crit. 1: credenciales correctas → token
+# Al enviarlo, pide el correo y la contraseña de una cuenta creada con  npm run agente
 # @name login
+# @prompt email Correo del agente
+# @prompt password Contraseña del agente
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "{{email}}", "contrasena": "{{password}}" }
+
+### Crit. 2: credenciales incorrectas → 401 (enviado 6 veces seguidas, el sexto da 429: bloqueo)
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "nadie@ejemplo.com", "contrasena": "otra" }
+
+### La cuenta de demostración de las versiones anteriores ya no puede ingresar → 401
 POST {{api}}/auth/login
 Content-Type: application/json
 
 { "email": "agente@demo.com", "contrasena": "Agente#2026" }
-
-### Crit. 2: credenciales incorrectas → 401
-POST {{api}}/auth/login
-Content-Type: application/json
-
-{ "email": "agente@demo.com", "contrasena": "otra" }
 
 ### Ruta protegida sin token → 401
 GET {{api}}/proveedores
@@ -565,3 +574,13 @@ Content-Type: application/json
 Authorization: Bearer {{login.response.body.token}}
 
 { "activo": true }
+
+################ CIERRE DE SESIÓN ################
+
+### Cerrar sesión: el token deja de valer (va al final porque después todos los pedidos de arriba dan 401)
+POST {{api}}/auth/salir
+Authorization: Bearer {{login.response.body.token}}
+
+### El mismo token, después de cerrar sesión → 401
+GET {{api}}/proveedores
+Authorization: Bearer {{login.response.body.token}}
