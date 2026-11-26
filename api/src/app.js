@@ -4,14 +4,26 @@ import { rutasAuth } from './modulos/auth/auth.rutas.js';
 import { rutasSolicitudes } from './modulos/solicitudes/solicitudes.rutas.js';
 import { rutasCatalogo } from './modulos/catalogo/catalogo.rutas.js';
 import { manejarErrores } from './middlewares/errores.js';
+import { requiereAgente } from './middlewares/autenticacion.js';
+import { proxyDeConfianza } from './lib/env.js';
 import { rutasSeguimiento } from './modulos/seguimiento/seguimiento.rutas.js';
 import { rutasPanel } from './modulos/panel/panel.rutas.js';
 import { rutasOpciones } from './modulos/opciones/opciones.rutas.js';
 
 export const app = express();
 
+// Si la API está detrás de un proxy (hosting, CDN, balanceador), req.ip sería siempre la IP del proxy
+// y los bloqueos del login y del seguimiento serían uno solo para todos. TRUST_PROXY dice qué proxy
+// es de confianza para tomar la IP real del cliente (ver README)
+app.set('trust proxy', proxyDeConfianza());
+
 app.use(cors({ origin: process.env.FRONTEND_URL || 'http://localhost:5173' }));
-app.use(express.json({ limit: '2mb' })); 
+
+// Cuerpos JSON: solo la importación de CSV acepta un cuerpo grande, y lo lee recién después de
+// verificar la sesión del agente. Para todo lo demás, cuerpos chicos.
+// inflate: false rechaza cuerpos comprimidos (unos pocos bytes podían expandirse y trabar la API)
+app.use('/api/servicios/importar', requiereAgente, express.json({ limit: '1mb', inflate: false })); // CSV de proveedores
+app.use(express.json({ limit: '32kb', inflate: false }));
 
 app.get('/api/salud', (req, res) => res.json({ estado: 'ok' }));
 app.use('/api/auth', rutasAuth);
@@ -22,4 +34,4 @@ app.use('/api/seguimiento', rutasSeguimiento);
 app.use('/api/panel/opciones', rutasOpciones);
 app.use('/api/panel', rutasPanel);
 
-app.use(manejarErrores); 
+app.use(manejarErrores); 

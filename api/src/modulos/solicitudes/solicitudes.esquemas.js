@@ -23,6 +23,9 @@ const tramo = z
 
 const prioridad = z.number().int().min(1).max(5).default(3); // HU-02, criterio 2
 
+// Las columnas de dinero son Decimal(12,2): un monto más grande lo rechaza la base con un error 500
+export const MONTO_MAXIMO = 9999999999.99;
+
 // HU-01, criterio 1: todos los campos obligatorios validados
 export const esquemaAltaSolicitud = z.object({
   nombreCliente: z.string({ message: 'Ingrese su nombre' }).trim()
@@ -30,12 +33,14 @@ export const esquemaAltaSolicitud = z.object({
   apellidoCliente: z.string({ message: 'Ingrese su apellido' }).trim()
     .min(2, { message: 'Ingrese su apellido' }).max(100),
   email: z.string({ message: 'Ingrese su correo' }).trim().toLowerCase()
-    .email({ message: 'El correo no es válido' }),
+    .email({ message: 'El correo no es válido' })
+    .max(150, { message: 'El correo no puede superar los 150 caracteres' }),
   cantidadAdultos: z.number({ message: 'Indique la cantidad de adultos' }).int()
     .min(1, { message: 'Debe viajar al menos un adulto' }).max(20),
   cantidadMenores: z.number().int().min(0).max(20).default(0),
   presupuestoMax: z.number({ message: 'Ingrese un presupuesto' })
-    .positive({ message: 'El presupuesto debe ser mayor a cero' }),
+    .positive({ message: 'El presupuesto debe ser mayor a cero' })
+    .max(MONTO_MAXIMO, { message: 'El presupuesto supera el máximo admitido' }),
   prioridadPrecioConfort: prioridad,
   prioridadRitmo: prioridad,
   
@@ -51,4 +56,15 @@ export const esquemaAltaSolicitud = z.object({
   destinos: z.array(tramo)
     .min(1, { message: 'Indique al menos un destino' })
     .max(5, { message: 'Se admiten hasta 5 destinos' }),
-});
+}).superRefine((s, ctx) => {
+  // Un viaje con varios destinos va en orden: cada uno empieza cuando termina el anterior o después
+  for (let i = 1; i < s.destinos.length; i++) {
+    if (s.destinos[i].fechaDesde < s.destinos[i - 1].fechaHasta) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Este destino tiene que empezar cuando termina el anterior o después',
+        path: ['destinos', i, 'fechaDesde'],
+      });
+    }
+  }
+});

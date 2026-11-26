@@ -2,7 +2,7 @@ import { prisma } from '../../lib/prisma.js';
 import { normalizar, aNumero } from '../../lib/formato.js';
 import { ErrorHttp } from '../../middlewares/errores.js';
 import { ESTADOS, ETIQUETAS } from '../estados/maquinaEstados.js';
-import { verificarBloqueo, registrarFallo, reiniciarIntentos } from './limitador.js';
+import { conLimite } from './limitador.js';
 
 const MAX_INTENTOS_POR_CODIGO = 3;  // HU-04, criterio 3
 const MAX_INTENTOS_POR_IP = 10;     // frena a quien prueba muchos códigos distintos
@@ -15,32 +15,27 @@ const MENSAJES = {
 
 // HU-04: acceso con código y apellido
 export async function consultarSolicitud({ codigo, apellido }, ip) {
-  const claveCodigo = `codigo:${codigo}`;
-  const claveIp = `ip:${ip}`;
-  verificarBloqueo(claveCodigo);
-  verificarBloqueo(claveIp);
-
-  const s = await prisma.solicitud.findUnique({
-    where: { codigoSeguimiento: codigo },
-    include: {
-      destinos: { include: { destino: true }, orderBy: { fechaDesde: 'asc' } },
-      opciones: {
-        where: { descartada: false }, // HU-14 crit. 2: el cliente no ve las descartadas
-        orderBy: { orden: 'asc' },
-        include: { servicios: { include: { servicio: true } } },
+  let s;
+  const coincide = await conLimite([
+    { clave: `codigo:${codigo}`, maximo: MAX_INTENTOS_POR_CODIGO, reiniciaAlAcertar: true },
+    { clave: `ip:${ip}`, maximo: MAX_INTENTOS_POR_IP },
+  ], async () => {
+    s = await prisma.solicitud.findUnique({
+      where: { codigoSeguimiento: codigo },
+      include: {
+        destinos: { include: { destino: true }, orderBy: { fechaDesde: 'asc' } },
+        opciones: {
+          where: { descartada: false }, // HU-14 crit. 2: el cliente no ve las descartadas
+          orderBy: { orden: 'asc' },
+          include: { servicios: { include: { servicio: true } } },
+        },
       },
-    },
+    });
+    return Boolean(s) && normalizar(s.apellidoCliente) === normalizar(apellido);
   });
 
   // Mismo mensaje si el código no existe o si el apellido no coincide (HU-04, crit. 2)
-  const coincide = s && normalizar(s.apellidoCliente) === normalizar(apellido);
-  if (!coincide) {
-    registrarFallo(claveCodigo, MAX_INTENTOS_POR_CODIGO);
-    registrarFallo(claveIp, MAX_INTENTOS_POR_IP);
-    throw new ErrorHttp(401, 'El código y el apellido no coinciden con ninguna solicitud');
-  }
-
-  reiniciarIntentos(claveCodigo);
+  if (!coincide) throw new ErrorHttp(401, 'El código y el apellido no coinciden con ninguna solicitud');
   return vistaCliente(s);
 }
 
@@ -84,4 +79,4 @@ function vistaCliente(s) {
         }))
       : [],
   };
-}
+}

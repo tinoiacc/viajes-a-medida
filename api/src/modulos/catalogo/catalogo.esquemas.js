@@ -9,9 +9,13 @@ const camposServicio = {
   nombre: z.string({ message: 'falta el nombre del servicio' }).trim()
     .min(2, { message: 'falta el nombre del servicio' })
     .max(150, { message: 'el nombre no puede superar los 150 caracteres' }),
-  categoria: z.string().nullable().optional(),
+  // Estrellas del alojamiento: del 1 al 5 (o vacía)
+  categoria: z.string().trim()
+    .regex(/^[1-5]$/, { message: 'la categoría tiene que ser un número del 1 al 5' })
+    .nullable().optional(),
   montoNeto: z.number({ message: 'la tarifa no es un número válido' })
-    .positive({ message: 'la tarifa debe ser mayor a cero' }),
+    .positive({ message: 'la tarifa debe ser mayor a cero' })
+    .max(9999999999.99, { message: 'la tarifa supera el máximo admitido' }), // columna Decimal(12,2)
   moneda: z.enum(MONEDAS, { message: 'moneda no soportada' }),
   baseOcupacion: z.number({ message: 'base de ocupación inválida' })
     .int({ message: 'base de ocupación inválida' })
@@ -31,7 +35,8 @@ const mensajeVigencia = {
 export const filaComun = z
   .object({
     ...camposServicio,
-    destino: z.string({ message: 'falta el destino' }).min(1, { message: 'falta el destino' }),
+    destino: z.string({ message: 'falta el destino' }).min(1, { message: 'falta el destino' })
+      .max(100, { message: 'el destino no puede superar los 100 caracteres' }),
   })
   .refine(vigenciaValida, mensajeVigencia);
 

@@ -22,6 +22,9 @@ const SOLICITUD_INICIAL = {
   consentimientoDatos: false,
 };
 
+// El mismo tope que la API (la columna del presupuesto es Decimal(12,2))
+const PRESUPUESTO_MAXIMO = 9999999999.99;
+
 // Validación de cada paso en el navegador (HU-01, crit. 1 y 2).
 // Los nombres de los errores son los mismos que usa la API ("destinos.0.fechaHasta").
 function validarPaso(paso, s) {
@@ -35,8 +38,14 @@ function validarPaso(paso, s) {
       else if (t.fechaDesde && t.fechaHasta <= t.fechaDesde) {
         errores[`destinos.${i}.fechaHasta`] = 'La fecha de regreso debe ser posterior a la de partida';
       }
+      // Con varios destinos, cada uno empieza cuando termina el anterior o después
+      const anterior = s.destinos[i - 1];
+      if (anterior?.fechaHasta && t.fechaDesde && t.fechaDesde < anterior.fechaHasta && !errores[`destinos.${i}.fechaDesde`]) {
+        errores[`destinos.${i}.fechaDesde`] = 'Este destino tiene que empezar cuando termina el anterior o después';
+      }
     });
     if (!(Number(s.presupuestoMax) > 0)) errores.presupuestoMax = 'Ingrese un presupuesto mayor a cero';
+    else if (Number(s.presupuestoMax) > PRESUPUESTO_MAXIMO) errores.presupuestoMax = 'El presupuesto supera el máximo admitido';
   }
   if (paso === 1) {
     if (!(Number(s.cantidadAdultos) >= 1)) errores.cantidadAdultos = 'Debe viajar al menos un adulto';
@@ -181,4 +190,4 @@ function SolicitudEnviada({ resultado, email }) {
       </Link>
     </section>
   );
-}
+}

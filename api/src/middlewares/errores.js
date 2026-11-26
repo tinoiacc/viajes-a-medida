@@ -22,6 +22,13 @@ export function manejarErrores(err, req, res, next) {
   if (err.type === 'entity.parse.failed') {
     return res.status(400).json({ error: 'El cuerpo de la solicitud no es un JSON válido' });
   }
+  // Errores al leer el cuerpo (demasiado grande, comprimido, cortado): son del cliente, no del servidor
+  if (err.type === 'entity.too.large') {
+    return res.status(413).json({ error: 'El contenido enviado es demasiado grande' });
+  }
+  if (err.expose && err.status >= 400 && err.status < 500) {
+    return res.status(err.status).json({ error: 'No se pudo leer el contenido enviado' });
+  }
   console.error(err);
   res.status(500).json({ error: 'Error interno del servidor' });
-}
+}

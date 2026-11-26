@@ -65,7 +65,14 @@ Copy-Item .env.example .env
 cp .env.example .env
 ```
 
-Abrir `api/.env` y completar `DATABASE_URL` con la contraseña del usuario `postgres` de tu PostgreSQL. Si la contraseña tiene caracteres especiales, se escriben codificados (`@` = `%40`, `#` = `%23`).
+Abrir `api/.env` y completar:
+
+- `DATABASE_URL` con la contraseña del usuario `postgres` de tu PostgreSQL. Si la contraseña tiene caracteres especiales, se escriben codificados (`@` = `%40`, `#` = `%23`).
+- `JWT_SECRET` con una clave al azar de al menos 32 caracteres (si es más corta, la API no arranca). Se genera con:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
 
 Crear las tablas, cargar los datos de demostración y levantar la API:
 
@@ -126,17 +133,36 @@ Las tarifas tienen vigencia **del 1 de noviembre de 2026 al 31 de marzo de 2027*
 | Variable | Para qué | Ejemplo |
 | --- | --- | --- |
 | `DATABASE_URL` | Conexión a PostgreSQL | `postgresql://postgres:CLAVE@localhost:5432/viajes_a_medida?schema=public` |
-| `JWT_SECRET` | Clave para firmar las sesiones del agente | Una frase larga y secreta |
+| `JWT_SECRET` | Clave para firmar las sesiones del agente (al menos 32 caracteres) | 64 caracteres al azar (ver arriba cómo generarla) |
 | `TIPO_CAMBIO_ARS_USD` | Pesos por dólar para convertir tarifas | `1540` |
 | `PORT` | Puerto de la API | `3000` |
 | `FRONTEND_URL` | Origen permitido para el frontend (CORS) | `http://localhost:5173` |
-| `BLOQUEO_MINUTOS` | Minutos de bloqueo tras 3 intentos fallidos del cliente | `15` |
+| `BLOQUEO_MINUTOS` | Minutos de bloqueo al pasar los límites de intentos (ver abajo) | `15` |
+| `TRUST_PROXY` | Proxy de confianza en producción (ver abajo). Vacío en tu PC | `1` o `10.0.0.0/8` |
 | `RESEND_API_KEY` | Clave de Resend (opcional) | `re_…` |
 | `CORREO_REMITENTE` | Remitente de los correos (opcional) | `Viajes a Medida <onboarding@resend.dev>` |
 
+### En producción: `TRUST_PROXY`
+
+Los bloqueos del login y del seguimiento se cuentan por IP. Si el hosting pone un proxy, un balanceador o una CDN adelante de la API, todos los pedidos llegan con la IP del proxy y un solo atacante bloquearía a todos. Para que la API tome la IP real del cliente:
+
+- **Sin proxy** (la API recibe las conexiones directo): dejar `TRUST_PROXY` vacío.
+- **Con proxy:** poner la **cantidad de proxies** que hay adelante (casi siempre `1`) o la **IP o subred del proxy** (por ejemplo `10.0.0.0/8`; varias, separadas por coma). La documentación del hosting suele decir cuál usar.
+- **Nunca `true`:** cualquiera podría inventarse la IP con el encabezado `X-Forwarded-For` y saltearse los bloqueos. La API no arranca si se pone `true`.
+
+### Límites de intentos y de uso
+
+| Qué | Límite | Bloqueo |
+| --- | --- | --- |
+| Ingreso del agente | 5 fallos seguidos por conexión y correo, y 20 fallos por conexión (sumando todos los correos) | `BLOQUEO_MINUTOS` |
+| Consulta de seguimiento | 3 fallos seguidos por código y 10 fallos por conexión | `BLOQUEO_MINUTOS` |
+| Solicitudes nuevas | 10 por hora por conexión y 3 por día por correo | Hasta que pase el período |
+
+Estos contadores **viven en la memoria de la API**: se reinician cada vez que la API se reinicia y solo sirven si hay una sola instancia corriendo. Alcanza para el prototipo y para un hosting con una sola instancia. Si más adelante se levantan varias instancias, hay que guardarlos en un almacenamiento compartido (por ejemplo, Redis o una tabla de la base).
+
 ## Pruebas
 
-**Pruebas automáticas** de la máquina de estados, de los motores de precios y de ensamblaje y del mantenimiento del catálogo (43 pruebas):
+**Pruebas automáticas** de la máquina de estados, de los motores de precios y de ensamblaje, del mantenimiento del catálogo, de los límites de intentos, de la configuración y de la validación de la solicitud (64 pruebas):
 
 ```bash
 cd api
