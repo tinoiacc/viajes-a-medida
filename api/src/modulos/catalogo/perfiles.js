@@ -25,9 +25,12 @@ export const FORMATO_ESTANDAR = {
     baseOcupacion: Number(r.base),
     vigenciaDesde: fechaISO(r.vigencia_desde),
     vigenciaHasta: fechaISO(r.vigencia_hasta),
+    // Opcionales: si el destino no existe, con estos datos se crea
+    provincia: vacioANull(r.provincia),
+    pais: vacioANull(r.pais),
   }),
 };
 
 // Perfiles de proveedores que envían sus tarifas en un formato propio.
 // Se completan a partir de los tarifarios reales relevados.
-export const perfiles = {};
+export const perfiles = {};

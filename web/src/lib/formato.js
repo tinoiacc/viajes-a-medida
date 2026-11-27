@@ -21,4 +21,8 @@ export const hoyISO = () => {
 
 export const plural = (n, singular, pluralTexto) => `${n} ${Number(n) === 1 ? singular : pluralTexto}`;
 
-export const estrellas = (categoria) => (categoria ? '★'.repeat(Number(categoria)) : '');
+// Estrellas de un alojamiento: de 0 a 5, aunque en la base hubiera quedado un valor raro
+export const estrellas = (categoria) => '★'.repeat(Math.min(Math.max(Math.trunc(Number(categoria)) || 0, 0), 5));
+
+// Texto sin acentos y en minúsculas, para buscar sin importar cómo se escribió ("cordoba" encuentra "Córdoba")
+export const sinAcentos = (texto) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();

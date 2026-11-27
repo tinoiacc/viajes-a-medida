@@ -19,6 +19,10 @@ export function manejarErrores(err, req, res, next) {
   if (err instanceof ErrorHttp) {
     return res.status(err.estado).json({ error: err.message });
   }
+  // Restricción única de la base: por ejemplo, dos altas del mismo proveedor al mismo tiempo
+  if (err.code === 'P2002') {
+    return res.status(409).json({ error: 'Ya existe un registro con esos datos' });
+  }
   if (err.type === 'entity.parse.failed') {
     return res.status(400).json({ error: 'El cuerpo de la solicitud no es un JSON válido' });
   }

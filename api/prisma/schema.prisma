@@ -9,7 +9,7 @@ datasource db {
 
 model Proveedor {
   id              Int        @id @default(autoincrement())
-  nombre          String     @db.VarChar(100)
+  nombre          String     @unique @db.VarChar(100)
   monedaOperacion String     @map("moneda_operacion") @db.VarChar(3)
   servicios       Servicio[]
   paquetes        Paquete[]
@@ -19,7 +19,8 @@ model Proveedor {
 
 model Destino {
   id                  Int                 @id @default(autoincrement())
-  nombre              String              @db.VarChar(100)
+  // Único: el CSV identifica el destino por su nombre
+  nombre              String              @unique @db.VarChar(100)
   provincia           String              @db.VarChar(100)
   pais                String              @db.VarChar(100)
   servicios           Servicio[]

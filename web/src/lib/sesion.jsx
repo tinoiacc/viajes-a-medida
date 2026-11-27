@@ -1,8 +1,8 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { apiAgente } from './api.js';
+import { ContextoSesion } from './contextoSesion.js';
 
 const CLAVE = 'sesionAgente';
-const ContextoSesion = createContext(null);
 
 // La sesión dura lo que la pestaña del navegador: se guarda en sessionStorage
 function leerSesion() {
@@ -36,5 +36,3 @@ export function ProveedorSesion({ children }) {
 
   return <ContextoSesion.Provider value={valor}>{children}</ContextoSesion.Provider>;
 }
-
-export const useSesion = () => useContext(ContextoSesion);

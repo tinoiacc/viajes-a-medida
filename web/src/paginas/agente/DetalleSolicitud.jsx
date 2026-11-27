@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { useSesion } from '../../lib/sesion.jsx';
+import { useSesion } from '../../lib/contextoSesion.js';
 import { formatearDolares, formatearFecha, formatearMomento, noches, plural } from '../../lib/formato.js';
 import { OpcionAgente } from './OpcionAgente.jsx';
 
@@ -175,4 +175,4 @@ export function DetalleSolicitud() {
       )}
     </section>
   );
-}
+}

@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router';
-import { useSesion } from '../../lib/sesion.jsx';
+import { useSesion } from '../../lib/contextoSesion.js';
 import { LoginAgente } from './LoginAgente.jsx';
 
 // HU-07: sin sesión iniciada, el panel muestra el ingreso

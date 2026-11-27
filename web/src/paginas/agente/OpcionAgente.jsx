@@ -1,5 +1,5 @@
 import { Fragment, useState } from 'react';
-import { useSesion } from '../../lib/sesion.jsx';
+import { useSesion } from '../../lib/contextoSesion.js';
 import { estrellas, formatearDolares } from '../../lib/formato.js';
 
 const AGREGABLES = ['Excursion', 'Adicional'];
@@ -191,4 +191,4 @@ export function OpcionAgente({ opcion, presupuesto, editable, ocupado, ejecutar 
       {error && <p className="alerta alerta-error">{error}</p>}
     </article>
   );
-}
+}

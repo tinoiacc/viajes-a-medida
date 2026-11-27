@@ -1,9 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../../lib/api.js';
-import { useSesion } from '../../lib/sesion.jsx';
+import { useSesion } from '../../lib/contextoSesion.js';
 import { estrellas, formatearFecha, plural } from '../../lib/formato.js';
 import { Campo } from '../../componentes/Campo.jsx';
+import { SelectorBuscable } from '../../componentes/SelectorBuscable.jsx';
 import { Mantenimiento } from './Mantenimiento.jsx';
+
+// Enter para confirmar, salvo el que cierra un carácter a medio componer (acentos, teclados asiáticos)
+const esEnter = (e) => e.key === 'Enter' && !e.nativeEvent.isComposing && e.keyCode !== 229;
 
 const TIPOS = [['Alojamiento', 'Alojamiento'], ['Traslado', 'Traslado'], ['Excursion', 'Excursión'], ['Adicional', 'Adicional']];
 const AYUDA_TARIFA = {
@@ -17,8 +21,8 @@ const VACIO = {
   montoNeto: '', moneda: 'USD', baseOcupacion: 2, vigenciaDesde: '', vigenciaHasta: '',
 };
 const PLANTILLA =
-  'tipo,destino,servicio,categoria,tarifa_neta,moneda,base,vigencia_desde,vigencia_hasta\n' +
-  'Alojamiento,San Carlos de Bariloche,Hotel de ejemplo,4,150.00,USD,2,2026-11-01,2027-03-31\n';
+  'tipo,destino,servicio,categoria,tarifa_neta,moneda,base,vigencia_desde,vigencia_hasta,provincia,pais\n' +
+  'Alojamiento,San Carlos de Bariloche,Hotel de ejemplo,4,150.00,USD,2,2026-11-01,2027-03-31,Río Negro,Argentina\n';
 
 // HU-08: carga del catálogo, a mano o con la plantilla estándar. HU-09: su mantenimiento
 export function Catalogo() {
@@ -33,6 +37,15 @@ export function Catalogo() {
       .then(([p, d]) => { setProveedores(p); setDestinos(d); })
       .catch((e) => setError(e.message));
   }, [agente]);
+
+  // Un proveedor recién creado se suma a la lista, en orden alfabético
+  const agregarProveedor = (proveedor) =>
+    setProveedores((lista) => [...lista, proveedor].sort((a, b) => a.nombre.localeCompare(b.nombre)));
+  const agregarDestino = (destino) =>
+    setDestinos((lista) => [...lista, destino].sort((a, b) => a.nombre.localeCompare(b.nombre)));
+  // Después de una importación que creó destinos, se vuelve a pedir la lista: así aparecen también
+  // en la carga manual y en los filtros del mantenimiento sin recargar la página
+  const recargarDestinos = () => api.destinos().then(setDestinos).catch((e) => setError(e.message));
 
   return (
     <>
@@ -49,15 +62,21 @@ export function Catalogo() {
         </button>
       </div>
       {error && <p className="alerta alerta-error">{error}</p>}
-      {vista === 'manual' && <CargaManual agente={agente} proveedores={proveedores} destinos={destinos} />}
-      {vista === 'importar' && <ImportarCsv agente={agente} proveedores={proveedores} />}
+      {vista === 'manual' && (
+        <CargaManual agente={agente} proveedores={proveedores} destinos={destinos}
+          alCrearProveedor={agregarProveedor} alCrearDestino={agregarDestino} />
+      )}
+      {vista === 'importar' && (
+        <ImportarCsv agente={agente} proveedores={proveedores} alCrearProveedor={agregarProveedor}
+          alCrearDestinos={recargarDestinos} />
+      )}
       {vista === 'mantenimiento' && <Mantenimiento agente={agente} proveedores={proveedores} destinos={destinos} />}
     </>
   );
 }
 
 // Carga manual rápida: "Guardar y cargar otro" conserva todo salvo el servicio y su precio
-function CargaManual({ agente, proveedores, destinos }) {
+function CargaManual({ agente, proveedores, destinos, alCrearProveedor, alCrearDestino }) {
   const [datos, setDatos] = useState(VACIO);
   const [errores, setErrores] = useState({});
   const [existentes, setExistentes] = useState([]);
@@ -74,9 +93,9 @@ function CargaManual({ agente, proveedores, destinos }) {
     agente.servicios(datos.idProveedor, datos.idDestino).then(setExistentes).catch(() => setExistentes([]));
   }, [agente, datos.idProveedor, datos.idDestino]);
 
-  // Al elegir el proveedor, se sugiere la moneda en la que trabaja
-  function elegirProveedor(id) {
-    const proveedor = proveedores.find((p) => String(p.id) === id);
+  // Al elegir el proveedor, se sugiere la moneda en la que trabaja.
+  // Si se acaba de crear, llega el proveedor entero porque todavía no está en la lista
+  function elegirProveedor(id, proveedor = proveedores.find((p) => String(p.id) === id)) {
     setDatos((d) => ({ ...d, idProveedor: id, moneda: proveedor?.monedaOperacion ?? d.moneda }));
   }
 
@@ -141,18 +160,10 @@ function CargaManual({ agente, proveedores, destinos }) {
     <>
       <form className="tarjeta" onSubmit={guardar}>
         <div className="fila">
-          <Campo etiqueta="Proveedor" error={errores.idProveedor}>
-            <select value={datos.idProveedor} onChange={(e) => elegirProveedor(e.target.value)}>
-              <option value="">Elegí un proveedor</option>
-              {proveedores.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
-            </select>
-          </Campo>
-          <Campo etiqueta="Destino" error={errores.idDestino}>
-            <select value={datos.idDestino} onChange={(e) => cambiar('idDestino', e.target.value)}>
-              <option value="">Elegí un destino</option>
-              {destinos.map((d) => <option key={d.id} value={d.id}>{d.nombre}</option>)}
-            </select>
-          </Campo>
+          <SelectorProveedor agente={agente} proveedores={proveedores} valor={datos.idProveedor}
+            error={errores.idProveedor} alElegir={elegirProveedor} alCrear={alCrearProveedor} />
+          <SelectorDestino agente={agente} destinos={destinos} valor={datos.idDestino} error={errores.idDestino}
+            alElegir={(id) => cambiar('idDestino', id)} alCrear={alCrearDestino} />
         </div>
 
         <div className="campo">
@@ -168,7 +179,7 @@ function CargaManual({ agente, proveedores, destinos }) {
         <div className="fila">
           <Campo etiqueta="Nombre del servicio" error={errores.nombre}
             ayuda="Sumá el régimen o la habitación si hace falta: Doble estándar – Media pensión">
-            <input ref={refNombre} list="servicios-existentes" value={datos.nombre}
+            <input ref={refNombre} autoComplete="sin-autocompletar" list="servicios-existentes" value={datos.nombre}
               onChange={(e) => cambiarNombre(e.target.value)} />
           </Campo>
           {datos.tipo === 'Alojamiento' && (
@@ -247,7 +258,7 @@ function CargaManual({ agente, proveedores, destinos }) {
 }
 
 // Importación de un archivo con la plantilla estándar (ETL)
-function ImportarCsv({ agente, proveedores }) {
+function ImportarCsv({ agente, proveedores, alCrearProveedor, alCrearDestinos }) {
   const [idProveedor, setIdProveedor] = useState('');
   const [archivo, setArchivo] = useState(null);
   const [resultado, setResultado] = useState(null);
@@ -264,7 +275,9 @@ function ImportarCsv({ agente, proveedores }) {
     }
     setImportando(true);
     try {
-      setResultado(await agente.importar(Number(idProveedor), await archivo.text()));
+      const r = await agente.importar(Number(idProveedor), await archivo.text());
+      setResultado(r);
+      if (r.destinosCreados.length > 0) alCrearDestinos();
     } catch (err) {
       setError(err.detalles[0]?.mensaje ?? err.message);
     } finally {
@@ -288,13 +301,12 @@ function ImportarCsv({ agente, proveedores }) {
         Cargá muchos servicios de una vez con la plantilla estándar de la plataforma (CSV separado por comas).{' '}
         <button type="button" className="boton-enlace enlace" onClick={descargarPlantilla}>Descargar la plantilla</button>
       </p>
+      <p className="campo-ayuda">
+        Si un destino todavía no existe, se crea solo cuando la fila trae la provincia (y el país; si falta, Argentina).
+      </p>
       <div className="fila">
-        <Campo etiqueta="Proveedor">
-          <select value={idProveedor} onChange={(e) => setIdProveedor(e.target.value)}>
-            <option value="">Elegí un proveedor</option>
-            {proveedores.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
-          </select>
-        </Campo>
+        <SelectorProveedor agente={agente} proveedores={proveedores} valor={idProveedor}
+          alElegir={setIdProveedor} alCrear={alCrearProveedor} />
         <Campo etiqueta="Archivo CSV">
           <input type="file" accept=".csv,text/csv" onChange={(e) => setArchivo(e.target.files[0] ?? null)} />
         </Campo>
@@ -305,6 +317,13 @@ function ImportarCsv({ agente, proveedores }) {
       {resultado && (
         <div className="resultado-importacion">
           <p className="alerta alerta-exito">{plural(resultado.importadas, 'fila importada', 'filas importadas')}</p>
+          {resultado.destinosCreados.length > 0 && (
+            <p className="alerta alerta-info">
+              {resultado.destinosCreados.length === 1 ? 'Se creó un destino nuevo' : `Se crearon ${resultado.destinosCreados.length} destinos nuevos`}
+              {`: ${resultado.destinosCreados.join(', ')}. `}
+              Revisá que estén bien escritos: ya aparecen en el asistente de los clientes.
+            </p>
+          )}
           {resultado.rechazadas.length > 0 && (
             <>
               <p className="alerta alerta-aviso">
@@ -322,4 +341,135 @@ function ImportarCsv({ agente, proveedores }) {
       )}
     </form>
   );
-}
+}
+
+// Elegir un proveedor de la lista o crear uno nuevo en el momento
+function SelectorProveedor({ agente, proveedores, valor, error, alElegir, alCrear }) {
+  const [creando, setCreando] = useState(false);
+  const [nuevo, setNuevo] = useState({ nombre: '', monedaOperacion: 'USD' });
+  const [errorNuevo, setErrorNuevo] = useState('');
+  const [guardando, setGuardando] = useState(false);
+
+  async function crear() {
+    setErrorNuevo('');
+    setGuardando(true);
+    try {
+      const proveedor = await agente.crearProveedor(nuevo);
+      alCrear(proveedor); // se suma a la lista
+      alElegir(String(proveedor.id), proveedor); // y queda elegido
+      setCreando(false);
+      setNuevo({ nombre: '', monedaOperacion: 'USD' });
+    } catch (err) {
+      setErrorNuevo(err.detalles[0]?.mensaje ?? err.message);
+    } finally {
+      setGuardando(false);
+    }
+  }
+
+  if (creando) {
+    return (
+      <div className="campo">
+        <span className="campo-etiqueta">Nuevo proveedor</span>
+        <div className="fila-agregar">
+          <input autoComplete="sin-autocompletar" value={nuevo.nombre} placeholder="Nombre del proveedor" maxLength={100} autoFocus
+            aria-label="Nombre del proveedor" onChange={(e) => setNuevo({ ...nuevo, nombre: e.target.value })}
+            // Enter crea el proveedor (y no envía el formulario de afuera)
+            onKeyDown={(e) => { if (esEnter(e)) { e.preventDefault(); crear(); } }} />
+          <select value={nuevo.monedaOperacion} aria-label="Moneda en la que trabaja"
+            onChange={(e) => setNuevo({ ...nuevo, monedaOperacion: e.target.value })}>
+            <option value="USD">USD</option>
+            <option value="ARS">ARS</option>
+          </select>
+          <button type="button" className="boton boton-chico" disabled={guardando} onClick={crear}>
+            {guardando ? 'Creando…' : 'Crear'}
+          </button>
+          <button type="button" className="boton boton-secundario boton-chico" onClick={() => setCreando(false)}>
+            Cancelar
+          </button>
+        </div>
+        {errorNuevo
+          ? <span className="campo-error">{errorNuevo}</span>
+          : <span className="campo-ayuda">La moneda es la que usa el proveedor en sus tarifas</span>}
+      </div>
+    );
+  }
+
+  return (
+    <Campo etiqueta="Proveedor" error={error}>
+      <SelectorBuscable placeholder="Elegí un proveedor" valor={valor}
+        opciones={proveedores.map((p) => ({ valor: p.id, texto: p.nombre }))}
+        fija={{ valor: 'nuevo', texto: '+ Crear un proveedor nuevo…' }}
+        alCambiar={(v) => (v === 'nuevo' ? setCreando(true) : alElegir(v))} />
+    </Campo>
+  );
+}
+
+// Elegir un destino de la lista o crear uno nuevo en el momento
+const DESTINO_VACIO = { nombre: '', provincia: '', pais: 'Argentina' };
+
+function SelectorDestino({ agente, destinos, valor, error, alElegir, alCrear }) {
+  const [creando, setCreando] = useState(false);
+  const [nuevo, setNuevo] = useState(DESTINO_VACIO);
+  const [errorNuevo, setErrorNuevo] = useState('');
+  const [guardando, setGuardando] = useState(false);
+
+  const cambiar = (campo, valor) => setNuevo((n) => ({ ...n, [campo]: valor }));
+
+  async function crear() {
+    setErrorNuevo('');
+    setGuardando(true);
+    try {
+      const destino = await agente.crearDestino(nuevo);
+      alCrear(destino); // se suma a la lista
+      alElegir(String(destino.id)); // y queda elegido
+      setCreando(false);
+      setNuevo(DESTINO_VACIO);
+    } catch (err) {
+      setErrorNuevo(err.detalles[0]?.mensaje ?? err.message);
+    } finally {
+      setGuardando(false);
+    }
+  }
+
+  // Enter crea el destino (y no envía el formulario de afuera)
+  const alPresionar = (e) => { if (esEnter(e)) { e.preventDefault(); crear(); } };
+
+  if (creando) {
+    return (
+      <div className="campo">
+        <span className="campo-etiqueta">Nuevo destino</span>
+        <div className="fila-agregar">
+          <input autoComplete="sin-autocompletar" value={nuevo.nombre} placeholder="Localidad" maxLength={100} autoFocus aria-label="Localidad"
+            onChange={(e) => cambiar('nombre', e.target.value)} onKeyDown={alPresionar} />
+          <input autoComplete="sin-autocompletar" value={nuevo.provincia} placeholder="Provincia" maxLength={100} aria-label="Provincia"
+            onChange={(e) => cambiar('provincia', e.target.value)} onKeyDown={alPresionar} />
+          <input autoComplete="sin-autocompletar" value={nuevo.pais} placeholder="País" maxLength={100} list="paises-existentes" aria-label="País"
+            onChange={(e) => cambiar('pais', e.target.value)} onKeyDown={alPresionar} />
+        </div>
+        <datalist id="paises-existentes">
+          {[...new Set(destinos.map((d) => d.pais))].map((pais) => <option key={pais} value={pais} />)}
+        </datalist>
+        <div className="fila-agregar">
+          <button type="button" className="boton boton-chico" disabled={guardando} onClick={crear}>
+            {guardando ? 'Creando…' : 'Crear'}
+          </button>
+          <button type="button" className="boton boton-secundario boton-chico" onClick={() => setCreando(false)}>
+            Cancelar
+          </button>
+        </div>
+        {errorNuevo
+          ? <span className="campo-error">{errorNuevo}</span>
+          : <span className="campo-ayuda">También va a aparecer en el asistente de los clientes</span>}
+      </div>
+    );
+  }
+
+  return (
+    <Campo etiqueta="Destino" error={error}>
+      <SelectorBuscable placeholder="Elegí un destino" valor={valor}
+        opciones={destinos.map((d) => ({ valor: d.id, texto: `${d.nombre} (${d.provincia}, ${d.pais})` }))}
+        fija={{ valor: 'nuevo', texto: '+ Crear un destino nuevo…' }}
+        alCambiar={(v) => (v === 'nuevo' ? setCreando(true) : alElegir(v))} />
+    </Campo>
+  );
+}

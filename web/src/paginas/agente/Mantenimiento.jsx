@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { estrellas, formatearFecha } from '../../lib/formato.js';
 import { Campo } from '../../componentes/Campo.jsx';
+import { SelectorBuscable } from '../../componentes/SelectorBuscable.jsx';
 
 const ETIQUETA_TIPO = { Alojamiento: 'Alojamiento', Traslado: 'Traslado', Excursion: 'Excursión', Adicional: 'Adicional' };
 const ESTADOS = ['Vigente', 'Vencido', 'Baja'];
@@ -8,10 +9,16 @@ const ESTADOS = ['Vigente', 'Vencido', 'Baja'];
 // Las fechas llegan como "2026-11-01T00:00:00.000Z"; el campo de fecha usa "2026-11-01"
 const aCampoFecha = (fecha) => String(fecha).slice(0, 10);
 
+const TODOS = { valor: '', texto: 'Todos' };
+const alfabetico = (a, b) => a.localeCompare(b, 'es');
+const sinRepetir = (lista) => [...new Set(lista)].sort(alfabetico);
+
 // HU-09: mantenimiento del catálogo. Lista los servicios con su estado,
 // permite editar la tarifa y la vigencia, y dar de baja o reactivar un servicio.
 export function Mantenimiento({ agente, proveedores, destinos }) {
   const [idProveedor, setIdProveedor] = useState('');
+  const [pais, setPais] = useState('');
+  const [provincia, setProvincia] = useState('');
   const [idDestino, setIdDestino] = useState('');
   const [estado, setEstado] = useState('');
   const [servicios, setServicios] = useState([]);
@@ -53,23 +60,37 @@ export function Mantenimiento({ agente, proveedores, destinos }) {
     }
   }
 
-  // El filtro por estado se aplica sobre lo que ya se trajo
-  const visibles = estado ? servicios.filter((s) => s.estado === estado) : servicios;
+  // País y provincia acotan las opciones de los filtros siguientes
+  const enPais = destinos.filter((d) => !pais || d.pais === pais);
+  const enZona = enPais.filter((d) => !provincia || d.provincia === provincia);
+  const elegirPais = (valor) => { setPais(valor); setProvincia(''); setIdDestino(''); };
+  const elegirProvincia = (valor) => { setProvincia(valor); setIdDestino(''); };
+
+  // Estado, país y provincia se aplican sobre lo que ya se trajo (los nombres de destino no se repiten)
+  const nombresEnZona = new Set(enZona.map((d) => d.nombre));
+  const visibles = servicios.filter((s) =>
+    (!estado || s.estado === estado) && ((!pais && !provincia) || nombresEnZona.has(s.destino)));
 
   return (
     <>
-      <div className="tarjeta fila">
+      {/* <search> marca la zona de filtros para los lectores de pantalla */}
+      <search className="tarjeta fila">
         <Campo etiqueta="Proveedor">
-          <select value={idProveedor} onChange={(e) => setIdProveedor(e.target.value)}>
-            <option value="">Todos</option>
-            {proveedores.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
-          </select>
+          <SelectorBuscable valor={idProveedor} alCambiar={setIdProveedor}
+            opciones={[TODOS, ...proveedores.map((p) => ({ valor: p.id, texto: p.nombre }))]} />
         </Campo>
-        <Campo etiqueta="Destino">
-          <select value={idDestino} onChange={(e) => setIdDestino(e.target.value)}>
-            <option value="">Todos</option>
-            {destinos.map((d) => <option key={d.id} value={d.id}>{d.nombre}</option>)}
-          </select>
+        <Campo etiqueta="País">
+          <SelectorBuscable valor={pais} alCambiar={elegirPais}
+            opciones={[TODOS, ...sinRepetir(destinos.map((d) => d.pais)).map((p) => ({ valor: p, texto: p }))]} />
+        </Campo>
+        <Campo etiqueta="Provincia">
+          <SelectorBuscable valor={provincia} alCambiar={elegirProvincia}
+            opciones={[TODOS, ...sinRepetir(enPais.map((d) => d.provincia)).map((p) => ({ valor: p, texto: p }))]} />
+        </Campo>
+        <Campo etiqueta="Localidad">
+          <SelectorBuscable valor={idDestino} alCambiar={setIdDestino}
+            opciones={[TODOS, ...[...enZona].sort((a, b) => alfabetico(a.nombre, b.nombre))
+              .map((d) => ({ valor: d.id, texto: d.nombre }))]} />
         </Campo>
         <Campo etiqueta="Estado">
           <select value={estado} onChange={(e) => setEstado(e.target.value)}>
@@ -77,7 +98,7 @@ export function Mantenimiento({ agente, proveedores, destinos }) {
             {ESTADOS.map((e) => <option key={e} value={e}>{e}</option>)}
           </select>
         </Campo>
-      </div>
+      </search>
 
       {error && <p className="alerta alerta-error">{error}</p>}
       {mensaje && <p className="alerta alerta-exito">{mensaje}</p>}

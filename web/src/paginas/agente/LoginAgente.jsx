@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { api } from '../../lib/api.js';
-import { useSesion } from '../../lib/sesion.jsx';
+import { useSesion } from '../../lib/contextoSesion.js';
 import { Campo } from '../../componentes/Campo.jsx';
 
 // HU-07: ingreso del agente con correo y contraseña
@@ -40,4 +40,4 @@ export function LoginAgente() {
       </form>
     </section>
   );
-}
+}

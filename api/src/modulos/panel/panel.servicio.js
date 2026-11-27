@@ -4,6 +4,7 @@ import { ErrorHttp } from '../../middlewares/errores.js';
 import { ESTADOS, ETIQUETAS, estadosPosibles, verificarTransicion } from '../estados/maquinaEstados.js';
 import { redondear } from '../precios/motorPrecios.js';
 import { enviarAvisoPropuesta } from '../notificaciones/correo.js';
+import { conSolicitudBloqueada } from '../estados/bloqueo.js';
 
 // HU-10, criterios 1 y 2: listado de solicitudes, con filtro por estado
 export async function listarSolicitudes({ estado }) {
@@ -106,33 +107,38 @@ export async function obtenerSolicitud(id) {
 
 // HU-15, criterios 2 y 3, y HU-14 criterio 3: cambio de estado validado
 export async function cambiarEstado(id, estadoNuevo, idAgente) {
-  const s = await prisma.solicitud.findUnique({
-    where: { id },
-    include: { opciones: { where: { descartada: false }, select: { id: true } } },
+  // Verificación y cambio en una transacción, con la solicitud bloqueada: si dos agentes (o dos
+  // pestañas) cambian el estado a la vez, el segundo verifica sobre lo que dejó guardado el primero
+  const s = await conSolicitudBloqueada(id, async (tx) => {
+    const actual = await tx.solicitud.findUnique({
+      where: { id },
+      include: { opciones: { where: { descartada: false }, select: { id: true } } },
+    });
+
+    verificarTransicion(actual.estado, estadoNuevo);
+
+    // Condición de la transición: no se envía una propuesta vacía (HU-14, criterio 3)
+    if (estadoNuevo === ESTADOS.PROPUESTA_ENVIADA && actual.opciones.length === 0) {
+      throw new ErrorHttp(409, 'La propuesta necesita al menos una opción vigente para enviarse');
+    }
+
+    await tx.solicitud.update({
+      where: { id },
+      data: {
+        estado: estadoNuevo,
+        fechaUltimoCambio: new Date(),
+        // Al tomarla para armar, la solicitud queda asignada al agente (relación "atiende" del DER)
+        ...(estadoNuevo === ESTADOS.EN_ARMADO ? { idUsuario: idAgente } : {}),
+      },
+    });
+    return actual;
   });
-  if (!s) throw new ErrorHttp(404, 'La solicitud no existe');
 
-  verificarTransicion(s.estado, estadoNuevo);
-
-  // Condición de la transición: no se envía una propuesta vacía (HU-14, criterio 3)
-  if (estadoNuevo === ESTADOS.PROPUESTA_ENVIADA && s.opciones.length === 0) {
-    throw new ErrorHttp(409, 'La propuesta necesita al menos una opción vigente para enviarse');
-  }
-
-  await prisma.solicitud.update({
-    where: { id },
-    data: {
-      estado: estadoNuevo,
-      fechaUltimoCambio: new Date(),
-      // Al tomarla para armar, la solicitud queda asignada al agente (relación "atiende" del DER)
-      ...(estadoNuevo === ESTADOS.EN_ARMADO ? { idUsuario: idAgente } : {}),
-    },
-  });
-
+  // Los correos salen recién con el cambio ya guardado.
   // Al validar la propuesta, se avisa al cliente que ya puede ver sus opciones
   if (estadoNuevo === ESTADOS.PROPUESTA_ENVIADA) {
     await enviarAvisoPropuesta({ email: s.email, nombre: s.nombreCliente, codigo: s.codigoSeguimiento });
   }
 
   return obtenerSolicitud(id);
-}
+}

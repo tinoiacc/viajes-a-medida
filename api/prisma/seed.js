@@ -17,6 +17,10 @@ async function limpiar() {
 async function main() {
   await limpiar();
 
+  // Los tres destinos de siempre se cargan acá, así conservan sus números (1, 2 y 3) en pruebas.http.
+  // El Calafate queda sin servicios a propósito: sirve para ver el aviso "No hay servicios
+  // disponibles" (HU-11, crit. 3). Los demás destinos los crea la importación de los CSV de demo,
+  // que traen la provincia y el país de cada uno
   await prisma.destino.createMany({
     data: [
       { nombre: 'San Carlos de Bariloche', provincia: 'Río Negro', pais: 'Argentina' },
@@ -50,6 +54,9 @@ async function main() {
     const contenido = await readFile(ruta, 'utf8');
     const resultado = await importarCatalogo(proveedor.id, contenido);
     console.log(`\n${proveedor.nombre}: ${resultado.importadas} filas importadas`);
+    if (resultado.destinosCreados.length > 0) {
+      console.log(`  + destinos creados: ${resultado.destinosCreados.join(', ')}`);
+    }
     for (const r of resultado.rechazadas) {
       console.log(`  ✗ fila ${r.fila}: ${r.motivo}`);
     }

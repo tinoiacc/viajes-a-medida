@@ -47,8 +47,9 @@ export function Seguimiento() {
       </div>
       <form className="tarjeta" onSubmit={consultar}>
         <Campo etiqueta="Código de seguimiento">
-          <input value={codigo} placeholder="XXXX-XXXX" autoComplete="off"
-            onChange={(e) => setCodigo(e.target.value)} />
+          {/* Es un código, no una palabra: sin corrector ni mayúscula automática del celular */}
+          <input value={codigo} placeholder="XXXX-XXXX" autoComplete="off" spellCheck={false}
+            autoCorrect="off" autoCapitalize="characters" onChange={(e) => setCodigo(e.target.value)} />
         </Campo>
         <Campo etiqueta="Apellido">
           <input value={apellido} autoComplete="family-name" onChange={(e) => setApellido(e.target.value)} />

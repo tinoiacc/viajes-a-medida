@@ -1,15 +1,28 @@
 import { Campo } from '../../componentes/Campo.jsx';
+import { SelectorBuscable } from '../../componentes/SelectorBuscable.jsx';
 import { formatearFecha, formatearDolares, hoyISO, noches, plural } from '../../lib/formato.js';
 
 const nombreDestino = (destinos, id) => destinos.find((d) => String(d.id) === String(id))?.nombre ?? '';
 
+const alfabetico = (a, b) => a.localeCompare(b, 'es');
+
 // Paso 1: destinos, fechas y presupuesto
 export function PasoViaje({ solicitud, cambiar, errores, destinos }) {
   const tramos = solicitud.destinos;
+  const paises = [...new Set(destinos.map((d) => d.pais))].sort(alfabetico);
+  // Si hay un solo país, ya viene elegido
+  const paisDe = (t) => t.pais || (paises.length === 1 ? paises[0] : '');
+  const localidadesDe = (pais) =>
+    destinos.filter((d) => d.pais === pais).sort((a, b) => alfabetico(a.nombre, b.nombre));
+
   const cambiarTramo = (i, campo, valor) =>
     cambiar('destinos', tramos.map((t, j) => (j === i ? { ...t, [campo]: valor } : t)));
-  const agregarTramo = () =>
-    cambiar('destinos', [...tramos, { idDestino: '', fechaDesde: tramos.at(-1).fechaHasta, fechaHasta: '' }]);
+  // Al cambiar de país, la localidad elegida deja de valer
+  const cambiarPais = (i, pais) =>
+    cambiar('destinos', tramos.map((t, j) => (j === i ? { ...t, pais, idDestino: '' } : t)));
+  // El destino nuevo arranca en el mismo país que el anterior
+  const agregarTramo = () => cambiar('destinos', [...tramos,
+    { pais: paisDe(tramos.at(-1)), idDestino: '', fechaDesde: tramos.at(-1).fechaHasta, fechaHasta: '' }]);
   const quitarTramo = (i) => cambiar('destinos', tramos.filter((_, j) => j !== i));
 
   return (
@@ -21,14 +34,19 @@ export function PasoViaje({ solicitud, cambiar, errores, destinos }) {
         <fieldset key={i} className="tramo">
           <legend>Destino {i + 1}</legend>
           <div className="fila">
-            <Campo etiqueta="Destino" error={errores[`destinos.${i}.idDestino`]}>
-              <select value={t.idDestino} onChange={(e) => cambiarTramo(i, 'idDestino', e.target.value)}>
-                <option value="">Elegí un destino</option>
-                {destinos.map((d) => (
-                  <option key={d.id} value={d.id}>{d.nombre} ({d.provincia})</option>
-                ))}
-              </select>
+            <Campo etiqueta="País">
+              <SelectorBuscable placeholder="Elegí un país" valor={paisDe(t)}
+                opciones={paises.map((pais) => ({ valor: pais, texto: pais }))}
+                alCambiar={(pais) => cambiarPais(i, pais)} />
             </Campo>
+            <Campo etiqueta="Localidad" error={errores[`destinos.${i}.idDestino`]}>
+              <SelectorBuscable disabled={!paisDe(t)} valor={t.idDestino}
+                placeholder={paisDe(t) ? 'Elegí una localidad' : 'Primero elegí el país'}
+                opciones={localidadesDe(paisDe(t)).map((d) => ({ valor: d.id, texto: `${d.nombre} (${d.provincia})` }))}
+                alCambiar={(id) => cambiarTramo(i, 'idDestino', id)} />
+            </Campo>
+          </div>
+          <div className="fila">
             <Campo etiqueta="Desde" error={errores[`destinos.${i}.fechaDesde`]}>
               <input type="date" min={hoyISO()} value={t.fechaDesde}
                 onChange={(e) => cambiarTramo(i, 'fechaDesde', e.target.value)} />
@@ -220,4 +238,4 @@ export function ResumenPedido({ solicitud, destinos }) {
       </dl>
     </aside>
   );
-}
+}

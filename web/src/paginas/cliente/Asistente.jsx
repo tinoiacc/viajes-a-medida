@@ -9,7 +9,7 @@ import {
 const PASOS = ['Viaje', 'Pasajeros', 'Prioridades', 'Confirmación'];
 
 const SOLICITUD_INICIAL = {
-  destinos: [{ idDestino: '', fechaDesde: '', fechaHasta: '' }],
+  destinos: [{ pais: '', idDestino: '', fechaDesde: '', fechaHasta: '' }],
   presupuestoMax: '',
   cantidadAdultos: 2,
   cantidadMenores: 0,
@@ -31,7 +31,7 @@ function validarPaso(paso, s) {
   const errores = {};
   if (paso === 0) {
     s.destinos.forEach((t, i) => {
-      if (!t.idDestino) errores[`destinos.${i}.idDestino`] = 'Seleccione un destino';
+      if (!t.idDestino) errores[`destinos.${i}.idDestino`] = 'Elegí una localidad';
       if (!t.fechaDesde) errores[`destinos.${i}.fechaDesde`] = 'Indique la fecha de partida';
       else if (t.fechaDesde < hoyISO()) errores[`destinos.${i}.fechaDesde`] = 'La fecha de partida no puede ser anterior a hoy';
       if (!t.fechaHasta) errores[`destinos.${i}.fechaHasta`] = 'Indique la fecha de regreso';
@@ -113,7 +113,10 @@ export function Asistente() {
         presupuestoMax: Number(solicitud.presupuestoMax),
         cantidadAdultos: Number(solicitud.cantidadAdultos),
         cantidadMenores: Number(solicitud.cantidadMenores),
-        destinos: solicitud.destinos.map((t) => ({ ...t, idDestino: Number(t.idDestino) })),
+        // El país solo sirve para elegir la localidad en pantalla: a la API va el destino
+        destinos: solicitud.destinos.map((t) => ({
+          idDestino: Number(t.idDestino), fechaDesde: t.fechaDesde, fechaHasta: t.fechaHasta,
+        })),
       });
       setResultado(respuesta);
     } catch (err) {

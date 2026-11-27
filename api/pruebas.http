@@ -39,6 +39,34 @@ GET {{api}}/proveedores
 GET {{api}}/proveedores
 Authorization: Bearer {{login.response.body.token}}
 
+### Alta de un proveedor → 201
+POST {{api}}/proveedores
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{ "nombre": "Patagonia Mayorista", "monedaOperacion": "USD" }
+
+### El mismo proveedor otra vez (con otras mayúsculas) → 409
+POST {{api}}/proveedores
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{ "nombre": "PATAGONIA mayorista", "monedaOperacion": "USD" }
+
+### Alta de un destino → 201 (la provincia y el país se unifican con los ya cargados)
+POST {{api}}/destinos
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{ "nombre": "Puerto Madryn", "provincia": "Chubut", "pais": "argentina" }
+
+### El mismo destino sin acentos ni mayúsculas → 409
+POST {{api}}/destinos
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{ "nombre": "PUERTO MADRYN", "provincia": "Chubut", "pais": "Argentina" }
+
 ### Autocompletado: servicios de Andes (1) en Bariloche (1)
 GET {{api}}/servicios?idProveedor=1&idDestino=1
 Authorization: Bearer {{login.response.body.token}}
@@ -79,14 +107,14 @@ Authorization: Bearer {{login.response.body.token}}
   "vigenciaDesde": "2027-03-31", "vigenciaHasta": "2026-11-01"
 }
 
-### Importación con la plantilla estándar: 1 fila válida y 1 inválida
+### Importación con la plantilla estándar: 2 filas válidas (una crea el destino Mendoza) y 2 inválidas
 POST {{api}}/servicios/importar
 Content-Type: application/json
 Authorization: Bearer {{login.response.body.token}}
 
 {
   "idProveedor": 2,
-  "contenido": "tipo,destino,servicio,categoria,tarifa_neta,moneda,base,vigencia_desde,vigencia_hasta\nExcursion,San Carlos de Bariloche,Navegación a Puerto Blest,,92400.00,ARS,1,2026-11-01,2027-03-31\nExcursion,San Carlos de Bariloche,Sin fecha,,1000.00,ARS,1,,2027-03-31"
+  "contenido": "tipo,destino,servicio,categoria,tarifa_neta,moneda,base,vigencia_desde,vigencia_hasta,provincia,pais\nExcursion,San Carlos de Bariloche,Navegación a Puerto Blest,,92400.00,ARS,1,2026-11-01,2027-03-31,,\nExcursion,Mendoza,Bodegas de Luján de Cuyo,,65000.00,ARS,1,2026-11-01,2027-03-31,Mendoza,Argentina\nExcursion,Salta,Tren a las Nubes,,120000.00,ARS,1,2026-11-01,2027-03-31,,\nExcursion,San Carlos de Bariloche,Sin fecha,,1000.00,ARS,1,,2027-03-31,,"
 }
 
 ################ HU-01, 02, 03: SOLICITUDES ################

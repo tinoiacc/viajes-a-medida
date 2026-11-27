@@ -3,7 +3,7 @@ import { prisma } from '../../lib/prisma.js';
 import { ErrorHttp } from '../../middlewares/errores.js';
 import { perfiles, FORMATO_ESTANDAR, normalizar } from './perfiles.js';
 import { filaComun } from './catalogo.esquemas.js';
-import { guardarServicio } from './catalogo.servicio.js';
+import { guardarServicio, unificar } from './catalogo.servicio.js';
 
 // E: Extracción. Lee el archivo según el separador del perfil
 function extraer(contenido, perfil) {
@@ -30,31 +30,54 @@ export async function importarCatalogo(idProveedor, contenido) {
     throw new ErrorHttp(400, 'El archivo no tiene un formato CSV válido');
   }
 
-  const destinos = await prisma.destino.findMany();
-  const idPorNombre = new Map(destinos.map((d) => [normalizar(d.nombre), d.id]));
-  const resultado = { importadas: 0, rechazadas: [] };
-
+  // T: Transformación al formato común + validación (mismas reglas que la carga manual).
+  // Primero se valida todo el archivo, así una fila mala no deja la importación a medias
+  const resultado = { importadas: 0, rechazadas: [], destinosCreados: [] };
+  const validas = [];
   for (const [i, registro] of registros.entries()) {
     const fila = i + 2; // la fila 1 es el encabezado
-
-    // T: Transformación al formato común + validación (mismas reglas que la carga manual)
     const validacion = filaComun.safeParse(perfil.transformar(registro));
-    if (!validacion.success) {
-      resultado.rechazadas.push({ fila, motivo: validacion.error.issues[0].message });
-      continue;
-    }
-
-    const datos = validacion.data;
-    const idDestino = idPorNombre.get(normalizar(datos.destino));
-    if (!idDestino) {
-      resultado.rechazadas.push({ fila, motivo: `destino no registrado: ${datos.destino}` });
-      continue;
-    }
-
-    // L: Carga
-    await guardarServicio(proveedor.id, idDestino, datos);
-    resultado.importadas++;
+    if (validacion.success) validas.push({ fila, datos: validacion.data });
+    else resultado.rechazadas.push({ fila, motivo: validacion.error.issues[0].message });
   }
 
+  // L: Carga, toda en una transacción: si algo falla no se guarda nada
+  await prisma.$transaction(async (tx) => {
+    const destinos = await tx.destino.findMany();
+    const idPorNombre = new Map(destinos.map((d) => [normalizar(d.nombre), d.id]));
+
+    for (const { fila, datos } of validas) {
+      let idDestino = idPorNombre.get(normalizar(datos.destino));
+
+      // Destino nuevo: se crea si la fila trae la provincia (el país, si falta, es Argentina).
+      // Queda en el mapa, así las filas siguientes con el mismo destino no lo vuelven a crear
+      if (!idDestino && datos.provincia) {
+        const destino = await tx.destino.create({
+          data: {
+            nombre: datos.destino,
+            provincia: unificar(datos.provincia, destinos.map((d) => d.provincia)),
+            pais: unificar(datos.pais ?? 'Argentina', destinos.map((d) => d.pais)),
+          },
+        });
+        destinos.push(destino);
+        idDestino = destino.id;
+        idPorNombre.set(normalizar(destino.nombre), destino.id);
+        resultado.destinosCreados.push(destino.nombre);
+      }
+
+      if (!idDestino) {
+        resultado.rechazadas.push({
+          fila,
+          motivo: `destino no registrado: ${datos.destino} (completá la provincia para que se cree)`,
+        });
+        continue;
+      }
+
+      await guardarServicio(proveedor.id, idDestino, datos, tx);
+      resultado.importadas++;
+    }
+  }, { timeout: 60000 });
+
+  resultado.rechazadas.sort((a, b) => a.fila - b.fila);
   return resultado;
 }

@@ -15,7 +15,7 @@ El cliente de una agencia de viajes minorista carga su pedido con un asistente p
 | Cliente | Consultar su solicitud con el código y su apellido (bloqueo después de 3 intentos fallidos) | HU-04 |
 | Cliente | Ver el estado y, cuando la propuesta está validada, las opciones con su precio | HU-05, HU-06 |
 | Agente | Ingresar con correo y contraseña | HU-07 |
-| Agente | Cargar el catálogo a mano o importando la plantilla estándar (CSV) | HU-08 |
+| Agente | Cargar el catálogo a mano o importando la plantilla estándar (CSV); dar de alta proveedores y destinos | HU-08 |
 | Agente | Mantener el catálogo: editar la tarifa y la vigencia, ver los servicios vencidos y dar de baja o reactivar un servicio | HU-09 |
 | Agente | Ver las solicitudes, filtrarlas por estado y abrir su detalle | HU-10 |
 | Agente | Armar las opciones automáticamente y ver el desglose del precio | HU-11, HU-12 |
@@ -109,11 +109,11 @@ La cuenta de demostración de las versiones anteriores (`agente@demo.com`) ya no
 
 `npx prisma db seed` vacía la base (menos las cuentas de agente) y carga:
 
-- **Destinos:** San Carlos de Bariloche, San Martín de los Andes y El Calafate.
+- **Destinos:** San Carlos de Bariloche, San Martín de los Andes y El Calafate, cargados por el seed; Ushuaia, Cariló y Florianópolis (Brasil), creados por la importación de los CSV, que traen la provincia y el país de cada destino.
 - **Proveedores:** Andes Receptivo (USD) y Lagos del Sur (ARS), importados desde los CSV de `datos-demo/`.
 - **Parámetros comerciales:** margen 15 %, tasa 3 % e impuesto 2,5 % sobre el alojamiento.
 
-Las tarifas tienen vigencia **del 1 de noviembre de 2026 al 31 de marzo de 2027**: las solicitudes de prueba tienen que caer en ese rango. **El Calafate no tiene servicios** a propósito, para ver el aviso de "No hay servicios disponibles". `proveedor_lagos.csv` trae **3 filas inválidas** a propósito, para ver la validación de la importación.
+Las tarifas tienen vigencia **del 1 de noviembre de 2026 al 31 de marzo de 2027**: las solicitudes de prueba tienen que caer en ese rango. **El Calafate no tiene servicios** a propósito, para ver el aviso de "No hay servicios disponibles". `proveedor_lagos.csv` trae **3 filas inválidas** a propósito (una tarifa negativa, una vigencia invertida y un destino nuevo sin provincia), para ver la validación de la importación.
 
 ## Recorrido sugerido
 
@@ -197,6 +197,7 @@ viajes-a-medida/
 
 | Síntoma | Solución |
 | --- | --- |
+| `npx prisma migrate dev` falla con *nombres_unicos* ("could not create unique index") | La base tiene dos proveedores o dos destinos con el mismo nombre. Con datos de prueba: `npx prisma migrate reset` (borra todo, aplica las migraciones y corre el seed) y después `npm run agente`. Con datos reales: renombrar uno de los repetidos y volver a correr la migración |
 | `npx` ofrece instalar otra versión de Prisma | El comando se corrió fuera de `api`: responder `n` y repetirlo dentro de `api` |
 | npm avisa que bloqueó los *install scripts* de Prisma | `npm install-scripts approve prisma @prisma/client @prisma/engines` y `npm install` |
 | `@prisma/client did not initialize yet` | `npx prisma generate` dentro de `api` |

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router';
-import { useSesion } from '../../lib/sesion.jsx';
+import { Link, useNavigate } from 'react-router';
+import { useSesion } from '../../lib/contextoSesion.js';
 import { formatearMomento } from '../../lib/formato.js';
 
 const FILTROS = [
@@ -23,18 +23,20 @@ export function ListaSolicitudes() {
     agente.solicitudes(estado).then(setSolicitudes).catch((e) => setError(e.message));
   }, [agente, estado]);
 
-  const abrir = (id) => navegar(`/agente/solicitudes/${id}`);
+  const abrir = (id) => navegar(`/agente/solicitudes/${id}`, { viewTransition: true });
 
   return (
     <>
       <div className="cabecera-solicitud">
         <h1>Solicitudes</h1>
-        <label className="filtro">
-          <span className="campo-etiqueta">Estado</span>
-          <select value={estado} onChange={(e) => setEstado(e.target.value)}>
-            {FILTROS.map(([valor, texto]) => <option key={valor} value={valor}>{texto}</option>)}
-          </select>
-        </label>
+        <search>
+          <label className="filtro">
+            <span className="campo-etiqueta">Estado</span>
+            <select value={estado} onChange={(e) => setEstado(e.target.value)}>
+              {FILTROS.map(([valor, texto]) => <option key={valor} value={valor}>{texto}</option>)}
+            </select>
+          </label>
+        </search>
       </div>
 
       {error && <p className="alerta alerta-error">{error}</p>}
@@ -51,9 +53,10 @@ export function ListaSolicitudes() {
             </thead>
             <tbody>
               {solicitudes.map((s) => (
-                <tr key={s.id} className="fila-clic" tabIndex={0} onClick={() => abrir(s.id)}
-                  onKeyDown={(e) => e.key === 'Enter' && abrir(s.id)}>
-                  <td><strong>{s.codigoSeguimiento}</strong></td>
+                // El código es un enlace de verdad (teclado, lector de pantalla, abrir en otra pestaña);
+                // con el mouse se puede hacer clic en cualquier parte de la fila
+                <tr key={s.id} className="fila-clic" onClick={(e) => !e.target.closest('a') && abrir(s.id)}>
+                  <td><Link to={`/agente/solicitudes/${s.id}`} viewTransition><strong>{s.codigoSeguimiento}</strong></Link></td>
                   <td>{s.cliente}</td>
                   <td>{s.destinos.join(' → ')}</td>
                   <td>{formatearMomento(s.fechaIngreso)}</td>
@@ -66,4 +69,4 @@ export function ListaSolicitudes() {
       )}
     </>
   );
-}
+}

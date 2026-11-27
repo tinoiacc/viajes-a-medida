@@ -5,9 +5,11 @@ import { validar } from '../../middlewares/validar.js';
 import { requiereAgente } from '../../middlewares/autenticacion.js';
 import {
   esquemaCargaManual, esquemaImportacion, parametroId, filtroMantenimiento, esquemaEdicionTarifa, esquemaEstadoServicio,
+  esquemaProveedor, esquemaDestino,
 } from './catalogo.esquemas.js';
 import {
-  cargarServicioManual, listarServicios, listarMantenimiento, editarTarifa, cambiarEstadoServicio,
+  cargarServicioManual, listarServicios, listarMantenimiento, editarTarifa, cambiarEstadoServicio, crearProveedor,
+  crearDestino,
 } from './catalogo.servicio.js';
 import { importarCatalogo } from './etl.js';
 
@@ -17,15 +19,25 @@ export const rutasCatalogo = Router();
 rutasCatalogo.get('/destinos', async (req, res) => {
   const destinos = await prisma.destino.findMany({
     orderBy: { nombre: 'asc' },
-    select: { id: true, nombre: true, provincia: true },
+    select: { id: true, nombre: true, provincia: true, pais: true },
   });
   res.json(destinos);
+});
+
+// Alta de un destino nuevo (solo agente), desde la carga manual
+rutasCatalogo.post('/destinos', requiereAgente, validar(esquemaDestino), async (req, res) => {
+  res.status(201).json(await crearDestino(req.body));
 });
 
 // Proveedores (solo agente): para elegir en el formulario de carga
 rutasCatalogo.get('/proveedores', requiereAgente, async (req, res) => {
   const proveedores = await prisma.proveedor.findMany({ orderBy: { nombre: 'asc' } });
   res.json(proveedores);
+});
+
+// Alta de un proveedor nuevo (solo agente), desde la carga manual o la importación
+rutasCatalogo.post('/proveedores', requiereAgente, validar(esquemaProveedor), async (req, res) => {
+  res.status(201).json(await crearProveedor(req.body));
 });
 
 // Servicios existentes de un proveedor en un destino (autocompletado)

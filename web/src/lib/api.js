@@ -75,6 +75,8 @@ export function apiAgente(token, alExpirar) {
     proveedores: () => llamar('/proveedores'),
     servicios: (idProveedor, idDestino) => llamar(`/servicios?idProveedor=${idProveedor}&idDestino=${idDestino}`),
     cargarServicio: (datos) => llamar('/servicios', { metodo: 'POST', cuerpo: datos }),
+    crearProveedor: (datos) => llamar('/proveedores', { metodo: 'POST', cuerpo: datos }),
+    crearDestino: (datos) => llamar('/destinos', { metodo: 'POST', cuerpo: datos }),
     importar: (idProveedor, contenido) =>
       llamar('/servicios/importar', { metodo: 'POST', cuerpo: { idProveedor, contenido } }),
     // HU-09: mantenimiento del catálogo

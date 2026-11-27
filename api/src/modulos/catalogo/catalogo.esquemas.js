@@ -37,6 +37,8 @@ export const filaComun = z
     ...camposServicio,
     destino: z.string({ message: 'falta el destino' }).min(1, { message: 'falta el destino' })
       .max(100, { message: 'el destino no puede superar los 100 caracteres' }),
+    provincia: z.string().max(100, { message: 'la provincia no puede superar los 100 caracteres' }).nullish(),
+    pais: z.string().max(100, { message: 'el país no puede superar los 100 caracteres' }).nullish(),
   })
   .refine(vigenciaValida, mensajeVigencia);
 
@@ -48,6 +50,25 @@ export const esquemaCargaManual = z
     idDestino: z.number({ message: 'Seleccione un destino' }).int().positive(),
   })
   .refine(vigenciaValida, mensajeVigencia);
+
+// Alta de un proveedor desde la carga manual o la importación
+export const esquemaProveedor = z.object({
+  nombre: z.string({ message: 'Ingrese el nombre del proveedor' }).trim()
+    .min(2, { message: 'Ingrese el nombre del proveedor' })
+    .max(100, { message: 'El nombre no puede superar los 100 caracteres' }),
+  monedaOperacion: z.enum(MONEDAS, { message: 'Moneda no soportada' }),
+});
+
+// Alta de un destino desde la carga manual
+const textoDestino = (campo) => z.string({ message: `Ingrese ${campo}` }).trim()
+  .min(2, { message: `Ingrese ${campo}` })
+  .max(100, { message: 'No puede superar los 100 caracteres' });
+
+export const esquemaDestino = z.object({
+  nombre: textoDestino('el nombre del destino'),
+  provincia: textoDestino('la provincia'),
+  pais: textoDestino('el país'),
+});
 
 // Importación de un archivo con la plantilla estándar
 export const esquemaImportacion = z.object({

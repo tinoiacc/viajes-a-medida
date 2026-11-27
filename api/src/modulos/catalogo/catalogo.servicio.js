@@ -2,17 +2,19 @@ import { prisma } from '../../lib/prisma.js';
 import { ErrorHttp } from '../../middlewares/errores.js';
 import { aNumero } from '../../lib/formato.js';
 import { estadoServicio, hoyUTC, tarifaVencida } from './estadoServicio.js';
+import { normalizar } from './perfiles.js';
 
 // Guarda un servicio y su tarifa. Si el servicio ya existe para ese proveedor
 // y destino, solo le agrega la tarifa nueva (por ejemplo, la de otra temporada).
-export async function guardarServicio(idProveedor, idDestino, d) {
-  let servicio = await prisma.servicio.findFirst({
+// db: la transacción en la que se guarda (la importación entera, o este servicio solo)
+export async function guardarServicio(idProveedor, idDestino, d, db) {
+  let servicio = await db.servicio.findFirst({
     where: { idProveedor, idDestino, tipo: d.tipo, nombre: d.nombre },
   });
   const servicioNuevo = !servicio;
 
   if (servicioNuevo) {
-    servicio = await prisma.servicio.create({
+    servicio = await db.servicio.create({
       data: {
         idProveedor,
         idDestino,
@@ -24,10 +26,10 @@ export async function guardarServicio(idProveedor, idDestino, d) {
     });
   } else if (!servicio.activo) {
     // Si estaba dado de baja y se lo vuelve a cargar, queda activo otra vez
-    servicio = await prisma.servicio.update({ where: { id: servicio.id }, data: { activo: true } });
+    servicio = await db.servicio.update({ where: { id: servicio.id }, data: { activo: true } });
   }
 
-  const tarifa = await prisma.tarifa.create({
+  const tarifa = await db.tarifa.create({
     data: {
       idServicio: servicio.id,
       montoNeto: d.montoNeto,
@@ -41,6 +43,34 @@ export async function guardarServicio(idProveedor, idDestino, d) {
   return { servicio, tarifa, servicioNuevo };
 }
 
+// Crea un proveedor, si no hay otro con el mismo nombre (sin importar mayúsculas)
+export async function crearProveedor({ nombre, monedaOperacion }) {
+  const repetido = await prisma.proveedor.findFirst({ where: { nombre: { equals: nombre, mode: 'insensitive' } } });
+  if (repetido) throw new ErrorHttp(409, `Ya existe el proveedor "${repetido.nombre}"`);
+  return prisma.proveedor.create({ data: { nombre, monedaOperacion } });
+}
+
+// Si ya hay un país (o una provincia) escrito casi igual, se usa ese: "Mexico" pasa a ser "México"
+// si ya existía así. Evita que el mismo país aparezca dos veces por un acento o una mayúscula
+export const unificar = (texto, existentes) =>
+  existentes.find((e) => normalizar(e) === normalizar(texto)) ?? texto;
+
+// Crea un destino, si no hay otro con el mismo nombre. Se compara igual que en la importación
+// (sin mayúsculas ni acentos), porque el archivo CSV identifica el destino por su nombre
+export async function crearDestino({ nombre, provincia, pais }) {
+  const destinos = await prisma.destino.findMany({ select: { nombre: true, provincia: true, pais: true } });
+  const repetido = destinos.find((d) => normalizar(d.nombre) === normalizar(nombre));
+  if (repetido) throw new ErrorHttp(409, `Ya existe el destino "${repetido.nombre}"`);
+  return prisma.destino.create({
+    data: {
+      nombre,
+      provincia: unificar(provincia, destinos.map((d) => d.provincia)),
+      pais: unificar(pais, destinos.map((d) => d.pais)),
+    },
+    select: { id: true, nombre: true, provincia: true, pais: true },
+  });
+}
+
 // HU-08, criterio 1: carga manual de un servicio desde el formulario del agente
 export async function cargarServicioManual(datos) {
   const [proveedor, destino] = await Promise.all([
@@ -50,7 +80,8 @@ export async function cargarServicioManual(datos) {
   if (!proveedor) throw new ErrorHttp(400, 'El proveedor no existe');
   if (!destino) throw new ErrorHttp(400, 'El destino no existe');
 
-  const r = await guardarServicio(proveedor.id, destino.id, datos);
+  // El servicio y su tarifa se guardan juntos: o los dos, o ninguno
+  const r = await prisma.$transaction((tx) => guardarServicio(proveedor.id, destino.id, datos, tx));
   return { idServicio: r.servicio.id, idTarifa: r.tarifa.id, servicioNuevo: r.servicioNuevo };
 }
 
