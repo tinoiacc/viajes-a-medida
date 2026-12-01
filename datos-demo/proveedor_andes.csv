@@ -1,15 +1,15 @@
 tipo,destino,servicio,categoria,tarifa_neta,moneda,base,vigencia_desde,vigencia_hasta,provincia,pais
-Alojamiento,San Carlos de Bariloche,Hotel Altos del Valle,4,160.00,USD,2,2026-11-01,2027-03-31,Río Negro,Argentina
-Alojamiento,San Carlos de Bariloche,Hotel Solar de la Sierra,3,125.00,USD,2,2026-11-01,2027-03-31,Río Negro,Argentina
-Traslado,San Carlos de Bariloche,Traslado aeropuerto - hotel (ida y vuelta),,40.00,USD,1,2026-11-01,2027-03-31,Río Negro,Argentina
-Excursion,San Carlos de Bariloche,Circuito Chico,,35.00,USD,1,2026-11-01,2027-03-31,Río Negro,Argentina
-Excursion,San Carlos de Bariloche,Cerro Tronador,,105.00,USD,1,2026-11-01,2027-03-31,Río Negro,Argentina
-Excursion,San Carlos de Bariloche,Isla Victoria y Bosque de Arrayanes,,85.00,USD,1,2026-11-01,2027-03-31,Río Negro,Argentina
-Adicional,San Carlos de Bariloche,Alquiler de auto compacto (por día),,45.00,USD,1,2026-11-01,2027-03-31,Río Negro,Argentina
-Adicional,San Carlos de Bariloche,Asistencia al viajero nacional (por persona),,22.00,USD,1,2026-11-01,2027-03-31,Río Negro,Argentina
-Alojamiento,San Martín de los Andes,Hostería del Bosque,3,110.00,USD,2,2026-11-01,2027-03-31,Neuquén,Argentina
-Traslado,San Martín de los Andes,Traslado aeropuerto - hotel (ida y vuelta),,45.00,USD,1,2026-11-01,2027-03-31,Neuquén,Argentina
-Excursion,San Martín de los Andes,Camino de los Siete Lagos,,60.00,USD,1,2026-11-01,2027-03-31,Neuquén,Argentina
-Alojamiento,Florianópolis,Pousada Mar Azul,3,120.00,USD,2,2026-11-01,2027-03-31,Santa Catarina,Brasil
-Traslado,Florianópolis,Traslado aeropuerto - pousada (ida y vuelta),,30.00,USD,1,2026-11-01,2027-03-31,Santa Catarina,Brasil
-Excursion,Florianópolis,Paseo en barco a Ilha do Campeche,,55.00,USD,1,2026-11-01,2027-03-31,Santa Catarina,Brasil
+Alojamiento,San Carlos de Bariloche,Hotel Altos del Valle,4,160.00,USD,2,2026-11-01,2028-12-31,Río Negro,Argentina
+Alojamiento,San Carlos de Bariloche,Hotel Solar de la Sierra,3,125.00,USD,2,2026-11-01,2028-12-31,Río Negro,Argentina
+Traslado,San Carlos de Bariloche,Traslado aeropuerto - hotel (ida y vuelta),,40.00,USD,1,2026-11-01,2028-12-31,Río Negro,Argentina
+Excursion,San Carlos de Bariloche,Circuito Chico,,35.00,USD,1,2026-11-01,2028-12-31,Río Negro,Argentina
+Excursion,San Carlos de Bariloche,Cerro Tronador,,105.00,USD,1,2026-11-01,2028-12-31,Río Negro,Argentina
+Excursion,San Carlos de Bariloche,Isla Victoria y Bosque de Arrayanes,,85.00,USD,1,2026-11-01,2028-12-31,Río Negro,Argentina
+Adicional,San Carlos de Bariloche,Alquiler de auto compacto (por día),,45.00,USD,1,2026-11-01,2028-12-31,Río Negro,Argentina
+Adicional,San Carlos de Bariloche,Asistencia al viajero nacional (por persona),,22.00,USD,1,2026-11-01,2028-12-31,Río Negro,Argentina
+Alojamiento,San Martín de los Andes,Hostería del Bosque,3,110.00,USD,2,2026-11-01,2028-12-31,Neuquén,Argentina
+Traslado,San Martín de los Andes,Traslado aeropuerto - hotel (ida y vuelta),,45.00,USD,1,2026-11-01,2028-12-31,Neuquén,Argentina
+Excursion,San Martín de los Andes,Camino de los Siete Lagos,,60.00,USD,1,2026-11-01,2028-12-31,Neuquén,Argentina
+Alojamiento,Florianópolis,Pousada Mar Azul,3,120.00,USD,2,2026-11-01,2028-12-31,Santa Catarina,Brasil
+Traslado,Florianópolis,Traslado aeropuerto - pousada (ida y vuelta),,30.00,USD,1,2026-11-01,2028-12-31,Santa Catarina,Brasil
+Excursion,Florianópolis,Paseo en barco a Ilha do Campeche,,55.00,USD,1,2026-11-01,2028-12-31,Santa Catarina,Brasil

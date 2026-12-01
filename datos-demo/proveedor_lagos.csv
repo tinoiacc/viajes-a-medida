@@ -1,16 +1,16 @@
 tipo,destino,servicio,categoria,tarifa_neta,moneda,base,vigencia_desde,vigencia_hasta,provincia,pais
-Alojamiento,San Carlos de Bariloche,Posada del Río,3,169400.00,ARS,2,2026-11-01,2027-03-31,Río Negro,Argentina
-Alojamiento,San Carlos de Bariloche,Hotel Mirador del Lago,5,400400.00,ARS,2,2026-11-01,2027-03-31,Río Negro,Argentina
-Traslado,San Carlos de Bariloche,Transfer aeropuerto in/out,,52360.00,ARS,1,2026-11-01,2027-03-31,Río Negro,Argentina
-Excursión,San Carlos de Bariloche,Circuito Chico,,50820.00,ARS,1,2026-11-01,2027-03-31,Río Negro,Argentina
-Excursión,San Carlos de Bariloche,Cerro Catedral con aerosilla,,84700.00,ARS,1,2026-11-01,2027-03-31,Río Negro,Argentina
-Alojamiento,San Martín de los Andes,Hotel Cumbres Andinas,4,261800.00,ARS,2,2026-11-01,2027-03-31,Neuquén,Argentina
-Adicional,San Martín de los Andes,Asistencia al viajero nacional (por persona),,30800.00,ARS,1,2026-11-01,2027-03-31,Neuquén,Argentina
-Alojamiento,Ushuaia,Hotel Canal Beagle,4,280000.00,ARS,2,2026-11-01,2027-03-31,Tierra del Fuego,Argentina
-Traslado,Ushuaia,Transfer aeropuerto in/out,,48000.00,ARS,1,2026-11-01,2027-03-31,Tierra del Fuego,Argentina
-Excursión,Ushuaia,Tren del Fin del Mundo,,90000.00,ARS,1,2026-11-01,2027-03-31,Tierra del Fuego,Argentina
-Alojamiento,Cariló,Apart Pinos del Mar,3,190000.00,ARS,2,2026-11-01,2027-03-31,Buenos Aires,Argentina
-Excursión,Cariló,Cabalgata por el bosque,,35000.00,ARS,1,2026-11-01,2027-03-31,Buenos Aires,Argentina
-Alojamiento,San Carlos de Bariloche,Hotel Sin Precio,3,-50000.00,ARS,2,2026-11-01,2027-03-31,Río Negro,Argentina
-Excursión,San Carlos de Bariloche,Paseo Lacustre,,61600.00,ARS,1,2027-03-31,2026-11-01,Río Negro,Argentina
-Excursión,Tilcara,Quebrada de Humahuaca,,70000.00,ARS,1,2026-11-01,2027-03-31,,
+Alojamiento,San Carlos de Bariloche,Posada del Río,3,169400.00,ARS,2,2026-11-01,2028-12-31,Río Negro,Argentina
+Alojamiento,San Carlos de Bariloche,Hotel Mirador del Lago,5,400400.00,ARS,2,2026-11-01,2028-12-31,Río Negro,Argentina
+Traslado,San Carlos de Bariloche,Transfer aeropuerto in/out,,52360.00,ARS,1,2026-11-01,2028-12-31,Río Negro,Argentina
+Excursión,San Carlos de Bariloche,Circuito Chico,,50820.00,ARS,1,2026-11-01,2028-12-31,Río Negro,Argentina
+Excursión,San Carlos de Bariloche,Cerro Catedral con aerosilla,,84700.00,ARS,1,2026-11-01,2028-12-31,Río Negro,Argentina
+Alojamiento,San Martín de los Andes,Hotel Cumbres Andinas,4,261800.00,ARS,2,2026-11-01,2028-12-31,Neuquén,Argentina
+Adicional,San Martín de los Andes,Asistencia al viajero nacional (por persona),,30800.00,ARS,1,2026-11-01,2028-12-31,Neuquén,Argentina
+Alojamiento,Ushuaia,Hotel Canal Beagle,4,280000.00,ARS,2,2026-11-01,2028-12-31,Tierra del Fuego,Argentina
+Traslado,Ushuaia,Transfer aeropuerto in/out,,48000.00,ARS,1,2026-11-01,2028-12-31,Tierra del Fuego,Argentina
+Excursión,Ushuaia,Tren del Fin del Mundo,,90000.00,ARS,1,2026-11-01,2028-12-31,Tierra del Fuego,Argentina
+Alojamiento,Cariló,Apart Pinos del Mar,3,190000.00,ARS,2,2026-11-01,2028-12-31,Buenos Aires,Argentina
+Excursión,Cariló,Cabalgata por el bosque,,35000.00,ARS,1,2026-11-01,2028-12-31,Buenos Aires,Argentina
+Alojamiento,San Carlos de Bariloche,Hotel Sin Precio,3,-50000.00,ARS,2,2026-11-01,2028-12-31,Río Negro,Argentina
+Excursión,San Carlos de Bariloche,Paseo Lacustre,,61600.00,ARS,1,2028-12-31,2026-11-01,Río Negro,Argentina
+Excursión,Tilcara,Quebrada de Humahuaca,,70000.00,ARS,1,2026-11-01,2028-12-31,,

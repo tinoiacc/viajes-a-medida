@@ -2,7 +2,9 @@
 
 Prototipo de la **Plataforma para la cotización asistida y ensamblaje de viajes a medida**, Trabajo Final de Grado de Ingeniería en Software (Universidad Siglo 21).
 
-El cliente de una agencia de viajes minorista carga su pedido con un asistente por pasos e indica sus prioridades. La plataforma combina alojamientos, traslados y excursiones del catálogo de la agencia, calcula el precio estimado de cada opción y las ordena según lo que el cliente priorizó. El agente revisa, ajusta y valida la propuesta antes de que el cliente la vea.
+El cliente de una agencia de viajes minorista carga su pedido con un asistente por pasos e indica sus prioridades. La plataforma combina alojamientos, traslados y excursiones del catálogo de la agencia, calcula el precio estimado de cada opción y las ordena según lo que el cliente priorizó. El agente revisa, ajusta y valida la propuesta antes de que el cliente la vea. Además, la agencia publica en la página principal paquetes armados por ella, que el cliente consulta por WhatsApp.
+
+En pantalla el prototipo lleva la marca de **Valenti Viajes**, la agencia sobre la que se hizo el relevamiento. El repositorio conserva el nombre del trabajo: `viajes-a-medida`.
 
 > Los datos de proveedores y tarifas incluidos son **ficticios**, creados con fines de demostración.
 
@@ -23,6 +25,10 @@ El cliente de una agencia de viajes minorista carga su pedido con un asistente p
 | Agente | Cambiar el estado de la solicitud, solo a los estados permitidos (al desestimarla, el cliente recibe un aviso por correo) | HU-15 |
 | Cliente | Ver los paquetes de la agencia en la página principal, filtrarlos (texto, mes, año, precio) y consultar uno por WhatsApp | Mejora posterior |
 | Agente | Crear, editar, publicar u ocultar paquetes con imagen (las fotos grandes se achican antes de subirse); los vencidos dejan de verse solos | Mejora posterior |
+
+Las filas marcadas como *mejora posterior* se sumaron después de la entrega del documento y no tienen historia de usuario.
+
+> **Paquetes de la agencia ≠ entidad `Paquete` del modelo de datos.** El modelo de la tesis tiene una entidad `Paquete`: el paquete con cupo de un proveedor, que quedó fuera del alcance del prototipo. Los paquetes de esta página son otra cosa: publicaciones que arma la propia agencia (título, precio, foto e información) para mostrar en el inicio. Por eso viven en una tabla aparte, `paquete_agencia`, y no participan del armado automático de opciones.
 
 ## Tecnologías
 
@@ -117,16 +123,19 @@ La cuenta de demostración de las versiones anteriores (`agente@demo.com`) ya no
 - **Proveedores:** Andes Receptivo (USD) y Lagos del Sur (ARS), importados desde los CSV de `datos-demo/`.
 - **Parámetros comerciales:** margen 15 %, tasa 3 % e impuesto 2,5 % sobre el alojamiento.
 
-Las tarifas tienen vigencia **del 1 de noviembre de 2026 al 31 de marzo de 2027**: las solicitudes de prueba tienen que caer en ese rango. **El Calafate no tiene servicios** a propósito, para ver el aviso de "No hay servicios disponibles". `proveedor_lagos.csv` trae **3 filas inválidas** a propósito (una tarifa negativa, una vigencia invertida y un destino nuevo sin provincia), para ver la validación de la importación.
+Las tarifas tienen vigencia **del 1 de noviembre de 2026 al 31 de diciembre de 2028**, para que la demostración no venza antes de la defensa: las solicitudes de prueba tienen que caer en ese rango. El seed no carga paquetes: se crean desde el panel del agente. **El Calafate no tiene servicios** a propósito, para ver el aviso de "No hay servicios disponibles". `proveedor_lagos.csv` trae **3 filas inválidas** a propósito (una tarifa negativa, una vigencia invertida y un destino nuevo sin provincia), para ver la validación de la importación.
 
 ## Recorrido sugerido
 
-1. **Cliente:** *Armá tu viaje* → Bariloche, del 12 al 19 de diciembre, 2 adultos, prioridad de categoría 4 y ritmo 2. Al enviar, anotar el código.
-2. **Agente:** ingresar, abrir la solicitud, **Pasar a En armado** y **Armar opciones**.
+1. **Cliente:** *Armá tu viaje* → Argentina, Bariloche, una semana dentro de un mes, 2 adultos, prioridad de categoría 4 y ritmo 2. En *Contanos más de tu viaje*, elegir alguna preferencia (por ejemplo, media pensión). Al enviar, copiar el código.
+2. **Agente:** ingresar, abrir la solicitud (se ven las preferencias), **Pasar a En armado** y **Armar opciones**.
 3. **Agente:** cargar un aéreo, reemplazar un hotel, agregar la asistencia al viajero y **Validar y enviar propuesta**.
 4. **Cliente:** *Consultá tu solicitud* con el código y el apellido: aparecen las opciones.
 5. **Agente:** pestaña *Catálogo* → cargar un servicio a mano e importar `datos-demo/proveedor_lagos.csv`.
 6. **Agente:** pestaña *Catálogo* → *Mantenimiento* → editar una tarifa, poner una vigencia que ya pasó para verlo como *Vencido* y dar de baja un servicio: ninguno de los dos vuelve a aparecer al armar opciones.
+7. **Agente:** pestaña *Paquetes* → *Nuevo paquete* con una foto del celular (se achica sola) y fechas de viaje.
+8. **Cliente:** en el inicio, *Paquetes Disponibles* → filtrar, abrir el paquete y *Consultar por WhatsApp* (aparece si `TELEFONO_AGENCIA` está cargado).
+9. **Agente:** desestimar otra solicitud: pide confirmación y al cliente le llega un aviso por correo.
 
 ## Correo electrónico
 
@@ -176,7 +185,7 @@ cd api
 npm test
 ```
 
-**Pruebas de la API** por criterio de aceptación: abrir `api/pruebas.http` en VS Code con la extensión *REST Client* y ejecutar cada pedido con *Send Request*. Conviene correr `npx prisma db seed` antes, para que los identificadores coincidan.
+**Pruebas de la API** por criterio de aceptación: abrir `api/pruebas.http` en VS Code con la extensión *REST Client* y ejecutar cada pedido con *Send Request*. Conviene correr `npx prisma db seed` antes, para que los identificadores coincidan. Las fechas de los viajes se calculan a partir del día en que se ejecutan (por ejemplo, "dentro de 30 días"), así que los pedidos no vencen.
 
 ## Estructura
 
@@ -186,16 +195,16 @@ viajes-a-medida/
 ├── api/                   Backend: Express + Prisma
 │   ├── prisma/            Modelo de datos, migraciones y datos de demostración
 │   ├── src/
-│   │   ├── lib/           Configuración, conexión a la base y utilidades
+│   │   ├── lib/           Configuración, conexión a la base, datos de la agencia y utilidades
 │   │   ├── middlewares/   Validación, sesión y manejo de errores
 │   │   └── modulos/       auth, catalogo, solicitudes, seguimiento, panel,
-│   │                      estados, precios, ensamblaje, opciones, notificaciones
+│   │                      estados, precios, ensamblaje, opciones, notificaciones, paquetes
 │   ├── tests/             Pruebas automáticas
 │   └── pruebas.http       Pruebas de la API
 └── web/                   Frontend: React + Vite
     └── src/
-        ├── lib/           Conexión con la API, sesión y formatos
-        ├── componentes/   Piezas reutilizables
+        ├── lib/           Conexión con la API, sesión, formatos, preferencias e imágenes
+        ├── componentes/   Piezas reutilizables (selector con buscador, confirmación, copiar)
         └── paginas/       Pantallas del cliente y del agente
 ```
 
@@ -211,3 +220,5 @@ viajes-a-medida/
 | `EPERM` al migrar (Windows) | Detener la API antes de correr comandos de Prisma |
 | `EBUSY` al guardar un archivo (Windows) | Cerrar el Explorador de archivos con el panel de vista previa activado |
 | La página dice "No se pudo conectar con el servidor" | La API no está corriendo: levantarla en su terminal |
+| No aparece el teléfono de la agencia ni el botón de WhatsApp | Completar `TELEFONO_AGENCIA` en `api/.env` y reiniciar la API |
+| Al guardar un paquete: "El contenido enviado es demasiado grande" | La foto supera los 2 MB aun achicada (raro): usar una foto más liviana |

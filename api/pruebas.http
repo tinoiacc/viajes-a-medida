@@ -1,5 +1,9 @@
 @api = http://localhost:3000/api
 
+# Las fechas de los viajes se calculan solas a partir de hoy: {{$localDatetime 'YYYY-MM-DD' 30 d}}
+# es "dentro de 30 días". Así los pedidos no vencen, y caen dentro de la vigencia de las tarifas
+# de demostración (hasta el 31/12/2028)
+
 ### Salud del servidor
 GET {{api}}/salud
 
@@ -80,7 +84,7 @@ Authorization: Bearer {{login.response.body.token}}
   "idProveedor": 1, "idDestino": 1,
   "tipo": "Alojamiento", "nombre": "Hotel Altos del Valle", "categoria": "4",
   "montoNeto": 175, "moneda": "USD", "baseOcupacion": 2,
-  "vigenciaDesde": "2027-04-01", "vigenciaHasta": "2027-06-30"
+  "vigenciaDesde": "2029-01-01", "vigenciaHasta": "2029-03-31"
 }
 
 ### Carga manual: servicio nuevo → servicioNuevo: true
@@ -92,7 +96,7 @@ Authorization: Bearer {{login.response.body.token}}
   "idProveedor": 1, "idDestino": 1,
   "tipo": "Excursion", "nombre": "Cerro Otto con teleférico",
   "montoNeto": 40, "moneda": "USD", "baseOcupacion": 1,
-  "vigenciaDesde": "2026-11-01", "vigenciaHasta": "2027-03-31"
+  "vigenciaDesde": "2026-11-01", "vigenciaHasta": "2028-12-31"
 }
 
 ### Carga manual inválida: tarifa negativa y vigencia invertida → 400
@@ -104,7 +108,7 @@ Authorization: Bearer {{login.response.body.token}}
   "idProveedor": 1, "idDestino": 1,
   "tipo": "Excursion", "nombre": "Prueba",
   "montoNeto": -10, "moneda": "USD", "baseOcupacion": 1,
-  "vigenciaDesde": "2027-03-31", "vigenciaHasta": "2026-11-01"
+  "vigenciaDesde": "2028-12-31", "vigenciaHasta": "2026-11-01"
 }
 
 ### Importación con la plantilla estándar: 2 filas válidas (una crea el destino Mendoza) y 2 inválidas
@@ -114,7 +118,7 @@ Authorization: Bearer {{login.response.body.token}}
 
 {
   "idProveedor": 2,
-  "contenido": "tipo,destino,servicio,categoria,tarifa_neta,moneda,base,vigencia_desde,vigencia_hasta,provincia,pais\nExcursion,San Carlos de Bariloche,Navegación a Puerto Blest,,92400.00,ARS,1,2026-11-01,2027-03-31,,\nExcursion,Mendoza,Bodegas de Luján de Cuyo,,65000.00,ARS,1,2026-11-01,2027-03-31,Mendoza,Argentina\nExcursion,Salta,Tren a las Nubes,,120000.00,ARS,1,2026-11-01,2027-03-31,,\nExcursion,San Carlos de Bariloche,Sin fecha,,1000.00,ARS,1,,2027-03-31,,"
+  "contenido": "tipo,destino,servicio,categoria,tarifa_neta,moneda,base,vigencia_desde,vigencia_hasta,provincia,pais\nExcursion,San Carlos de Bariloche,Navegación a Puerto Blest,,92400.00,ARS,1,2026-11-01,2028-12-31,,\nExcursion,Mendoza,Bodegas de Luján de Cuyo,,65000.00,ARS,1,2026-11-01,2028-12-31,Mendoza,Argentina\nExcursion,Salta,Tren a las Nubes,,120000.00,ARS,1,2026-11-01,2028-12-31,,\nExcursion,San Carlos de Bariloche,Sin fecha,,1000.00,ARS,1,,2028-12-31,,"
 }
 
 ################ HU-01, 02, 03: SOLICITUDES ################
@@ -133,7 +137,7 @@ Content-Type: application/json
   "prioridadRitmo": 2,
   "consentimientoDatos": true,
   "destinos": [
-    { "idDestino": 1, "fechaDesde": "2026-12-12", "fechaHasta": "2026-12-19" }
+    { "idDestino": 1, "fechaDesde": "{{$localDatetime 'YYYY-MM-DD' 30 d}}", "fechaHasta": "{{$localDatetime 'YYYY-MM-DD' 37 d}}" }
   ]
 }
 
@@ -149,7 +153,7 @@ Content-Type: application/json
   "presupuestoMax": 1800,
   "consentimientoDatos": true,
   "destinos": [
-    { "idDestino": 2, "fechaDesde": "2027-01-10", "fechaHasta": "2027-01-15" }
+    { "idDestino": 2, "fechaDesde": "{{$localDatetime 'YYYY-MM-DD' 60 d}}", "fechaHasta": "{{$localDatetime 'YYYY-MM-DD' 65 d}}" }
   ]
 }
 
@@ -164,7 +168,7 @@ Content-Type: application/json
   "presupuestoMax": 2500,
   "consentimientoDatos": true,
   "destinos": [
-    { "idDestino": 1, "fechaDesde": "2026-12-19", "fechaHasta": "2026-12-12" }
+    { "idDestino": 1, "fechaDesde": "{{$localDatetime 'YYYY-MM-DD' 37 d}}", "fechaHasta": "{{$localDatetime 'YYYY-MM-DD' 30 d}}" }
   ]
 }
 
@@ -180,7 +184,7 @@ Content-Type: application/json
   "presupuestoMax": 2500,
   "consentimientoDatos": false,
   "destinos": [
-    { "idDestino": 1, "fechaDesde": "2026-12-12", "fechaHasta": "2026-12-19" }
+    { "idDestino": 1, "fechaDesde": "{{$localDatetime 'YYYY-MM-DD' 30 d}}", "fechaHasta": "{{$localDatetime 'YYYY-MM-DD' 37 d}}" }
   ]
 }
 
@@ -205,7 +209,7 @@ Content-Type: application/json
   "dietaEspecial": true,
   "consentimientoDatos": true,
   "destinos": [
-    { "idDestino": 1, "fechaDesde": "2027-01-20", "fechaHasta": "2027-01-27" }
+    { "idDestino": 1, "fechaDesde": "{{$localDatetime 'YYYY-MM-DD' 90 d}}", "fechaHasta": "{{$localDatetime 'YYYY-MM-DD' 97 d}}" }
   ]
 }
 
@@ -224,7 +228,7 @@ Content-Type: application/json
   "regimenComidas": "PENSION_COMPLETA",
   "consentimientoDatos": true,
   "destinos": [
-    { "idDestino": 1, "fechaDesde": "2027-01-20", "fechaHasta": "2027-01-27" }
+    { "idDestino": 1, "fechaDesde": "{{$localDatetime 'YYYY-MM-DD' 90 d}}", "fechaHasta": "{{$localDatetime 'YYYY-MM-DD' 97 d}}" }
   ]
 }
 
@@ -246,7 +250,7 @@ Content-Type: application/json
   "prioridadRitmo": 2,
   "consentimientoDatos": true,
   "destinos": [
-    { "idDestino": 1, "fechaDesde": "2026-12-12", "fechaHasta": "2026-12-19" }
+    { "idDestino": 1, "fechaDesde": "{{$localDatetime 'YYYY-MM-DD' 30 d}}", "fechaHasta": "{{$localDatetime 'YYYY-MM-DD' 37 d}}" }
   ]
 }
 
@@ -262,7 +266,7 @@ Content-Type: application/json
   "presupuestoMax": 1800,
   "consentimientoDatos": true,
   "destinos": [
-    { "idDestino": 2, "fechaDesde": "2027-01-10", "fechaHasta": "2027-01-15" }
+    { "idDestino": 2, "fechaDesde": "{{$localDatetime 'YYYY-MM-DD' 60 d}}", "fechaHasta": "{{$localDatetime 'YYYY-MM-DD' 65 d}}" }
   ]
 }
 
@@ -483,7 +487,7 @@ Content-Type: application/json
   "prioridadRitmo": 2,
   "consentimientoDatos": true,
   "destinos": [
-    { "idDestino": 1, "fechaDesde": "2026-12-12", "fechaHasta": "2026-12-19" }
+    { "idDestino": 1, "fechaDesde": "{{$localDatetime 'YYYY-MM-DD' 30 d}}", "fechaHasta": "{{$localDatetime 'YYYY-MM-DD' 37 d}}" }
   ]
 }
 
@@ -501,8 +505,8 @@ Content-Type: application/json
   "prioridadRitmo": 4,
   "consentimientoDatos": true,
   "destinos": [
-    { "idDestino": 1, "fechaDesde": "2026-12-01", "fechaHasta": "2026-12-06" },
-    { "idDestino": 2, "fechaDesde": "2026-12-06", "fechaHasta": "2026-12-09" }
+    { "idDestino": 1, "fechaDesde": "{{$localDatetime 'YYYY-MM-DD' 20 d}}", "fechaHasta": "{{$localDatetime 'YYYY-MM-DD' 25 d}}" },
+    { "idDestino": 2, "fechaDesde": "{{$localDatetime 'YYYY-MM-DD' 25 d}}", "fechaHasta": "{{$localDatetime 'YYYY-MM-DD' 28 d}}" }
   ]
 }
 
@@ -518,7 +522,7 @@ Content-Type: application/json
   "presupuestoMax": 2000,
   "consentimientoDatos": true,
   "destinos": [
-    { "idDestino": 3, "fechaDesde": "2027-01-05", "fechaHasta": "2027-01-10" }
+    { "idDestino": 3, "fechaDesde": "{{$localDatetime 'YYYY-MM-DD' 45 d}}", "fechaHasta": "{{$localDatetime 'YYYY-MM-DD' 50 d}}" }
   ]
 }
 
@@ -599,7 +603,7 @@ PATCH {{api}}/tarifas/1
 Content-Type: application/json
 Authorization: Bearer {{login.response.body.token}}
 
-{ "montoNeto": 175, "vigenciaDesde": "2026-11-01", "vigenciaHasta": "2027-03-31" }
+{ "montoNeto": 175, "vigenciaDesde": "2026-11-01", "vigenciaHasta": "2028-12-31" }
 
 ### Crit. 1: fin de vigencia anterior al inicio → 400
 PATCH {{api}}/tarifas/1
@@ -613,7 +617,7 @@ PATCH {{api}}/tarifas/9999
 Content-Type: application/json
 Authorization: Bearer {{login.response.body.token}}
 
-{ "montoNeto": 175, "vigenciaDesde": "2026-11-01", "vigenciaHasta": "2027-03-31" }
+{ "montoNeto": 175, "vigenciaDesde": "2026-11-01", "vigenciaHasta": "2028-12-31" }
 
 ### Crit. 2: vigencia que ya pasó → el servicio 1 queda "Vencido" y el armado no lo usa
 PATCH {{api}}/tarifas/1
@@ -627,7 +631,7 @@ PATCH {{api}}/tarifas/1
 Content-Type: application/json
 Authorization: Bearer {{login.response.body.token}}
 
-{ "montoNeto": 160, "vigenciaDesde": "2026-11-01", "vigenciaHasta": "2027-03-31" }
+{ "montoNeto": 160, "vigenciaDesde": "2026-11-01", "vigenciaHasta": "2028-12-31" }
 
 ### Crit. 3: dar de baja el servicio 1 → queda "Baja"
 PATCH {{api}}/servicios/1/estado
@@ -664,8 +668,8 @@ Authorization: Bearer {{login.response.body.token}}
   "moneda": "USD",
   "aclaracionPrecio": "POR_PERSONA",
   "informacion": "7 noches con desayuno, traslados y excursión al Cerro Catedral.",
-  "viajeDesde": "2027-02-01",
-  "viajeHasta": "2027-02-08",
+  "viajeDesde": "{{$localDatetime 'YYYY-MM-DD' 120 d}}",
+  "viajeHasta": "{{$localDatetime 'YYYY-MM-DD' 127 d}}",
   "imagen": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
 }
 
@@ -733,8 +737,8 @@ Authorization: Bearer {{login.response.body.token}}
   "precio": 1250,
   "moneda": "USD",
   "informacion": "7 noches con desayuno, traslados y excursión al Cerro Catedral.",
-  "viajeDesde": "2027-02-01",
-  "viajeHasta": "2027-02-08",
+  "viajeDesde": "{{$localDatetime 'YYYY-MM-DD' 120 d}}",
+  "viajeHasta": "{{$localDatetime 'YYYY-MM-DD' 127 d}}",
   "publicado": false
 }
 

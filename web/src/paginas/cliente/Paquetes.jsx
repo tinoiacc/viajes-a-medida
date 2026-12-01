@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useParams } from 'react-router';
 import { api, urlImagenPaquete } from '../../lib/api.js';
-import { useAgencia } from '../../lib/agencia.js';
+import { ACLARACIONES } from '../../lib/paquetes.js';
 import { sinAcentos } from '../../lib/formato.js';
 import { Campo } from '../../componentes/Campo.jsx';
 import { PrecioPaquete } from '../../componentes/PrecioPaquete.jsx';
+import { MensajeAgencia } from '../../componentes/MensajeAgencia.jsx';
 
 const FILTROS_INICIALES = { texto: '', mes: '', anio: '', precioMax: '', orden: 'nuevos' };
 const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto',
@@ -180,7 +181,6 @@ export function DetallePaquete() {
   // Desde la grilla, el paquete llega con el enlace y se muestra al instante; igual se pide el completo
   const [paquete, setPaquete] = useState(String(state?.paquete?.id) === id ? state.paquete : null);
   const [error, setError] = useState('');
-  const agencia = useAgencia();
 
   useEffect(() => {
     api.paquete(id).then(setPaquete).catch((e) => setError(e.message));
@@ -196,7 +196,13 @@ export function DetallePaquete() {
     );
   }
 
-  const mensaje = `Buenas, me interesa el paquete "${paquete.titulo}". ¿Me podrían pasar más información?`;
+  // El mensaje para la agencia: qué paquete y a qué precio lo vio el cliente
+  const precio = [ACLARACIONES[paquete.aclaracionPrecio], paquete.moneda, paquete.precio.toLocaleString('es-AR')]
+    .filter(Boolean).join(' ');
+  const mensaje = [
+    `Hola, me interesa el paquete "${paquete.titulo}" (${precio}).`,
+    '¿Me podrían pasar más información?',
+  ].join('\n');
 
   return (
     <section className="detalle-paquete">
@@ -211,14 +217,13 @@ export function DetallePaquete() {
       </div>
       <div className="tarjeta">
         <p className="texto-con-saltos">{paquete.informacion}</p>
-        {/* El botón aparece solo si la agencia cargó su teléfono (api/.env) */}
-        {agencia?.whatsapp && (
-          <a className="boton boton-amarillo" target="_blank" rel="noreferrer"
-            href={`https://wa.me/${agencia.whatsapp}?text=${encodeURIComponent(mensaje)}`}>
-            Consultar por WhatsApp
-          </a>
-        )}
       </div>
+      {/* Mismo contacto que en la propuesta: el mensaje ya armado y el teléfono de la agencia */}
+      <section className="tarjeta contacto">
+        <h2>¿Te interesa este paquete?</h2>
+        <p className="texto-suave">Escribinos con este mensaje y te pasamos toda la información.</p>
+        <MensajeAgencia mensaje={mensaje} />
+      </section>
       <Link className="boton boton-secundario" to="/" viewTransition>Volver al inicio</Link>
     </section>
   );

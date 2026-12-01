@@ -1,5 +1,4 @@
-import { useAgencia } from '../../lib/agencia.js';
-import { BotonCopiar } from '../../componentes/BotonCopiar.jsx';
+import { MensajeAgencia } from '../../componentes/MensajeAgencia.jsx';
 import { formatearDolares, formatearFecha, plural } from '../../lib/formato.js';
 
 // El mensaje predeterminado: los datos de la solicitud y la opción que eligió el cliente
@@ -24,7 +23,6 @@ function armarMensaje(s, o) {
 // Con la propuesta enviada, el cliente le escribe a la agencia para cerrar la compra.
 // La compra sigue fuera de la plataforma, por los canales que la agencia ya usa.
 export function ContactoAgencia({ solicitud, opcion }) {
-  const agencia = useAgencia();
   const mensaje = opcion ? armarMensaje(solicitud, opcion) : '';
 
   return (
@@ -37,23 +35,7 @@ export function ContactoAgencia({ solicitud, opcion }) {
       {!opcion ? (
         <p className="alerta alerta-info">Elegí una de las opciones de arriba para armar tu mensaje.</p>
       ) : (
-        <div className="contacto-fila">
-          <pre className="mensaje-predeterminado">{mensaje}</pre>
-          <div className="contacto-telefono">
-            {/* El teléfono se muestra solo si la agencia lo cargó: nunca uno de ejemplo */}
-            {agencia?.telefono && (
-              <>
-                <span className="campo-etiqueta">Teléfono de la agencia</span>
-                <a className="numero" href={`tel:+${agencia.whatsapp}`}>{agencia.telefono}</a>
-                <a className="boton" target="_blank" rel="noreferrer"
-                  href={`https://wa.me/${agencia.whatsapp}?text=${encodeURIComponent(mensaje)}`}>
-                  Enviar por WhatsApp
-                </a>
-              </>
-            )}
-            <BotonCopiar texto={mensaje}>Copiar mensaje</BotonCopiar>
-          </div>
-        </div>
+        <MensajeAgencia mensaje={mensaje} />
       )}
     </section>
   );
