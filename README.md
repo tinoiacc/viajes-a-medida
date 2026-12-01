@@ -10,17 +10,17 @@ El cliente de una agencia de viajes minorista carga su pedido con un asistente p
 
 | Quién | Qué puede hacer | Historias de usuario |
 | --- | --- | --- |
-| Cliente | Cargar su solicitud en 4 pasos (viaje, pasajeros, prioridades y confirmación), con comentarios opcionales | HU-01, HU-02 |
+| Cliente | Cargar su solicitud en 4 pasos (viaje, pasajeros, prioridades y confirmación), con comentarios y preferencias del viaje opcionales (edades de los menores, ciudad de salida, aéreo, comidas, alojamiento) | HU-01, HU-02 |
 | Cliente | Recibir un código de seguimiento en pantalla y por correo | HU-03 |
 | Cliente | Consultar su solicitud con el código y su apellido (bloqueo después de 3 intentos fallidos) | HU-04 |
 | Cliente | Ver el estado y, cuando la propuesta está validada, las opciones con su precio | HU-05, HU-06 |
 | Agente | Ingresar con correo y contraseña | HU-07 |
 | Agente | Cargar el catálogo a mano o importando la plantilla estándar (CSV); dar de alta proveedores y destinos | HU-08 |
 | Agente | Mantener el catálogo: editar la tarifa y la vigencia, ver los servicios vencidos y dar de baja o reactivar un servicio | HU-09 |
-| Agente | Ver las solicitudes, filtrarlas por estado y abrir su detalle | HU-10 |
+| Agente | Ver las solicitudes, filtrarlas por estado y abrir su detalle (con las preferencias del cliente) | HU-10 |
 | Agente | Armar las opciones automáticamente y ver el desglose del precio | HU-11, HU-12 |
 | Agente | Cargar el aéreo, reemplazar, agregar o quitar servicios, descartar opciones y validar la propuesta | HU-13, HU-14 |
-| Agente | Cambiar el estado de la solicitud, solo a los estados permitidos | HU-15 |
+| Agente | Cambiar el estado de la solicitud, solo a los estados permitidos (al desestimarla, el cliente recibe un aviso por correo) | HU-15 |
 
 ## Tecnologías
 
@@ -73,6 +73,8 @@ Abrir `api/.env` y completar:
 ```bash
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
+
+- `TELEFONO_AGENCIA` (opcional): el teléfono que ven los clientes en la web y en los correos. Si queda vacío, no se muestra ninguno. Para la demo se puede usar el de ejemplo, `+54 9 351 000-0000`; en producción, el real.
 
 Crear las tablas, cargar los datos de demostración, crear la cuenta del agente y levantar la API:
 
@@ -141,7 +143,9 @@ Las tarifas tienen vigencia **del 1 de noviembre de 2026 al 31 de marzo de 2027*
 | `BLOQUEO_MINUTOS` | Minutos de bloqueo al pasar los límites de intentos (ver abajo) | `15` |
 | `TRUST_PROXY` | Proxy de confianza en producción (ver abajo). Vacío en tu PC | `1` o `10.0.0.0/8` |
 | `RESEND_API_KEY` | Clave de Resend (opcional) | `re_…` |
-| `CORREO_REMITENTE` | Remitente de los correos (opcional) | `Viajes a Medida <onboarding@resend.dev>` |
+| `CORREO_REMITENTE` | Remitente de los correos (opcional) | `Valenti Viajes <onboarding@resend.dev>` |
+| `NOMBRE_AGENCIA` | Nombre con el que se firman los correos | `Valenti Viajes` |
+| `TELEFONO_AGENCIA` | Teléfono de la agencia para la web y los correos (opcional; vacío = no se muestra) | `+54 9 351 000-0000` |
 
 ### En producción: `TRUST_PROXY`
 
@@ -163,7 +167,7 @@ Estos contadores **viven en la memoria de la API**: se reinician cada vez que la
 
 ## Pruebas
 
-**Pruebas automáticas** de la máquina de estados, de los motores de precios y de ensamblaje, del mantenimiento del catálogo, de los límites de intentos, de la configuración y de la validación de la solicitud (64 pruebas):
+**Pruebas automáticas** de la máquina de estados, de los motores de precios y de ensamblaje, del mantenimiento y la importación del catálogo, de los límites de intentos, de la configuración, de la validación de la solicitud y sus preferencias, de los paquetes y de los datos de la agencia (98 pruebas):
 
 ```bash
 cd api

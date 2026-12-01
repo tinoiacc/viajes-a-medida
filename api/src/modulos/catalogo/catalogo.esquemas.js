@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MONTO_MAXIMO } from '../../lib/formato.js';
 
 export const TIPOS_SERVICIO = ['Alojamiento', 'Traslado', 'Excursion', 'Adicional'];
 export const MONEDAS = ['USD', 'ARS'];
@@ -15,7 +16,7 @@ const camposServicio = {
     .nullable().optional(),
   montoNeto: z.number({ message: 'la tarifa no es un número válido' })
     .positive({ message: 'la tarifa debe ser mayor a cero' })
-    .max(9999999999.99, { message: 'la tarifa supera el máximo admitido' }), // columna Decimal(12,2)
+    .max(MONTO_MAXIMO, { message: 'la tarifa supera el máximo admitido' }),
   moneda: z.enum(MONEDAS, { message: 'moneda no soportada' }),
   baseOcupacion: z.number({ message: 'base de ocupación inválida' })
     .int({ message: 'base de ocupación inválida' })

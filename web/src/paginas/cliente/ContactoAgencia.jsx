@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { AGENCIA } from '../../lib/agencia.js';
+import { useAgencia } from '../../lib/agencia.js';
+import { BotonCopiar } from '../../componentes/BotonCopiar.jsx';
 import { formatearDolares, formatearFecha, plural } from '../../lib/formato.js';
 
 // El mensaje predeterminado: los datos de la solicitud y la opción que eligió el cliente
@@ -24,17 +24,8 @@ function armarMensaje(s, o) {
 // Con la propuesta enviada, el cliente le escribe a la agencia para cerrar la compra.
 // La compra sigue fuera de la plataforma, por los canales que la agencia ya usa.
 export function ContactoAgencia({ solicitud, opcion }) {
-  const [copiado, setCopiado] = useState(false);
+  const agencia = useAgencia();
   const mensaje = opcion ? armarMensaje(solicitud, opcion) : '';
-
-  async function copiar() {
-    try {
-      await navigator.clipboard.writeText(mensaje);
-      setCopiado(true);
-    } catch {
-      setCopiado(false); // sin permiso para el portapapeles: el mensaje queda a la vista para copiarlo a mano
-    }
-  }
 
   return (
     <section className="tarjeta contacto">
@@ -49,15 +40,18 @@ export function ContactoAgencia({ solicitud, opcion }) {
         <div className="contacto-fila">
           <pre className="mensaje-predeterminado">{mensaje}</pre>
           <div className="contacto-telefono">
-            <span className="campo-etiqueta">Teléfono de la agencia</span>
-            <a className="numero" href={`tel:+${AGENCIA.whatsapp}`}>{AGENCIA.telefono}</a>
-            <a className="boton" target="_blank" rel="noreferrer"
-              href={`https://wa.me/${AGENCIA.whatsapp}?text=${encodeURIComponent(mensaje)}`}>
-              Enviar por WhatsApp
-            </a>
-            <button type="button" className="boton boton-secundario" onClick={copiar}>
-              {copiado ? 'Mensaje copiado' : 'Copiar mensaje'}
-            </button>
+            {/* El teléfono se muestra solo si la agencia lo cargó: nunca uno de ejemplo */}
+            {agencia?.telefono && (
+              <>
+                <span className="campo-etiqueta">Teléfono de la agencia</span>
+                <a className="numero" href={`tel:+${agencia.whatsapp}`}>{agencia.telefono}</a>
+                <a className="boton" target="_blank" rel="noreferrer"
+                  href={`https://wa.me/${agencia.whatsapp}?text=${encodeURIComponent(mensaje)}`}>
+                  Enviar por WhatsApp
+                </a>
+              </>
+            )}
+            <BotonCopiar texto={mensaje}>Copiar mensaje</BotonCopiar>
           </div>
         </div>
       )}

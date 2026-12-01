@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MONTO_MAXIMO } from '../../lib/formato.js';
 
 const hoy = () => {
   const d = new Date();
@@ -23,8 +24,14 @@ const tramo = z
 
 const prioridad = z.number().int().min(1).max(5).default(3); // HU-02, criterio 2
 
-// Las columnas de dinero son Decimal(12,2): un monto más grande lo rechaza la base con un error 500
-export const MONTO_MAXIMO = 9999999999.99;
+// Una opción de una lista cerrada, o vacía si el cliente no eligió ninguna
+const opcion = (valores) =>
+  z.union([z.enum(valores), z.literal('')], { message: 'La opción elegida no es válida' }).optional();
+
+const edadMenor = z.number({ message: 'Indique la edad en años' })
+  .int({ message: 'Indique la edad en años' })
+  .min(0, { message: 'La edad debe ser de 0 a 17 años' })
+  .max(17, { message: 'La edad debe ser de 0 a 17 años' });
 
 // HU-01, criterio 1: todos los campos obligatorios validados
 export const esquemaAltaSolicitud = z.object({
@@ -43,11 +50,28 @@ export const esquemaAltaSolicitud = z.object({
     .max(MONTO_MAXIMO, { message: 'El presupuesto supera el máximo admitido' }),
   prioridadPrecioConfort: prioridad,
   prioridadRitmo: prioridad,
-  
-// Pedidos especiales del cliente (hotel con pileta, viaja con un bebé...)
+
+  // Pedidos especiales del cliente (hotel con pileta, viaja con un bebé...)
   comentarios: z.string().trim()
     .max(500, { message: 'Los comentarios no pueden superar los 500 caracteres' })
     .optional(),
+
+  // Preferencias del viaje: todas opcionales. Las usa el agente para armar la propuesta, no el motor
+  edadesMenores: z.array(edadMenor).max(20).default([]),
+  ciudadSalida: z.string().trim()
+    .max(100, { message: 'La ciudad no puede superar los 100 caracteres' })
+    .optional(),
+  necesitaAereo: opcion(['SI', 'NO', 'OTRO_TRANSPORTE']),
+  flexibilidadFechas: opcion(['EXACTAS', 'POCOS_DIAS', 'FLEXIBLES']),
+  motivoViaje: opcion(['VACACIONES', 'LUNA_DE_MIEL', 'ANIVERSARIO', 'FAMILIA', 'AMIGOS', 'TRABAJO']),
+  regimenComidas: opcion(['SOLO_ALOJAMIENTO', 'DESAYUNO', 'MEDIA_PENSION', 'ALL_INCLUSIVE']),
+  tiposAlojamiento: z.array(z.enum(['HOTEL', 'CABANA', 'APART', 'HOSTERIA'], { message: 'El tipo de alojamiento no es válido' }))
+    .max(4)
+    .default([])
+    .transform((tipos) => [...new Set(tipos)]), // si un tipo llega repetido, se guarda una sola vez
+  movilidadReducida: z.boolean().default(false),
+  dietaEspecial: z.boolean().default(false),
+  viajaConMascota: z.boolean().default(false),
 
   // Ley 25.326 y Decreto 1558/2001: consentimiento para el almacenamiento fuera del país
   consentimientoDatos: z.literal(true, {
@@ -57,6 +81,15 @@ export const esquemaAltaSolicitud = z.object({
     .min(1, { message: 'Indique al menos un destino' })
     .max(5, { message: 'Se admiten hasta 5 destinos' }),
 }).superRefine((s, ctx) => {
+  // Las edades son opcionales: puede haber menos que menores, pero nunca más
+  if (s.edadesMenores.length > s.cantidadMenores) {
+    ctx.addIssue({
+      code: 'custom',
+      message: 'Hay más edades que menores',
+      path: ['edadesMenores'],
+    });
+  }
+
   // Un viaje con varios destinos va en orden: cada uno empieza cuando termina el anterior o después
   for (let i = 1; i < s.destinos.length; i++) {
     if (s.destinos[i].fechaDesde < s.destinos[i - 1].fechaHasta) {

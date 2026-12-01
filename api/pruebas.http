@@ -184,6 +184,50 @@ Content-Type: application/json
   ]
 }
 
+### Con preferencias del viaje (todas opcionales) → 201. El agente las ve en el detalle de la solicitud
+POST {{api}}/solicitudes
+Content-Type: application/json
+
+{
+  "nombreCliente": "Carla",
+  "apellidoCliente": "Funes",
+  "email": "carla.funes@ejemplo.com",
+  "cantidadAdultos": 2,
+  "cantidadMenores": 2,
+  "edadesMenores": [6, 11],
+  "presupuestoMax": 4000,
+  "ciudadSalida": "Córdoba",
+  "necesitaAereo": "SI",
+  "flexibilidadFechas": "POCOS_DIAS",
+  "motivoViaje": "FAMILIA",
+  "regimenComidas": "MEDIA_PENSION",
+  "tiposAlojamiento": ["HOTEL", "CABANA"],
+  "dietaEspecial": true,
+  "consentimientoDatos": true,
+  "destinos": [
+    { "idDestino": 1, "fechaDesde": "2027-01-20", "fechaHasta": "2027-01-27" }
+  ]
+}
+
+### Preferencias inválidas → 400: una edad de 18 años, más edades que menores y una opción que no existe
+POST {{api}}/solicitudes
+Content-Type: application/json
+
+{
+  "nombreCliente": "Carla",
+  "apellidoCliente": "Funes",
+  "email": "carla.funes@ejemplo.com",
+  "cantidadAdultos": 2,
+  "cantidadMenores": 1,
+  "edadesMenores": [18, 5],
+  "presupuestoMax": 4000,
+  "regimenComidas": "PENSION_COMPLETA",
+  "consentimientoDatos": true,
+  "destinos": [
+    { "idDestino": 1, "fechaDesde": "2027-01-20", "fechaHasta": "2027-01-27" }
+  ]
+}
+
 ################ SESIÓN 3 ################
 # Antes: npx prisma db seed y ejecutar el login
 
@@ -290,7 +334,7 @@ Authorization: Bearer {{login.response.body.token}}
 
 { "estado": "PROPUESTA_ENVIADA" }
 
-### Recibida → Desestimada → 200
+### Recibida → Desestimada → 200. Al cliente le llega un aviso (sin RESEND_API_KEY se ve en la consola de la API)
 PATCH {{api}}/panel/solicitudes/2/estado
 Content-Type: application/json
 Authorization: Bearer {{login.response.body.token}}
@@ -602,6 +646,103 @@ Content-Type: application/json
 Authorization: Bearer {{login.response.body.token}}
 
 { "activo": true }
+
+################ PAQUETES DE LA AGENCIA ################
+
+### Datos de la agencia (públicos): el teléfono sale de TELEFONO_AGENCIA; vacío → null
+GET {{api}}/agencia
+
+### Alta de un paquete con una imagen PNG real (1x1) → 201
+# @name paquete
+POST {{api}}/panel/paquetes
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "titulo": "Bariloche en familia",
+  "precio": 1250,
+  "moneda": "USD",
+  "aclaracionPrecio": "POR_PERSONA",
+  "informacion": "7 noches con desayuno, traslados y excursión al Cerro Catedral.",
+  "viajeDesde": "2027-02-01",
+  "viajeHasta": "2027-02-08",
+  "imagen": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+}
+
+### Lista pública: aparece el paquete (sin la imagen, que se pide aparte)
+GET {{api}}/paquetes
+
+### Imagen pública: tipo image/png, nosniff y Cache-Control de un año
+GET {{api}}/paquetes/{{paquete.response.body.id}}/imagen
+
+### Un HTML disfrazado de PNG → 400 (la firma del archivo no es la de un PNG)
+POST {{api}}/panel/paquetes
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "titulo": "Paquete trucho",
+  "precio": 100,
+  "moneda": "USD",
+  "informacion": "No debería guardarse.",
+  "imagen": "data:image/png;base64,PGh0bWw+PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0PjwvaHRtbD4="
+}
+
+### Precio que no entra en la base → 400
+POST {{api}}/panel/paquetes
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "titulo": "Precio imposible",
+  "precio": 1e15,
+  "moneda": "USD",
+  "informacion": "No debería guardarse.",
+  "imagen": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+}
+
+### Viaje que ya pasó: sigue en el panel (vencido: true) pero desaparece de la lista pública
+PUT {{api}}/panel/paquetes/{{paquete.response.body.id}}
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "titulo": "Bariloche en familia",
+  "precio": 1250,
+  "moneda": "USD",
+  "aclaracionPrecio": "POR_PERSONA",
+  "informacion": "7 noches con desayuno, traslados y excursión al Cerro Catedral.",
+  "viajeDesde": "2025-02-01",
+  "viajeHasta": "2025-02-08"
+}
+
+### Listado del agente: todos los paquetes, con "vencido"
+GET {{api}}/panel/paquetes
+Authorization: Bearer {{login.response.body.token}}
+
+### El paquete vencido ya no se ve en público → 404
+GET {{api}}/paquetes/{{paquete.response.body.id}}
+
+### Fechas de nuevo en el futuro, pero oculto (publicado: false) → tampoco se ve en público
+PUT {{api}}/panel/paquetes/{{paquete.response.body.id}}
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "titulo": "Bariloche en familia",
+  "precio": 1250,
+  "moneda": "USD",
+  "informacion": "7 noches con desayuno, traslados y excursión al Cerro Catedral.",
+  "viajeDesde": "2027-02-01",
+  "viajeHasta": "2027-02-08",
+  "publicado": false
+}
+
+### Sin sesión no se puede crear un paquete → 401
+POST {{api}}/panel/paquetes
+Content-Type: application/json
+
+{ "titulo": "Sin sesión" }
 
 ################ CIERRE DE SESIÓN ################
 

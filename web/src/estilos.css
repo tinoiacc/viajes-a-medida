@@ -243,6 +243,16 @@ p { margin: 0 0 0.75rem; }
 .casilla { display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; cursor: pointer; }
 .casilla input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--azul); flex-shrink: 0; }
 .grupo-opciones { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Un grupo de campos con título (fieldset): sin el borde ni el relleno que trae el navegador */
+.campo-grupo { border: 0; padding: 0; margin: 0 0 16px; min-width: 0; }
+.campo-grupo legend { padding: 0; margin-bottom: 6px; }
+/* Sección opcional del asistente (preferencias del viaje): plegada hasta que el cliente la abre */
+.seccion-opcional { border: 2px dashed var(--azul-velo); border-radius: var(--radio); padding: 0 18px; margin: 0 0 24px; }
+.seccion-opcional[open] { padding-bottom: 4px; }
+.seccion-opcional summary { cursor: pointer; padding: 14px 0; font-weight: 900; color: var(--azul); }
+.seccion-opcional summary .texto-suave { font-weight: 700; }
+.seccion-opcional summary .campo-ayuda { display: block; margin-top: 2px; font-weight: 600; }
+.seccion-opcional summary:focus-visible { outline: 3px solid var(--amarillo); outline-offset: 2px; border-radius: var(--radio-chico); }
 /* Las casillas y botones de opción del asistente se ven como fichas */
 .grupo-opciones .casilla {
   margin-top: 4px; padding: 8px 14px; border: 2px solid var(--azul-velo); border-radius: 999px;
@@ -253,7 +263,7 @@ p { margin: 0 0 0.75rem; }
 .grupo-opciones .casilla:has(input:checked) { border-color: var(--azul); background: var(--amarillo-tenue); }
 
 /* ---------- Asistente ---------- */
-.pasos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; list-style: none; padding: 0; margin: 0 0 24px; }
+.pasos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; list-style: none; padding: 0; margin: 0 0 24px; }
 .paso {
   display: flex; align-items: center; justify-content: center; gap: 6px;
   padding: 10px 8px; border-radius: 999px; border: 2px solid var(--azul-velo); background: var(--papel);
@@ -586,6 +596,7 @@ p { margin: 0 0 0.75rem; }
 /* Detalle de la solicitud */
 .cambio-estado { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
 .grilla-datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 4px 24px; }
+.titulo-preferencias { margin: 20px 0 0; padding-top: 16px; border-top: 2px dotted var(--azul-velo); font-size: 1rem; }
 .seccion-opciones { margin-top: 28px; align-items: center; }
 .opciones-agente { display: flex; flex-direction: column; gap: 18px; margin: 12px 0; }
 .opcion-agente.descartada { opacity: 0.55; }

@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../../lib/api.js';
 import { hoyISO } from '../../lib/formato.js';
+import { BotonCopiar } from '../../componentes/BotonCopiar.jsx';
+import { CAMPOS_PREFERENCIAS, edadesCargadas } from '../../lib/preferencias.js';
 import {
   PasoViaje, PasoPasajeros, PasoPrioridades, PasoConfirmacion, ResumenPedido,
 } from './PasosAsistente.jsx';
@@ -19,6 +21,17 @@ const SOLICITUD_INICIAL = {
   prioridadPrecioConfort: 3, // HU-02, crit. 2: valores intermedios por defecto
   prioridadRitmo: 3,
   comentarios: '',
+  // Preferencias del viaje: todas opcionales
+  edadesMenores: [],
+  ciudadSalida: '',
+  necesitaAereo: '',
+  flexibilidadFechas: '',
+  motivoViaje: '',
+  regimenComidas: '',
+  tiposAlojamiento: [],
+  movilidadReducida: false,
+  dietaEspecial: false,
+  viajaConMascota: false,
   consentimientoDatos: false,
 };
 
@@ -53,6 +66,12 @@ function validarPaso(paso, s) {
     if (!(Number(s.cantidadMenores) >= 0 && Number(s.cantidadMenores) <= 20)) {
       errores.cantidadMenores = 'Indique entre 0 y 20 menores';
     }
+    // Las edades son opcionales; si se completan, de 0 a 17 años
+    s.edadesMenores.slice(0, Number(s.cantidadMenores) || 0).forEach((edad, i) => {
+      if (edad !== '' && !(Number.isInteger(Number(edad)) && Number(edad) >= 0 && Number(edad) <= 17)) {
+        errores[`edadesMenores.${i}`] = 'La edad debe ser de 0 a 17 años';
+      }
+    });
     if (s.nombreCliente.trim().length < 2) errores.nombreCliente = 'Ingrese su nombre';
     if (s.apellidoCliente.trim().length < 2) errores.apellidoCliente = 'Ingrese su apellido';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.email.trim())) errores.email = 'Ingrese un correo válido';
@@ -67,7 +86,9 @@ function validarPaso(paso, s) {
 function pasoDelCampo(campo) {
   if (campo.startsWith('destinos') || campo === 'presupuestoMax') return 0;
   if (['cantidadAdultos', 'cantidadMenores', 'nombreCliente', 'apellidoCliente', 'email'].includes(campo)) return 1;
+  if (campo.startsWith('edadesMenores')) return 1;
   if (campo.startsWith('prioridad') || campo === 'comentarios') return 2;
+  if (CAMPOS_PREFERENCIAS.some((c) => campo.startsWith(c))) return 2; // las preferencias van en el paso 3
   return 3;
 }
 
@@ -113,6 +134,7 @@ export function Asistente() {
         presupuestoMax: Number(solicitud.presupuestoMax),
         cantidadAdultos: Number(solicitud.cantidadAdultos),
         cantidadMenores: Number(solicitud.cantidadMenores),
+        edadesMenores: edadesCargadas(solicitud),
         // El país solo sirve para elegir la localidad en pantalla: a la API va el destino
         destinos: solicitud.destinos.map((t) => ({
           idDestino: Number(t.idDestino), fechaDesde: t.fechaDesde, fechaHasta: t.fechaHasta,
@@ -186,12 +208,17 @@ function SolicitudEnviada({ resultado, email }) {
       <span className="icono-avion icono-confirmacion" aria-hidden="true" />
       <h1>¡Recibimos tu solicitud!</h1>
       <p>Tu código de seguimiento es</p>
-      <p className="codigo">{resultado.codigoSeguimiento}</p>
+      <div className="codigo-fila">
+        <p className="codigo">{resultado.codigoSeguimiento}</p>
+        <BotonCopiar texto={resultado.codigoSeguimiento} className="boton boton-secundario boton-chico">
+          Copiar
+        </BotonCopiar>
+      </div>
       <p className="texto-suave">
         También te lo enviamos a {email}. Guardalo: con este código y tu apellido podés consultar
         el estado de tu viaje en cualquier momento.
       </p>
-      <Link className="boton" to={`/seguimiento?codigo=${resultado.codigoSeguimiento}`}>
+      <Link className="boton" to={`/seguimiento?codigo=${resultado.codigoSeguimiento}`} viewTransition>
         Consultar mi solicitud
       </Link>
     </section>

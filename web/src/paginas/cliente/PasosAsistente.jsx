@@ -1,6 +1,11 @@
+import { Fragment, useState } from 'react';
 import { Campo } from '../../componentes/Campo.jsx';
 import { SelectorBuscable } from '../../componentes/SelectorBuscable.jsx';
 import { formatearFecha, formatearDolares, hoyISO, noches, plural } from '../../lib/formato.js';
+import {
+  TRANSPORTE, FLEXIBILIDAD, MOTIVOS, REGIMENES, ALOJAMIENTOS, NECESIDADES, CAMPOS_PREFERENCIAS,
+  edadesCargadas, preferenciasElegidas,
+} from '../../lib/preferencias.js';
 
 const nombreDestino = (destinos, id) => destinos.find((d) => String(d.id) === String(id))?.nombre ?? '';
 
@@ -82,6 +87,14 @@ export function PasoViaje({ solicitud, cambiar, errores, destinos }) {
 
 // Paso 2: pasajeros y datos de contacto
 export function PasoPasajeros({ solicitud, cambiar, errores }) {
+  // Un campo de edad por menor, hasta el máximo que acepta la API
+  const cantidadMenores = Math.min(Math.max(Math.trunc(Number(solicitud.cantidadMenores)) || 0, 0), 20);
+  const cambiarEdad = (i, edad) => {
+    const edades = [...solicitud.edadesMenores];
+    edades[i] = edad;
+    cambiar('edadesMenores', edades);
+  };
+
   return (
     <>
       <h2>¿Quiénes viajan?</h2>
@@ -95,6 +108,21 @@ export function PasoPasajeros({ solicitud, cambiar, errores }) {
             onChange={(e) => cambiar('cantidadMenores', e.target.value)} />
         </Campo>
       </div>
+
+      {/* Una edad por cada menor (opcional): la usa el agente para tarifas y actividades */}
+      {cantidadMenores > 0 && (
+        <fieldset className="campo-grupo">
+          <legend className="campo-etiqueta">Edades de los menores (opcional)</legend>
+          <div className="fila">
+            {Array.from({ length: cantidadMenores }, (_, i) => (
+              <Campo key={i} etiqueta={`Menor ${i + 1}`} error={errores[`edadesMenores.${i}`]}>
+                <input type="number" min="0" max="17" step="1" inputMode="numeric" placeholder="Años"
+                  value={solicitud.edadesMenores[i] ?? ''} onChange={(e) => cambiarEdad(i, e.target.value)} />
+              </Campo>
+            ))}
+          </div>
+        </fieldset>
+      )}
 
       <h2>Tus datos de contacto</h2>
       <div className="fila">
@@ -131,7 +159,101 @@ function Deslizador({ etiqueta, izquierda, derecha, valor, alCambiar }) {
   );
 }
 
-// Paso 3: prioridades del cliente y pedidos especiales
+// Un grupo de botones de opción o de casillas, con su título (el lector de pantalla lo lee como grupo)
+function GrupoOpciones({ etiqueta, ayuda, children }) {
+  return (
+    <fieldset className="campo campo-grupo">
+      <legend className="campo-etiqueta">{etiqueta}</legend>
+      {ayuda && <span className="campo-ayuda">{ayuda}</span>}
+      <div className="grupo-opciones">{children}</div>
+    </fieldset>
+  );
+}
+
+// Una lista de opciones cerradas, con "Sin preferencia" como primera opción
+function Desplegable({ etiqueta, opciones, valor, alCambiar }) {
+  return (
+    <Campo etiqueta={etiqueta}>
+      <select value={valor} onChange={(e) => alCambiar(e.target.value)}>
+        <option value="">Sin preferencia</option>
+        {Object.entries(opciones).map(([clave, texto]) => <option key={clave} value={clave}>{texto}</option>)}
+      </select>
+    </Campo>
+  );
+}
+
+// Preferencias del viaje: todas opcionales y plegadas, para no alargar el paso.
+// No las usa el motor de ensamblaje: son para que el agente ajuste la propuesta.
+function Preferencias({ solicitud, cambiar, errores }) {
+  // El primer error de una preferencia que haya devuelto la API (la ciudad lo muestra en su campo)
+  const errorPreferencia = Object.entries(errores)
+    .find(([campo]) => campo !== 'ciudadSalida' && CAMPOS_PREFERENCIAS.some((c) => campo.startsWith(c)))?.[1];
+  // Se abre sola si el cliente ya eligió algo (volvió con "Atrás") o si hay un error adentro
+  const [abierta] = useState(() =>
+    preferenciasElegidas(solicitud).length > 0 || Boolean(errorPreferencia || errores.ciudadSalida));
+
+  const alternarAlojamiento = (tipo) => cambiar('tiposAlojamiento', solicitud.tiposAlojamiento.includes(tipo)
+    ? solicitud.tiposAlojamiento.filter((t) => t !== tipo)
+    : [...solicitud.tiposAlojamiento, tipo]);
+
+  return (
+    <details className="seccion-opcional" open={abierta}>
+      <summary>
+        Contanos más de tu viaje <span className="texto-suave">(opcional)</span>
+        <span className="campo-ayuda">Ciudad de salida, pasaje aéreo, comidas, alojamiento y necesidades especiales</span>
+      </summary>
+      {errorPreferencia && <p className="campo-error">{errorPreferencia}</p>}
+
+      <div className="fila">
+        <Campo etiqueta="¿Desde qué ciudad salís?" error={errores.ciudadSalida}>
+          <input value={solicitud.ciudadSalida} maxLength={100} autoComplete="address-level2"
+            onChange={(e) => cambiar('ciudadSalida', e.target.value)} />
+        </Campo>
+        <Desplegable etiqueta="Motivo del viaje" opciones={MOTIVOS} valor={solicitud.motivoViaje}
+          alCambiar={(v) => cambiar('motivoViaje', v)} />
+      </div>
+
+      <GrupoOpciones etiqueta="¿Necesitás pasaje aéreo?">
+        {Object.entries(TRANSPORTE).map(([clave, texto]) => (
+          <label key={clave} className="casilla">
+            <input type="radio" name="necesitaAereo" value={clave} checked={solicitud.necesitaAereo === clave}
+              onChange={() => cambiar('necesitaAereo', clave)} />
+            <span>{texto}</span>
+          </label>
+        ))}
+      </GrupoOpciones>
+
+      <div className="fila">
+        <Desplegable etiqueta="¿Qué tan flexibles son tus fechas?" opciones={FLEXIBILIDAD}
+          valor={solicitud.flexibilidadFechas} alCambiar={(v) => cambiar('flexibilidadFechas', v)} />
+        <Desplegable etiqueta="Comidas" opciones={REGIMENES} valor={solicitud.regimenComidas}
+          alCambiar={(v) => cambiar('regimenComidas', v)} />
+      </div>
+
+      <GrupoOpciones etiqueta="Tipo de alojamiento que preferís">
+        {Object.entries(ALOJAMIENTOS).map(([clave, texto]) => (
+          <label key={clave} className="casilla">
+            <input type="checkbox" checked={solicitud.tiposAlojamiento.includes(clave)}
+              onChange={() => alternarAlojamiento(clave)} />
+            <span>{texto}</span>
+          </label>
+        ))}
+      </GrupoOpciones>
+
+      <GrupoOpciones etiqueta="¿Hay algo que tengamos que tener en cuenta?"
+        ayuda="Solo lo usa el agente para armar tu propuesta.">
+        {Object.entries(NECESIDADES).map(([campo, texto]) => (
+          <label key={campo} className="casilla">
+            <input type="checkbox" checked={solicitud[campo]} onChange={(e) => cambiar(campo, e.target.checked)} />
+            <span>{texto}</span>
+          </label>
+        ))}
+      </GrupoOpciones>
+    </details>
+  );
+}
+
+// Paso 3: prioridades del cliente, preferencias opcionales y pedidos especiales
 export function PasoPrioridades({ solicitud, cambiar, errores }) {
   return (
     <>
@@ -151,6 +273,7 @@ export function PasoPrioridades({ solicitud, cambiar, errores }) {
         valor={solicitud.prioridadRitmo}
         alCambiar={(v) => cambiar('prioridadRitmo', v)}
       />
+      <Preferencias solicitud={solicitud} cambiar={cambiar} errores={errores} />
       <Campo
         etiqueta="¿Algo más que tengamos que saber? (opcional)"
         ayuda={`Por ejemplo: hotel con pileta, viajamos con un bebé. ${solicitud.comentarios.length}/500`}
@@ -165,6 +288,8 @@ export function PasoPrioridades({ solicitud, cambiar, errores }) {
 
 // Paso 4: resumen completo y consentimiento
 export function PasoConfirmacion({ solicitud, cambiar, errores, destinos }) {
+  const edades = edadesCargadas(solicitud);
+
   return (
     <>
       <h2>Revisá tu pedido</h2>
@@ -182,9 +307,17 @@ export function PasoConfirmacion({ solicitud, cambiar, errores, destinos }) {
         <dd>
           {plural(solicitud.cantidadAdultos, 'adulto', 'adultos')}
           {Number(solicitud.cantidadMenores) > 0 && ` y ${plural(solicitud.cantidadMenores, 'menor', 'menores')}`}
+          {edades.length > 0 && ` (edades: ${edades.join(', ')})`}
         </dd>
         <dt>Presupuesto</dt>
         <dd>hasta {formatearDolares(Number(solicitud.presupuestoMax))}</dd>
+        {/* Dentro de un <dl> van solo pares dt/dd: el Fragment no agrega nada al HTML */}
+        {preferenciasElegidas(solicitud).map(([etiqueta, texto]) => (
+          <Fragment key={etiqueta}>
+            <dt>{etiqueta}</dt>
+            <dd>{texto}</dd>
+          </Fragment>
+        ))}
         <dt>Prioridades</dt>
         <dd>Precio y categoría: {solicitud.prioridadPrecioConfort} de 5 · Ritmo: {solicitud.prioridadRitmo} de 5</dd>
         <dt>Contacto</dt>

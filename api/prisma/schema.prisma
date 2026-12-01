@@ -124,6 +124,17 @@ model Solicitud {
   presupuestoMax         Decimal             @map("presupuesto_max") @db.Decimal(12, 2)
   prioridadPrecioConfort Int                 @default(3) @map("prioridad_precio_confort")
   prioridadRitmo         Int                 @default(3) @map("prioridad_ritmo")
+  // Preferencias del cliente (opcionales): las tiene en cuenta el agente, no el motor de ensamblaje
+  edadesMenores          Int[]               @default([]) @map("edades_menores")
+  ciudadSalida           String?             @map("ciudad_salida") @db.VarChar(100)
+  necesitaAereo          String?             @map("necesita_aereo") @db.VarChar(20)
+  flexibilidadFechas     String?             @map("flexibilidad_fechas") @db.VarChar(20)
+  motivoViaje            String?             @map("motivo_viaje") @db.VarChar(20)
+  regimenComidas         String?             @map("regimen_comidas") @db.VarChar(20)
+  tiposAlojamiento       String[]            @default([]) @map("tipos_alojamiento")
+  movilidadReducida      Boolean             @default(false) @map("movilidad_reducida")
+  dietaEspecial          Boolean             @default(false) @map("dieta_especial")
+  viajaConMascota        Boolean             @default(false) @map("viaja_con_mascota")
   estado                 String              @default("RECIBIDA") @db.VarChar(20)
   fechaUltimoCambio      DateTime            @default(now()) @map("fecha_ultimo_cambio")
   usuario                Usuario?            @relation(fields: [idUsuario], references: [id])
@@ -177,4 +188,26 @@ model OpcionServicio {
   tarifa     Tarifa   @relation(fields: [idTarifa], references: [id])
 
   @@map("opcion_servicio")
+}
+
+// Paquetes que arma la agencia y se publican en la página principal.
+// No confundir con "Paquete" (arriba): ese es el paquete con cupo de un proveedor, del modelo de la tesis
+model PaqueteAgencia {
+  id                Int       @id @default(autoincrement())
+  titulo            String    @db.VarChar(120)
+  precio            Decimal   @db.Decimal(12, 2)
+  moneda            String    @db.VarChar(3)
+  aclaracionPrecio  String?   @map("aclaracion_precio") @db.VarChar(20)
+  informacion       String    @db.VarChar(3000)
+  // Para el filtro por fecha del cliente y para ocultar el paquete cuando el viaje ya pasó.
+  // Las fechas que se le muestran al cliente van escritas en "informacion"
+  viajeDesde        DateTime? @map("viaje_desde") @db.Date
+  viajeHasta        DateTime? @map("viaje_hasta") @db.Date
+  imagen            Bytes
+  imagenTipo        String    @map("imagen_tipo") @db.VarChar(20)
+  publicado         Boolean   @default(true)
+  fechaAlta         DateTime  @default(now()) @map("fecha_alta")
+  fechaModificacion DateTime  @updatedAt @map("fecha_modificacion")
+
+  @@map("paquete_agencia")
 }

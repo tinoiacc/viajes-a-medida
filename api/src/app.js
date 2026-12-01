@@ -9,6 +9,8 @@ import { proxyDeConfianza } from './lib/env.js';
 import { rutasSeguimiento } from './modulos/seguimiento/seguimiento.rutas.js';
 import { rutasPanel } from './modulos/panel/panel.rutas.js';
 import { rutasOpciones } from './modulos/opciones/opciones.rutas.js';
+import { rutasPaquetes, rutasPaquetesAgente } from './modulos/paquetes/paquetes.rutas.js';
+import { datosAgencia } from './lib/agencia.js';
 
 export const app = express();
 
@@ -19,18 +21,22 @@ app.set('trust proxy', proxyDeConfianza());
 
 app.use(cors({ origin: process.env.FRONTEND_URL || 'http://localhost:5173' }));
 
-// Cuerpos JSON: solo la importación de CSV acepta un cuerpo grande, y lo lee recién después de
-// verificar la sesión del agente. Para todo lo demás, cuerpos chicos.
+// Cuerpos JSON: solo las rutas del agente que lo necesitan aceptan un cuerpo grande, y lo leen
+// recién después de verificar la sesión. Para todo lo demás, cuerpos chicos.
 // inflate: false rechaza cuerpos comprimidos (unos pocos bytes podían expandirse y trabar la API)
 app.use('/api/servicios/importar', requiereAgente, express.json({ limit: '1mb', inflate: false })); // CSV de proveedores
+app.use('/api/panel/paquetes', requiereAgente, express.json({ limit: '3mb', inflate: false }));    // imagen de hasta 2 MB
 app.use(express.json({ limit: '32kb', inflate: false }));
 
 app.get('/api/salud', (req, res) => res.json({ estado: 'ok' }));
+app.get('/api/agencia', (req, res) => res.json(datosAgencia())); // nombre y teléfono, para la web
 app.use('/api/auth', rutasAuth);
 app.use('/api/solicitudes', rutasSolicitudes);
 app.use('/api', rutasCatalogo);
 
 app.use('/api/seguimiento', rutasSeguimiento);
+app.use('/api/paquetes', rutasPaquetes);
+app.use('/api/panel/paquetes', rutasPaquetesAgente);
 app.use('/api/panel/opciones', rutasOpciones);
 app.use('/api/panel', rutasPanel);
 

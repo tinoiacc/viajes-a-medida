@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { useSesion } from '../../lib/contextoSesion.js';
 import { formatearDolares, formatearFecha, formatearMomento, noches, plural } from '../../lib/formato.js';
+import { preferenciasElegidas } from '../../lib/preferencias.js';
+import { Confirmacion } from '../../componentes/Confirmacion.jsx';
 import { OpcionAgente } from './OpcionAgente.jsx';
 
 // El detalle de una solicitud y el armado de la propuesta (Figura 14 de la tesis)
@@ -12,6 +14,7 @@ export function DetalleSolicitud() {
   const [avisos, setAvisos] = useState([]);
   const [error, setError] = useState('');
   const [ocupado, setOcupado] = useState(false);
+  const [confirmacion, setConfirmacion] = useState(null); // la pregunta antes de una acción importante
 
   useEffect(() => {
     agente.solicitud(id).then(setDetalle).catch((e) => setError(e.message));
@@ -39,31 +42,61 @@ export function DetalleSolicitud() {
 
   const editable = detalle.estado === 'EN_ARMADO';
   const vigentes = detalle.opciones.filter((o) => !o.descartada).length;
+  const preferencias = preferenciasElegidas(detalle);
+
+  // Muestra la pregunta en la página (con <dialog>, no el cartel del navegador) y, si el agente
+  // acepta, ejecuta la acción. peligro: el botón de aceptar se ve en rojo
+  function confirmar(mensaje, textoAceptar, accion, peligro = false) {
+    setConfirmacion({ mensaje, textoAceptar, accion, peligro });
+  }
+
+  function aceptarConfirmacion() {
+    const { accion } = confirmacion;
+    setConfirmacion(null);
+    accion();
+  }
 
   // HU-15: cambio de estado, solo a los estados permitidos
-  async function cambiarEstado(estado) {
-    if (estado === 'DESESTIMADA' && !window.confirm('¿Desestimar esta solicitud? Es un estado final.')) return;
-    await ejecutar(() => agente.cambiarEstado(detalle.id, estado));
+  function cambiarEstado(estado) {
+    const cambiar = () => ejecutar(() => agente.cambiarEstado(detalle.id, estado));
+    if (estado === 'DESESTIMADA') {
+      confirmar('¿Desestimar esta solicitud? Es un estado final y al cliente le llega un correo avisándole.',
+        'Sí, desestimar', cambiar, true);
+    } else {
+      cambiar();
+    }
   }
 
   // HU-11: armado automático de las opciones
-  async function armarOpciones() {
-    if (detalle.opciones.length > 0 &&
-      !window.confirm('Las opciones actuales, con sus ajustes, se reemplazan por las nuevas. ¿Continuar?')) return;
-    const nuevo = await ejecutar(() => agente.armarOpciones(detalle.id));
-    setAvisos(nuevo?.avisos ?? []);
+  function armarOpciones() {
+    const armar = async () => {
+      const nuevo = await ejecutar(() => agente.armarOpciones(detalle.id));
+      setAvisos(nuevo?.avisos ?? []);
+    };
+    if (detalle.opciones.length > 0) {
+      confirmar('Las opciones actuales, con sus ajustes, se reemplazan por las nuevas. ¿Continuar?',
+        'Sí, volver a armar', armar);
+    } else {
+      armar();
+    }
   }
 
   // HU-14, crit. 3: validar y enviar la propuesta
-  async function validar() {
-    if (!window.confirm('¿Enviar la propuesta? El cliente va a poder ver las opciones y recibe un aviso por correo.')) return;
-    await cambiarEstado('PROPUESTA_ENVIADA');
-    setAvisos([]);
+  function validar() {
+    confirmar('¿Enviar la propuesta? El cliente va a poder ver las opciones y recibe un aviso por correo.',
+      'Sí, enviar', async () => {
+        const nuevo = await ejecutar(() => agente.cambiarEstado(detalle.id, 'PROPUESTA_ENVIADA'));
+        if (nuevo) setAvisos([]); // si falló, los avisos del armado siguen a la vista
+      });
   }
 
   return (
     <section>
-      <Link to="/agente" className="volver">← Volver a las solicitudes</Link>
+      {confirmacion && (
+        <Confirmacion mensaje={confirmacion.mensaje} textoAceptar={confirmacion.textoAceptar}
+          peligro={confirmacion.peligro} alAceptar={aceptarConfirmacion} alCancelar={() => setConfirmacion(null)} />
+      )}
+      <Link to="/agente" className="volver" viewTransition>← Volver a las solicitudes</Link>
 
       <div className="cabecera-solicitud">
         <div>
@@ -108,6 +141,7 @@ export function DetalleSolicitud() {
             <dd>
               {plural(detalle.cantidadAdultos, 'adulto', 'adultos')}
               {detalle.cantidadMenores > 0 && ` y ${plural(detalle.cantidadMenores, 'menor', 'menores')}`}
+              {detalle.edadesMenores.length > 0 && ` (edades: ${detalle.edadesMenores.join(', ')})`}
             </dd>
           </div>
           <div>
@@ -123,6 +157,20 @@ export function DetalleSolicitud() {
             <dd>{detalle.email}</dd>
           </div>
         </dl>
+        {/* Las preferencias no las usa el motor: el agente las tiene en cuenta al ajustar las opciones */}
+        {preferencias.length > 0 && (
+          <>
+            <h3 className="titulo-preferencias">Preferencias del viaje</h3>
+            <dl className="detalle grilla-datos">
+              {preferencias.map(([etiqueta, texto]) => (
+                <div key={etiqueta}>
+                  <dt>{etiqueta}</dt>
+                  <dd>{texto}</dd>
+                </div>
+              ))}
+            </dl>
+          </>
+        )}
         {detalle.comentarios && (
           <div className="comentarios">
             <strong>Comentarios del cliente</strong>

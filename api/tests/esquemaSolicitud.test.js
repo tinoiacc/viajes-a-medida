@@ -67,3 +67,60 @@ describe('Alta de una solicitud (HU-01)', () => {
     expect(camposConError({ ...base, destinos })).toEqual(['destinos.0.fechaHasta']);
   });
 });
+
+describe('Preferencias del viaje (opcionales)', () => {
+  it('sin preferencias la solicitud es válida y quedan los valores por defecto', () => {
+    const r = esquemaAltaSolicitud.parse(base);
+    expect(r.edadesMenores).toEqual([]);
+    expect(r.tiposAlojamiento).toEqual([]);
+    expect(r.movilidadReducida).toBe(false);
+    expect(r.dietaEspecial).toBe(false);
+    expect(r.viajaConMascota).toBe(false);
+  });
+
+  it('acepta preferencias completas', () => {
+    const datos = {
+      ...base,
+      cantidadMenores: 2,
+      edadesMenores: [4, 11],
+      ciudadSalida: 'Córdoba',
+      necesitaAereo: 'SI',
+      flexibilidadFechas: 'POCOS_DIAS',
+      motivoViaje: 'FAMILIA',
+      regimenComidas: 'MEDIA_PENSION',
+      tiposAlojamiento: ['HOTEL', 'CABANA'],
+      dietaEspecial: true,
+    };
+    expect(camposConError(datos)).toEqual([]);
+  });
+
+  it('una opción vacía significa "sin preferencia"', () => {
+    expect(camposConError({ ...base, necesitaAereo: '', motivoViaje: '' })).toEqual([]);
+  });
+
+  it('rechaza una opción que no está en la lista', () => {
+    expect(camposConError({ ...base, regimenComidas: 'PENSION_COMPLETA' })).toEqual(['regimenComidas']);
+    expect(camposConError({ ...base, tiposAlojamiento: ['CAMPING'] })).toEqual(['tiposAlojamiento.0']);
+  });
+
+  it('las edades de los menores van de 0 a 17 años, en números enteros', () => {
+    const conMenores = { ...base, cantidadMenores: 3 };
+    expect(camposConError({ ...conMenores, edadesMenores: [0, 17] })).toEqual([]);
+    expect(camposConError({ ...conMenores, edadesMenores: [18] })).toEqual(['edadesMenores.0']);
+    expect(camposConError({ ...conMenores, edadesMenores: [5, -1] })).toEqual(['edadesMenores.1']);
+    expect(camposConError({ ...conMenores, edadesMenores: [7.5] })).toEqual(['edadesMenores.0']);
+  });
+
+  it('no puede haber más edades que menores', () => {
+    expect(camposConError({ ...base, cantidadMenores: 1, edadesMenores: [3, 8] })).toEqual(['edadesMenores']);
+  });
+
+  it('la ciudad de salida tiene un largo máximo', () => {
+    expect(camposConError({ ...base, ciudadSalida: 'x'.repeat(101) })).toEqual(['ciudadSalida']);
+  });
+
+  it('un tipo de alojamiento repetido se guarda una sola vez', () => {
+    const r = esquemaAltaSolicitud.parse({ ...base, tiposAlojamiento: ['HOTEL', 'HOTEL', 'APART'] });
+    expect(r.tiposAlojamiento).toEqual(['HOTEL', 'APART']);
+  });
+});

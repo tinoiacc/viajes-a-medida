@@ -3,7 +3,7 @@ import { aNumero } from '../../lib/formato.js';
 import { ErrorHttp } from '../../middlewares/errores.js';
 import { ESTADOS, ETIQUETAS, estadosPosibles, verificarTransicion } from '../estados/maquinaEstados.js';
 import { redondear } from '../precios/motorPrecios.js';
-import { enviarAvisoPropuesta } from '../notificaciones/correo.js';
+import { enviarAvisoPropuesta, enviarAvisoDesestimada } from '../notificaciones/correo.js';
 import { conSolicitudBloqueada } from '../estados/bloqueo.js';
 
 // HU-10, criterios 1 y 2: listado de solicitudes, con filtro por estado
@@ -57,6 +57,17 @@ export async function obtenerSolicitud(id) {
     presupuestoMax: aNumero(s.presupuestoMax),
     prioridadPrecioConfort: s.prioridadPrecioConfort,
     prioridadRitmo: s.prioridadRitmo,
+    // Preferencias del cliente: el agente las tiene en cuenta al ajustar las opciones
+    edadesMenores: s.edadesMenores,
+    ciudadSalida: s.ciudadSalida,
+    necesitaAereo: s.necesitaAereo,
+    flexibilidadFechas: s.flexibilidadFechas,
+    motivoViaje: s.motivoViaje,
+    regimenComidas: s.regimenComidas,
+    tiposAlojamiento: s.tiposAlojamiento,
+    movilidadReducida: s.movilidadReducida,
+    dietaEspecial: s.dietaEspecial,
+    viajaConMascota: s.viajaConMascota,
     fechaIngreso: s.fechaIngreso,
     fechaUltimoCambio: s.fechaUltimoCambio,
     estado: s.estado,
@@ -135,10 +146,11 @@ export async function cambiarEstado(id, estadoNuevo, idAgente) {
   });
 
   // Los correos salen recién con el cambio ya guardado.
+  const cliente = { email: s.email, nombre: s.nombreCliente, apellido: s.apellidoCliente, codigo: s.codigoSeguimiento };
   // Al validar la propuesta, se avisa al cliente que ya puede ver sus opciones
-  if (estadoNuevo === ESTADOS.PROPUESTA_ENVIADA) {
-    await enviarAvisoPropuesta({ email: s.email, nombre: s.nombreCliente, codigo: s.codigoSeguimiento });
-  }
+  if (estadoNuevo === ESTADOS.PROPUESTA_ENVIADA) await enviarAvisoPropuesta(cliente);
+  // Al desestimarla, también se le avisa: si no, el cliente esperaría una propuesta que no va a llegar
+  if (estadoNuevo === ESTADOS.DESESTIMADA) await enviarAvisoDesestimada(cliente);
 
   return obtenerSolicitud(id);
 }

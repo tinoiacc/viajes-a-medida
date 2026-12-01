@@ -30,6 +30,17 @@ export async function crearSolicitud(datos) {
       presupuestoMax: datos.presupuestoMax,
       prioridadPrecioConfort: datos.prioridadPrecioConfort,
       prioridadRitmo: datos.prioridadRitmo,
+      // Preferencias (opcionales): lo que no eligió se guarda vacío
+      edadesMenores: datos.edadesMenores,
+      ciudadSalida: datos.ciudadSalida || null,
+      necesitaAereo: datos.necesitaAereo || null,
+      flexibilidadFechas: datos.flexibilidadFechas || null,
+      motivoViaje: datos.motivoViaje || null,
+      regimenComidas: datos.regimenComidas || null,
+      tiposAlojamiento: datos.tiposAlojamiento,
+      movilidadReducida: datos.movilidadReducida,
+      dietaEspecial: datos.dietaEspecial,
+      viajaConMascota: datos.viajaConMascota,
       estado: 'RECIBIDA',
       destinos: {
         create: datos.destinos.map((d) => ({
@@ -41,7 +52,9 @@ export async function crearSolicitud(datos) {
     },
   });
 
-  await enviarCodigoSeguimiento({ email: solicitud.email, nombre: solicitud.nombreCliente, codigo });
+  await enviarCodigoSeguimiento({
+    email: solicitud.email, nombre: solicitud.nombreCliente, apellido: solicitud.apellidoCliente, codigo,
+  });
 
   return {
     codigoSeguimiento: solicitud.codigoSeguimiento,

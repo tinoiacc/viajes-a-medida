@@ -34,6 +34,7 @@ export async function pedir(ruta, { metodo = 'GET', cuerpo, token } = {}) {
 
 // Los pedidos que usa el cliente
 export const api = {
+  agencia: () => pedir('/agencia'),
   destinos: () => pedir('/destinos'),
   crearSolicitud: (datos) => pedir('/solicitudes', { metodo: 'POST', cuerpo: datos }),
   consultarSolicitud: (codigo, apellido) =>
