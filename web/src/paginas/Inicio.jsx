@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { FraseRotativa } from '../componentes/FraseRotativa.jsx';
+import { PaquetesPublicados } from './cliente/Paquetes.jsx';
 
 export function Inicio() {
   return (
@@ -42,6 +43,9 @@ export function Inicio() {
           <Link className="boton" to="/seguimiento" viewTransition>Consultar</Link>
         </article>
       </div>
+
+      {/* Los paquetes que publicó la agencia, con sus filtros */}
+      <PaquetesPublicados />
     </>
   );
 }

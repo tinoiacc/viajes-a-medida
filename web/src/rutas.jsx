@@ -3,10 +3,12 @@ import App from './App.jsx';
 import { Inicio } from './paginas/Inicio.jsx';
 import { Asistente } from './paginas/cliente/Asistente.jsx';
 import { Seguimiento } from './paginas/cliente/Seguimiento.jsx';
+import { DetallePaquete } from './paginas/cliente/Paquetes.jsx';
 import { PanelAgente } from './paginas/agente/PanelAgente.jsx';
 import { ListaSolicitudes } from './paginas/agente/ListaSolicitudes.jsx';
 import { DetalleSolicitud } from './paginas/agente/DetalleSolicitud.jsx';
 import { Catalogo } from './paginas/agente/Catalogo.jsx';
+import { Paquetes } from './paginas/agente/Paquetes.jsx';
 
 // Todas las pantallas de la web. Están definidas acá (y no con <Routes> dentro de los componentes)
 // porque así los enlaces con viewTransition animan el cambio de pantalla.
@@ -22,6 +24,7 @@ export const router = createBrowserRouter([
           { index: true, element: <Inicio /> },
           { path: 'solicitud', element: <Asistente /> },
           { path: 'seguimiento', element: <Seguimiento /> },
+          { path: 'paquetes/:id', element: <DetallePaquete /> },
           {
             path: 'agente',
             element: <PanelAgente />,
@@ -29,6 +32,7 @@ export const router = createBrowserRouter([
               { index: true, element: <ListaSolicitudes /> },
               { path: 'solicitudes/:id', element: <DetalleSolicitud /> },
               { path: 'catalogo', element: <Catalogo /> },
+              { path: 'paquetes', element: <Paquetes /> },
             ],
           },
           { path: '*', element: <p className="tarjeta centrada">La página no existe.</p> },

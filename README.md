@@ -21,6 +21,8 @@ El cliente de una agencia de viajes minorista carga su pedido con un asistente p
 | Agente | Armar las opciones automáticamente y ver el desglose del precio | HU-11, HU-12 |
 | Agente | Cargar el aéreo, reemplazar, agregar o quitar servicios, descartar opciones y validar la propuesta | HU-13, HU-14 |
 | Agente | Cambiar el estado de la solicitud, solo a los estados permitidos (al desestimarla, el cliente recibe un aviso por correo) | HU-15 |
+| Cliente | Ver los paquetes de la agencia en la página principal, filtrarlos (texto, mes, año, precio) y consultar uno por WhatsApp | Mejora posterior |
+| Agente | Crear, editar, publicar u ocultar paquetes con imagen (las fotos grandes se achican antes de subirse); los vencidos dejan de verse solos | Mejora posterior |
 
 ## Tecnologías
 

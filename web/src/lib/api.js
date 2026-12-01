@@ -9,8 +9,8 @@ export class ErrorApi extends Error {
   }
 }
 
-// Hace un pedido a la API y devuelve la respuesta en JSON
-export async function pedir(ruta, { metodo = 'GET', cuerpo, token } = {}) {
+// Hace un pedido a la API y devuelve la respuesta en JSON (o como archivo, con comoArchivo)
+export async function pedir(ruta, { metodo = 'GET', cuerpo, token, comoArchivo = false } = {}) {
   let respuesta;
   try {
     respuesta = await fetch(`${URL_API}${ruta}`, {
@@ -25,6 +25,7 @@ export async function pedir(ruta, { metodo = 'GET', cuerpo, token } = {}) {
     throw new ErrorApi('No se pudo conectar con el servidor. Verificá que la API esté encendida.', 0);
   }
 
+  if (comoArchivo && respuesta.ok) return respuesta.blob(); // por ejemplo, una imagen
   const datos = await respuesta.json().catch(() => null);
   if (!respuesta.ok) {
     throw new ErrorApi(datos?.error ?? 'Ocurrió un error inesperado', respuesta.status, datos?.detalles ?? []);
@@ -41,7 +42,14 @@ export const api = {
     pedir('/seguimiento', { metodo: 'POST', cuerpo: { codigo, apellido } }),
   login: (email, contrasena) =>
     pedir('/auth/login', { metodo: 'POST', cuerpo: { email, contrasena } }),
+  paquetes: () => pedir('/paquetes'),
+  paquete: (id) => pedir(`/paquetes/${id}`),
 };
+
+// Dirección de la imagen de un paquete. Lleva la fecha de modificación (?v=): cambia cada vez que
+// el agente edita el paquete, así el navegador puede guardar la imagen sin mostrar nunca una vieja
+export const urlImagenPaquete = (p) =>
+  `${URL_API}/paquetes/${p.id}/imagen?v=${new Date(p.fechaModificacion).getTime()}`;
 
 // Pedidos del panel del agente: llevan el token de sesión.
 // Si la API responde 401 (sesión vencida), se avisa con alExpirar para cerrar la sesión.
@@ -90,5 +98,11 @@ export function apiAgente(token, alExpirar) {
     editarTarifa: (idTarifa, datos) => llamar(`/tarifas/${idTarifa}`, { metodo: 'PATCH', cuerpo: datos }),
     cambiarEstadoServicio: (idServicio, activo) =>
       llamar(`/servicios/${idServicio}/estado`, { metodo: 'PATCH', cuerpo: { activo } }),
+
+    // Paquetes de la agencia
+    paquetes: () => llamar('/panel/paquetes'),
+    imagenPaquete: (id) => llamar(`/panel/paquetes/${id}/imagen`, { comoArchivo: true }),
+    crearPaquete: (datos) => llamar('/panel/paquetes', { metodo: 'POST', cuerpo: datos }),
+    editarPaquete: (id, datos) => llamar(`/panel/paquetes/${id}`, { metodo: 'PUT', cuerpo: datos }),
   };
-}
+}
