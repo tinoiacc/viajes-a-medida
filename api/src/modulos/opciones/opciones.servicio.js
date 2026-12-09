@@ -4,6 +4,8 @@ import { ESTADOS } from '../estados/maquinaEstados.js';
 import { obtenerSolicitud } from '../panel/panel.servicio.js';
 import { conSolicitudBloqueada } from '../estados/bloqueo.js';
 import { calcularPrecio, calcularCantidad, convertir, noches, redondear } from '../precios/motorPrecios.js';
+import { ORIGENES_OPCION } from '../solicitudes/tipos.js';
+import { MAX_OPCIONES_AEREO } from '../aereo/aereo.esquemas.js';
 
 const tiposDeCambio = () => ({ ARS: Number(process.env.TIPO_CAMBIO_ARS_USD) });
 
@@ -73,8 +75,12 @@ export async function crearOpcion(idSolicitud, items, orden, db = prisma) {
   return { id: opcion.id, ...precio };
 }
 
-// Busca la opción y verifica que se pueda modificar
-async function opcionEditable(idOpcion, db = prisma) {
+const esDeAereo = (opcion) => opcion.origen === ORIGENES_OPCION.AEREO;
+
+// Busca la opción y verifica que se pueda modificar.
+// Una opción de aéreo no tiene servicios del catálogo: solo se descarta o se recupera desde acá
+// (sus vuelos y su precio se corrigen con su cotización, en el módulo aereo)
+async function opcionEditable(idOpcion, db = prisma, { permiteAereo = false } = {}) {
   const opcion = await db.opcion.findUnique({
     where: { id: idOpcion },
     include: {
@@ -83,6 +89,9 @@ async function opcionEditable(idOpcion, db = prisma) {
     },
   });
   if (!opcion) throw new ErrorHttp(404, 'La opción no existe');
+  if (esDeAereo(opcion) && !permiteAereo) {
+    throw new ErrorHttp(409, 'Las opciones de vuelo se modifican desde su cotización');
+  }
   if (opcion.solicitud.estado !== ESTADOS.EN_ARMADO) {
     throw new ErrorHttp(409, 'Solo se pueden modificar las opciones de una solicitud En armado');
   }
@@ -90,15 +99,16 @@ async function opcionEditable(idOpcion, db = prisma) {
 }
 
 // Modifica una opción con la solicitud bloqueada (ver conSolicitudBloqueada): el estado se verifica
-// y el cambio se guarda en la misma transacción, y al final se recalcula el precio
-async function editarOpcion(idOpcion, cambio) {
+// y el cambio se guarda en la misma transacción, y al final se recalcula el precio.
+// El precio de una opción de aéreo lo carga el agente: el motor no lo recalcula (lo dejaría en 0)
+async function editarOpcion(idOpcion, cambio, opciones) {
   const ref = await prisma.opcion.findUnique({ where: { id: idOpcion }, select: { idSolicitud: true } });
   if (!ref) throw new ErrorHttp(404, 'La opción no existe');
 
   await conSolicitudBloqueada(ref.idSolicitud, async (tx) => {
-    const opcion = await opcionEditable(idOpcion, tx);
+    const opcion = await opcionEditable(idOpcion, tx, opciones);
     await cambio(tx, opcion);
-    await recalcularOpcion(idOpcion, tx);
+    if (!esDeAereo(opcion)) await recalcularOpcion(idOpcion, tx);
   });
   return obtenerSolicitud(ref.idSolicitud);
 }
@@ -114,9 +124,18 @@ export function cargarAereo(idOpcion, importe) {
   return editarOpcion(idOpcion, (tx) => tx.opcion.update({ where: { id: idOpcion }, data: { importeAereo: importe } }));
 }
 
-// HU-14, criterio 2: descartar (o recuperar) una opción
+// HU-14, criterio 2: descartar (o recuperar) una opción. También vale para las opciones de aéreo,
+// que tienen un máximo de opciones vigentes
 export function descartarOpcion(idOpcion, descartada) {
-  return editarOpcion(idOpcion, (tx) => tx.opcion.update({ where: { id: idOpcion }, data: { descartada } }));
+  return editarOpcion(idOpcion, async (tx, opcion) => {
+    if (!descartada && opcion.descartada && esDeAereo(opcion)) {
+      const vigentes = await tx.opcion.count({ where: { idSolicitud: opcion.idSolicitud, descartada: false } });
+      if (vigentes >= MAX_OPCIONES_AEREO) {
+        throw new ErrorHttp(409, `Se admiten hasta ${MAX_OPCIONES_AEREO} opciones vigentes: descartá otra antes de recuperar esta`);
+      }
+    }
+    await tx.opcion.update({ where: { id: idOpcion }, data: { descartada } });
+  }, { permiteAereo: true });
 }
 
 // Servicios que pueden reemplazar a uno de la opción: mismo tipo, mismo destino,

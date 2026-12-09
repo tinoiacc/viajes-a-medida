@@ -2,7 +2,7 @@
 
 Prototipo de la **Plataforma para la cotización asistida y ensamblaje de viajes a medida**, Trabajo Final de Grado de Ingeniería en Software (Universidad Siglo 21).
 
-El cliente de una agencia de viajes minorista carga su pedido con un asistente por pasos e indica sus prioridades. La plataforma combina alojamientos, traslados y excursiones del catálogo de la agencia, calcula el precio estimado de cada opción y las ordena según lo que el cliente priorizó. El agente revisa, ajusta y valida la propuesta antes de que el cliente la vea. Además, la agencia publica en la página principal paquetes armados por ella, que el cliente consulta por WhatsApp.
+El cliente de una agencia de viajes minorista carga su pedido con un asistente por pasos e indica sus prioridades. La plataforma combina alojamientos, traslados y excursiones del catálogo de la agencia, calcula el precio estimado de cada opción y las ordena según lo que el cliente priorizó. El agente revisa, ajusta y valida la propuesta antes de que el cliente la vea. Además, la agencia publica en la página principal paquetes armados por ella, que el cliente consulta por WhatsApp, y el cliente puede pedir solo la cotización de un pasaje aéreo (*Pedí tu aéreo*), que el agente cotiza por sus propios medios.
 
 En pantalla el prototipo lleva la marca de **Valenti Viajes**, la agencia sobre la que se hizo el relevamiento. El repositorio conserva el nombre del trabajo: `viajes-a-medida`.
 
@@ -25,8 +25,12 @@ En pantalla el prototipo lleva la marca de **Valenti Viajes**, la agencia sobre 
 | Agente | Cambiar el estado de la solicitud, solo a los estados permitidos (al desestimarla, el cliente recibe un aviso por correo) | HU-15 |
 | Cliente | Ver los paquetes de la agencia en la página principal, filtrarlos (texto, mes, año, precio) y consultar uno por WhatsApp | Mejora posterior |
 | Agente | Crear, editar, publicar u ocultar paquetes con imagen (las fotos grandes se achican antes de subirse); los vencidos dejan de verse solos | Mejora posterior |
+| Cliente | *Pedí tu aéreo*: pedir la cotización de un pasaje (ida y vuelta, solo ida o varios destinos, como Córdoba → Miami → Los Ángeles → Córdoba), con preferencias opcionales, documentación y servicios adicionales; seguirlo con el mismo código y elegir una opción por WhatsApp | Mejora posterior |
+| Agente | Distinguir y filtrar las solicitudes por tipo (*Viaje completo* o *Solo aéreo*) y cargar a mano las opciones de vuelo de un pedido de aéreo: vuelos con escalas y horarios, precio, costo (interno), validez de la tarifa y comentarios | Mejora posterior |
 
 Las filas marcadas como *mejora posterior* se sumaron después de la entrega del documento y no tienen historia de usuario.
+
+> **Pedí tu aéreo no usa el motor de ensamblaje.** Las tarifas aéreas cambian a cada rato y solo se podrían cotizar en línea con una integración directa con un proveedor (un GDS o una API como la de TBO Holidays), que queda como trabajo futuro. Por eso es *cotización asistida sin ensamblaje*: el cliente arma el pedido, el agente busca los vuelos en sus portales y carga cada opción con su fecha de validez. Usa la misma solicitud (código, estados, correos, seguimiento) con un campo `tipo`; lo propio del aéreo vive en `detalle_aereo` y `tramo_aereo` (el pedido) y en `opcion_aereo` y `segmento_aereo` (cada opción y sus vuelos). La moneda sale sola: **pesos** si todo el viaje es dentro de Argentina y **dólares** si toca otro país.
 
 > **Paquetes de la agencia ≠ entidad `Paquete` del modelo de datos.** El modelo de la tesis tiene una entidad `Paquete`: el paquete con cupo de un proveedor, que quedó fuera del alcance del prototipo. Los paquetes de esta página son otra cosa: publicaciones que arma la propia agencia (título, precio, foto e información) para mostrar en el inicio. Por eso viven en una tabla aparte, `paquete_agencia`, y no participan del armado automático de opciones.
 
@@ -136,6 +140,9 @@ Las tarifas tienen vigencia **del 1 de noviembre de 2026 al 31 de diciembre de 2
 7. **Agente:** pestaña *Paquetes* → *Nuevo paquete* con una foto del celular (se achica sola) y fechas de viaje.
 8. **Cliente:** en el inicio, *Paquetes Disponibles* → filtrar, abrir el paquete y *Consultar por WhatsApp* (aparece si `TELEFONO_AGENCIA` está cargado).
 9. **Agente:** desestimar otra solicitud: pide confirmación y al cliente le llega un aviso por correo.
+10. **Cliente:** *Pedí tu aéreo* → *Varios destinos*: Córdoba → Miami, a los tres días Miami → Los Ángeles (se puede buscar "los angeles" o "LAX") y la vuelta a Córdoba. Con 2 adultos y un menor de 1 año; como pasa por EE.UU., aparecen las preguntas del pasaporte y la visa.
+11. **Agente:** filtrar por *Solo aéreo*, abrir el pedido, **Pasar a En armado** y **+ Agregar opción**: cargar los vuelos (con **+ Agregar escala** para la escala en Panamá), el precio, el costo, la validez y un comentario. **Validar y enviar propuesta** (si una opción venció, no deja enviarla).
+12. **Cliente:** consultar el pedido: ve los vuelos con sus escalas, el precio y hasta cuándo vale; **Elegir esta opción** arma el mensaje de WhatsApp.
 
 ## Correo electrónico
 
@@ -178,7 +185,7 @@ Estos contadores **viven en la memoria de la API**: se reinician cada vez que la
 
 ## Pruebas
 
-**Pruebas automáticas** de la máquina de estados, de los motores de precios y de ensamblaje, del mantenimiento y la importación del catálogo, de los límites de intentos, de la configuración, de la validación de la solicitud y sus preferencias, de los paquetes y de los datos de la agencia (98 pruebas):
+**Pruebas automáticas** de la máquina de estados, de los motores de precios y de ensamblaje, del mantenimiento y la importación del catálogo, de los límites de intentos, de la configuración, de la validación de la solicitud y sus preferencias, de los paquetes, de los datos de la agencia y de *Pedí tu aéreo* (pedido, cotización, lista de ciudades y lo que ve el cliente) (140 pruebas):
 
 ```bash
 cd api
@@ -198,15 +205,20 @@ viajes-a-medida/
 │   │   ├── lib/           Configuración, conexión a la base, datos de la agencia y utilidades
 │   │   ├── middlewares/   Validación, sesión y manejo de errores
 │   │   └── modulos/       auth, catalogo, solicitudes, seguimiento, panel,
-│   │                      estados, precios, ensamblaje, opciones, notificaciones, paquetes
+│   │                      estados, precios, ensamblaje, opciones, notificaciones, paquetes,
+│   │                      aereo (Pedí tu aéreo y la lista de ciudades)
 │   ├── tests/             Pruebas automáticas
 │   └── pruebas.http       Pruebas de la API
 └── web/                   Frontend: React + Vite
     └── src/
-        ├── lib/           Conexión con la API, sesión, formatos, preferencias e imágenes
-        ├── componentes/   Piezas reutilizables (selector con buscador, confirmación, copiar)
+        ├── lib/           Conexión con la API, sesión, formatos, preferencias, aéreo e imágenes
+        ├── componentes/   Piezas reutilizables (selector con buscador, confirmación, copiar, itinerario)
         └── paginas/       Pantallas del cliente y del agente
 ```
+
+## Lista de ciudades (Pedí tu aéreo)
+
+`api/src/modulos/aereo/ciudades.json` tiene unas 240 ciudades con aeropuertos comerciales (todas las de Argentina con vuelos regulares, Latinoamérica, EE.UU., Canadá, Europa y los destinos más pedidos del resto del mundo). Cada una lleva su nombre en español, su país, sus aeropuertos y otros nombres con los que se la busca: "New York", "NYC" o "JFK" llevan a **Nueva York**. La lista se armó a mano y los códigos IATA y el país de cada aeropuerto se verificaron con los datos de [OurAirports](https://ourairports.com/data/) (dominio público). La web la pide a `GET /api/ciudades`. Si el cliente no encuentra su ciudad, elige *Otra ciudad* y escribe el nombre y el país.
 
 ## Problemas frecuentes
 

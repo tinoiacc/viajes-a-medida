@@ -38,6 +38,8 @@ export const api = {
   agencia: () => pedir('/agencia'),
   destinos: () => pedir('/destinos'),
   crearSolicitud: (datos) => pedir('/solicitudes', { metodo: 'POST', cuerpo: datos }),
+  ciudades: () => pedir('/ciudades'),
+  crearPedidoAereo: (datos) => pedir('/solicitudes/aereo', { metodo: 'POST', cuerpo: datos }),
   consultarSolicitud: (codigo, apellido) =>
     pedir('/seguimiento', { metodo: 'POST', cuerpo: { codigo, apellido } }),
   login: (email, contrasena) =>
@@ -65,7 +67,13 @@ export function apiAgente(token, alExpirar) {
 
   return {
     salir: () => llamar('/auth/salir', { metodo: 'POST' }),
-    solicitudes: (estado) => llamar(`/panel/solicitudes${estado ? `?estado=${estado}` : ''}`),
+    solicitudes: (estado, tipo) => {
+      const filtros = new URLSearchParams();
+      if (estado) filtros.set('estado', estado);
+      if (tipo) filtros.set('tipo', tipo);
+      const consulta = filtros.toString();
+      return llamar(`/panel/solicitudes${consulta ? `?${consulta}` : ''}`);
+    },
     solicitud: (id) => llamar(`/panel/solicitudes/${id}`),
     cambiarEstado: (id, estado) =>
       llamar(`/panel/solicitudes/${id}/estado`, { metodo: 'PATCH', cuerpo: { estado } }),
@@ -74,6 +82,11 @@ export function apiAgente(token, alExpirar) {
       llamar(`/panel/opciones/${idOpcion}/aereo`, { metodo: 'PATCH', cuerpo: { importe } }),
     descartar: (idOpcion, descartada) =>
       llamar(`/panel/opciones/${idOpcion}/descartar`, { metodo: 'PATCH', cuerpo: { descartada } }),
+    // Pedí tu aéreo: opciones de vuelo que carga el agente
+    crearCotizacion: (id, datos) =>
+      llamar(`/panel/solicitudes/${id}/cotizaciones`, { metodo: 'POST', cuerpo: datos }),
+    editarCotizacion: (idOpcion, datos) =>
+      llamar(`/panel/opciones/${idOpcion}/cotizacion`, { metodo: 'PUT', cuerpo: datos }),
     alternativas: (idOpcion, idLinea) => llamar(`/panel/opciones/${idOpcion}/servicios/${idLinea}/alternativas`),
     reemplazar: (idOpcion, idLinea, idServicio) =>
       llamar(`/panel/opciones/${idOpcion}/servicios/${idLinea}`, { metodo: 'PATCH', cuerpo: { idServicio } }),

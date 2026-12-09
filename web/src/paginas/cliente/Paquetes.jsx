@@ -221,7 +221,7 @@ export function DetallePaquete() {
       {/* Mismo contacto que en la propuesta: el mensaje ya armado y el teléfono de la agencia */}
       <section className="tarjeta contacto">
         <h2>¿Te interesa este paquete?</h2>
-        <p className="texto-suave">Escribinos con este mensaje y te pasamos toda la información.</p>
+        <p className="texto-suave">Escribinos con este mensaje y te pasamos más información.</p>
         <MensajeAgencia mensaje={mensaje} />
       </section>
       <Link className="boton boton-secundario" to="/" viewTransition>Volver al inicio</Link>

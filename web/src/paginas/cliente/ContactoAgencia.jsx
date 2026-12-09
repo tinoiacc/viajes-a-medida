@@ -1,13 +1,12 @@
 import { MensajeAgencia } from '../../componentes/MensajeAgencia.jsx';
-import { formatearDolares, formatearFecha, plural } from '../../lib/formato.js';
+import { formatearDolares, formatearFecha, formatearMomento, formatearMonto, textoPasajeros } from '../../lib/formato.js';
 
 // El mensaje predeterminado: los datos de la solicitud y la opción que eligió el cliente
 function armarMensaje(s, o) {
   const viaje = s.destinos
     .map((d) => `${d.destino} (${formatearFecha(d.fechaDesde)} al ${formatearFecha(d.fechaHasta)})`)
     .join(', ');
-  const pasajeros = plural(s.cantidadAdultos, 'adulto', 'adultos') +
-    (s.cantidadMenores > 0 ? ` y ${plural(s.cantidadMenores, 'menor', 'menores')}` : '');
+  const pasajeros = textoPasajeros(s.cantidadAdultos, s.cantidadMenores);
   const alojamiento = o.servicios.filter((x) => x.tipo === 'Alojamiento').map((x) => x.nombre).join(' + ');
 
   return [
@@ -20,16 +19,33 @@ function armarMensaje(s, o) {
   ].join('\n');
 }
 
+// Pedí tu aéreo: el mensaje con la opción de vuelo elegida. Si la tarifa ya venció, pide actualizarla
+function armarMensajeAereo(s, o) {
+  const vuelos = s.aereo.tramos.map((t) => `${t.origen} → ${t.destino} (${formatearFecha(t.fecha)})`).join(', ');
+  return [
+    `Hola, soy ${s.nombreCliente} ${s.apellidoCliente}.`,
+    `Elegí la opción ${o.orden}${o.etiqueta ? ` ("${o.etiqueta}")` : ''} de mi pedido de aéreo ${s.codigoSeguimiento}:`,
+    `- Vuelos: ${vuelos}`,
+    `- Pasajeros: ${textoPasajeros(s.cantidadAdultos, s.cantidadMenores)}`,
+    `- Precio: ${formatearMonto(o.precioFinal, o.moneda)}`,
+    o.vencida
+      ? `La tarifa venció el ${formatearMomento(o.validaHasta)}: ¿me la pueden actualizar?`
+      : '¿Me confirman la disponibilidad para reservar?',
+  ].join('\n');
+}
+
 // Con la propuesta enviada, el cliente le escribe a la agencia para cerrar la compra.
 // La compra sigue fuera de la plataforma, por los canales que la agencia ya usa.
 export function ContactoAgencia({ solicitud, opcion }) {
-  const mensaje = opcion ? armarMensaje(solicitud, opcion) : '';
+  const aereo = Boolean(solicitud.aereo);
+  const armar = aereo ? armarMensajeAereo : armarMensaje;
+  const mensaje = opcion ? armar(solicitud, opcion) : '';
 
   return (
     <section className="tarjeta contacto">
-      <h2>¿Querés avanzar con tu viaje?</h2>
+      <h2>{aereo ? '¿Querés reservar este vuelo?' : '¿Querés avanzar con tu viaje?'}</h2>
       <p className="texto-suave">
-        Para confirmar la compra o hacernos consultas, escribinos con este mensaje.
+        {aereo ? 'Para reservar' : 'Para confirmar la compra'} o hacernos consultas, escribinos con este mensaje.
       </p>
 
       {!opcion ? (

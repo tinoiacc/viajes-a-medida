@@ -435,7 +435,7 @@ p { margin: 0 0 0.75rem; }
 .frase-pausa[aria-pressed='true']::before { width: 10px; border: none; background: currentColor; clip-path: polygon(10% 0, 100% 50%, 10% 100%); }
 .frase-controles button:focus-visible { outline: 3px solid currentColor; outline-offset: 1px; }
 
-/* Los dos accesos: un bloque azul y uno claro */
+/* Los accesos: un bloque azul, uno amarillo y uno claro */
 .opciones-inicio { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
 .bloque {
   display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
@@ -448,6 +448,7 @@ p { margin: 0 0 0.75rem; }
 .bloque-azul { background: var(--azul); color: var(--crema); }
 .bloque-azul .pincel { font-size: 1.6rem; margin-bottom: -6px; }
 .bloque-claro { background: var(--papel); border: 3px solid var(--azul); }
+.bloque-amarillo { background: var(--amarillo); color: var(--azul); }
 
 /* ---------- Paquetes ---------- */
 .seccion-paquetes { margin-top: 48px; scroll-margin-top: 96px; }
@@ -685,7 +686,7 @@ dialog.modal::backdrop {
 
 /* Lista desplegable con buscador */
 .selector-buscable { position: relative; }
-.selector-buscable input { width: 100%; padding-right: 36px; cursor: pointer; }
+.selector-buscable input { width: 100%; padding-right: 36px; cursor: pointer; text-overflow: ellipsis; }
 .selector-buscable input:focus { cursor: text; }
 .selector-buscable input:disabled { cursor: not-allowed; opacity: 0.55; }
 .selector-buscable::after { /* flechita, para que se vea que despliega */
@@ -706,6 +707,53 @@ dialog.modal::backdrop {
 /* Proveedor nuevo dentro del formulario del catálogo */
 .fila-agregar input { flex: 1; min-width: 180px; }
 .fila-agregar input, .fila-agregar select { margin: 0; }
+
+/* ---------- Pedí tu aéreo ---------- */
+/* Etiqueta del tipo de solicitud en el panel */
+.etiqueta-tipo {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; white-space: nowrap;
+  font-size: 0.7rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em;
+  border: 2px solid var(--azul);
+}
+.tipo-VIAJE_COMPLETO { background: var(--papel); color: var(--azul); }
+.tipo-SOLO_AEREO { background: var(--amarillo); border-color: var(--amarillo); color: var(--azul); }
+.cabecera-solicitud h1 + .etiqueta-tipo { margin: -6px 0 10px; }
+.filtros-solicitudes { display: flex; gap: 12px; flex-wrap: wrap; }
+.grilla-datos > .ancho-completo { grid-column: 1 / -1; }
+
+/* Formulario del cliente */
+.formulario-aereo .selector-tipo { margin-bottom: 16px; }
+.lugar-otra { display: flex; gap: 0 16px; flex-wrap: wrap; align-items: flex-start; flex: 2; min-width: 260px; }
+.lugar-otra .boton-enlace { flex-basis: 100%; margin: -10px 0 12px; text-align: left; }
+.estadia {
+  display: flex; align-items: center; gap: 8px; margin: -6px 0 10px 18px; font-weight: 800; font-size: 0.9rem; color: var(--texto-suave);
+}
+.estadia::before { content: ''; width: 3px; height: 22px; border-left: 3px dotted var(--azul-velo); }
+
+/* Itinerario de una opción: tramos, vuelos y escalas (cliente y agente) */
+.opciones-aereo { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+.itinerario { list-style: none; margin: 4px 0; padding: 0; width: 100%; display: flex; flex-direction: column; gap: 12px; }
+.itinerario-cabecera { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.etiqueta-escalas { font-size: 0.7rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; color: var(--texto-suave); }
+.vuelos { list-style: none; margin: 6px 0 0; padding: 0 0 0 14px; border-left: 3px solid var(--amarillo); font-size: 0.9rem; }
+.vuelo { display: flex; flex-direction: column; padding: 4px 0; }
+.vuelo-numero { font-size: 0.75rem; font-weight: 800; color: var(--texto-suave); }
+.escala { margin: 2px 0; padding: 4px 10px; border-radius: var(--radio-chico); background: var(--amarillo-tenue); font-size: 0.8rem; font-weight: 800; width: fit-content; }
+.validez { margin: 0; font-size: 0.85rem; font-weight: 800; }
+.validez.vencida { color: var(--coral); }
+
+/* Panel del agente */
+.cotizacion-aereo { margin: 12px 0 18px; border-color: var(--amarillo); }
+.cotizacion-aereo h3 { margin-bottom: 16px; }
+.vuelo-carga { padding: 12px 14px 0; margin-bottom: 10px; border-radius: var(--radio-chico); background: var(--crema); }
+.vuelo-carga .boton-enlace { margin: -6px 0 12px; }
+.cotizacion-aereo .tramo .boton-chico { margin-bottom: 14px; }
+.fecha-hora { display: flex; gap: 8px; }
+.fecha-hora input { min-width: 0; }
+.fecha-hora input[type='date'] { flex: 3; }
+.fecha-hora input[type='time'] { flex: 2; }
+.desglose .negativo { color: var(--coral); }
+.nota-interna { background: var(--azul-tenue); border-left-color: var(--azul); }
 
 /* ---------- Transiciones entre pantallas (View Transitions) ---------- */
 /* Al cambiar de pantalla, la vieja se funde con la nueva (lo hace el navegador solo).

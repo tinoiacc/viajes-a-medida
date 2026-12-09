@@ -748,6 +748,191 @@ Content-Type: application/json
 
 { "titulo": "Sin sesión" }
 
+################ PEDÍ TU AÉREO ################
+# Pedido solo del pasaje: el cliente arma los tramos y el agente cotiza por sus propios medios
+# (sin motor) y carga una o más opciones de vuelo.
+
+### Ciudades y países del formulario (también se buscan por alias: "New York", "JFK"…)
+GET {{api}}/ciudades
+
+### Córdoba → Miami (3 noches) → Los Ángeles → Córdoba, con un bebé → 201 con código
+# @name altaAereo
+POST {{api}}/solicitudes/aereo
+Content-Type: application/json
+
+{
+  "nombreCliente": "Juan",
+  "apellidoCliente": "Pérez",
+  "email": "juan.perez@ejemplo.com",
+  "consentimientoDatos": true,
+  "cantidadAdultos": 2,
+  "cantidadMenores": 1,
+  "edadesMenores": [1],
+  "modalidad": "VARIOS_DESTINOS",
+  "tramos": [
+    { "origen": { "codigo": "COR" }, "destino": { "codigo": "MIA" }, "fecha": "{{$localDatetime 'YYYY-MM-DD' 60 d}}" },
+    { "origen": { "codigo": "MIA" }, "destino": { "codigo": "LAX" }, "fecha": "{{$localDatetime 'YYYY-MM-DD' 63 d}}" },
+    { "origen": { "codigo": "LAX" }, "destino": { "codigo": "COR" }, "fecha": "{{$localDatetime 'YYYY-MM-DD' 70 d}}" }
+  ],
+  "flexibilidadFechas": "POCOS_DIAS",
+  "clase": "ECONOMICA",
+  "equipaje": "BODEGA",
+  "pasaporteVigente": true,
+  "visaEeuuVigente": false,
+  "serviciosAdicionales": ["VISA_EEUU", "ASISTENCIA"],
+  "comentarios": "Viajamos con un bebé de un año"
+}
+
+### Nacional de ida y vuelta a otra ciudad (no está en la lista) → 201; se cotiza en pesos
+POST {{api}}/solicitudes/aereo
+Content-Type: application/json
+
+{
+  "nombreCliente": "Marta",
+  "apellidoCliente": "Gómez",
+  "email": "marta.gomez@ejemplo.com",
+  "consentimientoDatos": true,
+  "cantidadAdultos": 1,
+  "modalidad": "IDA_VUELTA",
+  "tramos": [
+    { "origen": { "codigo": "COR" }, "destino": { "nombre": "Villa Gesell", "pais": "Argentina" }, "fecha": "{{$localDatetime 'YYYY-MM-DD' 20 d}}" },
+    { "origen": { "nombre": "Villa Gesell", "pais": "Argentina" }, "destino": { "codigo": "COR" }, "fecha": "{{$localDatetime 'YYYY-MM-DD' 27 d}}" }
+  ]
+}
+
+### Pedido inválido → 400: tramo antes que el anterior, un menor sin edad y visa en un viaje sin EE.UU.
+POST {{api}}/solicitudes/aereo
+Content-Type: application/json
+
+{
+  "nombreCliente": "Ana",
+  "apellidoCliente": "Paz",
+  "email": "ana.paz@ejemplo.com",
+  "consentimientoDatos": true,
+  "cantidadAdultos": 1,
+  "cantidadMenores": 1,
+  "modalidad": "VARIOS_DESTINOS",
+  "tramos": [
+    { "origen": { "codigo": "COR" }, "destino": { "codigo": "MAD" }, "fecha": "{{$localDatetime 'YYYY-MM-DD' 40 d}}" },
+    { "origen": { "codigo": "MAD" }, "destino": { "codigo": "ROM" }, "fecha": "{{$localDatetime 'YYYY-MM-DD' 35 d}}" }
+  ],
+  "serviciosAdicionales": ["VISA_EEUU"]
+}
+
+### El cliente consulta su pedido (todavía sin opciones)
+POST {{api}}/seguimiento
+Content-Type: application/json
+
+{ "codigo": "{{altaAereo.response.body.codigoSeguimiento}}", "apellido": "Perez" }
+
+### Panel: solo los pedidos de aéreo (anotá el id del de Juan Pérez en @idAereo)
+GET {{api}}/panel/solicitudes?tipo=SOLO_AEREO
+Authorization: Bearer {{login.response.body.token}}
+
+@idAereo = 1
+
+### Detalle: tramos, pasajeros, preferencias del vuelo y moneda (USD)
+GET {{api}}/panel/solicitudes/{{idAereo}}
+Authorization: Bearer {{login.response.body.token}}
+
+### Cargar una opción en una solicitud Recibida → 409
+POST {{api}}/panel/solicitudes/{{idAereo}}/cotizaciones
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{ "equipaje": "BODEGA", "precio": 4200, "validaHasta": "{{$datetime iso8601 2 d}}", "segmentos": [] }
+
+### A En armado
+PATCH {{api}}/panel/solicitudes/{{idAereo}}/estado
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{ "estado": "EN_ARMADO" }
+
+### El motor no arma un pedido de aéreo → 409
+POST {{api}}/panel/solicitudes/{{idAereo}}/opciones
+Authorization: Bearer {{login.response.body.token}}
+
+### Opción 1: escala en Panamá a la ida y a la vuelta, con costo (la ganancia la calcula la API) → 201
+# @name cotizacion
+POST {{api}}/panel/solicitudes/{{idAereo}}/cotizaciones
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "etiqueta": "Más económica",
+  "equipaje": "BODEGA",
+  "precio": 4200,
+  "costoNeto": 3900,
+  "validaHasta": "{{$datetime iso8601 2 d}}",
+  "comentarios": "Incluye una valija de 23 kg por persona. El bebé viaja en brazos.",
+  "notaInterna": "Cotizado en el portal de Copa",
+  "segmentos": [
+    { "tramo": 1, "aerolinea": "Copa Airlines", "numeroVuelo": "CM 270", "origen": "Córdoba", "destino": "Panamá", "salida": "{{$localDatetime 'YYYY-MM-DD' 60 d}}T06:00", "llegada": "{{$localDatetime 'YYYY-MM-DD' 60 d}}T11:30" },
+    { "tramo": 1, "aerolinea": "Copa Airlines", "numeroVuelo": "CM 172", "origen": "Panamá", "destino": "Miami", "salida": "{{$localDatetime 'YYYY-MM-DD' 60 d}}T13:10", "llegada": "{{$localDatetime 'YYYY-MM-DD' 60 d}}T17:20" },
+    { "tramo": 2, "aerolinea": "American Airlines", "numeroVuelo": "AA 1307", "origen": "Miami", "destino": "Los Ángeles", "salida": "{{$localDatetime 'YYYY-MM-DD' 63 d}}T09:00", "llegada": "{{$localDatetime 'YYYY-MM-DD' 63 d}}T11:45" },
+    { "tramo": 3, "aerolinea": "Copa Airlines", "numeroVuelo": "CM 471", "origen": "Los Ángeles", "destino": "Panamá", "salida": "{{$localDatetime 'YYYY-MM-DD' 70 d}}T23:00", "llegada": "{{$localDatetime 'YYYY-MM-DD' 71 d}}T07:50" },
+    { "tramo": 3, "aerolinea": "Copa Airlines", "numeroVuelo": "CM 271", "origen": "Panamá", "destino": "Córdoba", "salida": "{{$localDatetime 'YYYY-MM-DD' 71 d}}T10:00", "llegada": "{{$localDatetime 'YYYY-MM-DD' 71 d}}T18:30" }
+  ]
+}
+
+### Escala mal cargada (sale de otro lugar y antes de llegar) y falta el tramo 3 → 400
+POST {{api}}/panel/solicitudes/{{idAereo}}/cotizaciones
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "equipaje": "CARRY_ON",
+  "precio": 3800,
+  "validaHasta": "{{$datetime iso8601 2 d}}",
+  "segmentos": [
+    { "tramo": 1, "aerolinea": "LATAM", "numeroVuelo": "LA 1", "origen": "Córdoba", "destino": "Lima", "salida": "{{$localDatetime 'YYYY-MM-DD' 60 d}}T06:00", "llegada": "{{$localDatetime 'YYYY-MM-DD' 60 d}}T10:00" },
+    { "tramo": 1, "aerolinea": "LATAM", "numeroVuelo": "LA 2", "origen": "Santiago", "destino": "Miami", "salida": "{{$localDatetime 'YYYY-MM-DD' 60 d}}T09:00", "llegada": "{{$localDatetime 'YYYY-MM-DD' 60 d}}T17:00" },
+    { "tramo": 2, "aerolinea": "LATAM", "numeroVuelo": "LA 3", "origen": "Miami", "destino": "Los Ángeles", "salida": "{{$localDatetime 'YYYY-MM-DD' 63 d}}T09:00", "llegada": "{{$localDatetime 'YYYY-MM-DD' 63 d}}T11:45" }
+  ]
+}
+
+### Corregir la opción 1: el precio subió → 200 (los vuelos se reemplazan con los que se mandan)
+PUT {{api}}/panel/opciones/{{cotizacion.response.body.$.opciones[0].id}}/cotizacion
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "etiqueta": "Más económica",
+  "equipaje": "BODEGA",
+  "precio": 4350,
+  "costoNeto": 4000,
+  "validaHasta": "{{$datetime iso8601 1 d}}",
+  "comentarios": "Incluye una valija de 23 kg por persona. El bebé viaja en brazos.",
+  "segmentos": [
+    { "tramo": 1, "aerolinea": "Copa Airlines", "numeroVuelo": "CM 270", "origen": "Córdoba", "destino": "Panamá", "salida": "{{$localDatetime 'YYYY-MM-DD' 60 d}}T06:00", "llegada": "{{$localDatetime 'YYYY-MM-DD' 60 d}}T11:30" },
+    { "tramo": 1, "aerolinea": "Copa Airlines", "numeroVuelo": "CM 172", "origen": "Panamá", "destino": "Miami", "salida": "{{$localDatetime 'YYYY-MM-DD' 60 d}}T13:10", "llegada": "{{$localDatetime 'YYYY-MM-DD' 60 d}}T17:20" },
+    { "tramo": 2, "aerolinea": "American Airlines", "numeroVuelo": "AA 1307", "origen": "Miami", "destino": "Los Ángeles", "salida": "{{$localDatetime 'YYYY-MM-DD' 63 d}}T09:00", "llegada": "{{$localDatetime 'YYYY-MM-DD' 63 d}}T11:45" },
+    { "tramo": 3, "aerolinea": "Copa Airlines", "numeroVuelo": "CM 471", "origen": "Los Ángeles", "destino": "Panamá", "salida": "{{$localDatetime 'YYYY-MM-DD' 70 d}}T23:00", "llegada": "{{$localDatetime 'YYYY-MM-DD' 71 d}}T07:50" },
+    { "tramo": 3, "aerolinea": "Copa Airlines", "numeroVuelo": "CM 271", "origen": "Panamá", "destino": "Córdoba", "salida": "{{$localDatetime 'YYYY-MM-DD' 71 d}}T10:00", "llegada": "{{$localDatetime 'YYYY-MM-DD' 71 d}}T18:30" }
+  ]
+}
+
+### El importe aéreo del HU-13 no aplica a una opción de vuelo → 409
+PATCH {{api}}/panel/opciones/{{cotizacion.response.body.$.opciones[0].id}}/aereo
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{ "importe": 100 }
+
+### Enviar la propuesta → 200 y aviso por correo ("Tus opciones de vuelo están listas")
+PATCH {{api}}/panel/solicitudes/{{idAereo}}/estado
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{ "estado": "PROPUESTA_ENVIADA" }
+
+### El cliente ve su opción: vuelos, escalas, precio y validez (sin costo, ganancia ni nota interna)
+POST {{api}}/seguimiento
+Content-Type: application/json
+
+{ "codigo": "{{altaAereo.response.body.codigoSeguimiento}}", "apellido": "Perez" }
+
 ################ CIERRE DE SESIÓN ################
 
 ### Cerrar sesión: el token deja de valer (va al final porque después todos los pedidos de arriba dan 401)

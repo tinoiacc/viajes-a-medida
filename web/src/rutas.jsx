@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router';
 import App from './App.jsx';
 import { Inicio } from './paginas/Inicio.jsx';
 import { Asistente } from './paginas/cliente/Asistente.jsx';
+import { PedidoAereo } from './paginas/cliente/PedidoAereo.jsx';
 import { Seguimiento } from './paginas/cliente/Seguimiento.jsx';
 import { DetallePaquete } from './paginas/cliente/Paquetes.jsx';
 import { PanelAgente } from './paginas/agente/PanelAgente.jsx';
@@ -23,6 +24,7 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <Inicio /> },
           { path: 'solicitud', element: <Asistente /> },
+          { path: 'aereo', element: <PedidoAereo /> },
           { path: 'seguimiento', element: <Seguimiento /> },
           { path: 'paquetes/:id', element: <DetallePaquete /> },
           {

@@ -1,6 +1,7 @@
 import { Fragment, useState } from 'react';
 import { Campo } from '../../componentes/Campo.jsx';
 import { SelectorBuscable } from '../../componentes/SelectorBuscable.jsx';
+import { GrupoOpciones, Desplegable, Consentimiento } from '../../componentes/Opciones.jsx';
 import { formatearFecha, formatearDolares, hoyISO, noches, plural } from '../../lib/formato.js';
 import {
   TRANSPORTE, FLEXIBILIDAD, MOTIVOS, REGIMENES, ALOJAMIENTOS, NECESIDADES, CAMPOS_PREFERENCIAS,
@@ -85,10 +86,11 @@ export function PasoViaje({ solicitud, cambiar, errores, destinos }) {
   );
 }
 
-// Paso 2: pasajeros y datos de contacto
-export function PasoPasajeros({ solicitud, cambiar, errores }) {
+// Paso 2: pasajeros y datos de contacto. Lo usa también el pedido de aéreo, donde la edad de cada menor
+// es obligatoria (la tarifa depende de ella) y una reserva admite hasta 9 pasajeros
+export function PasoPasajeros({ solicitud, cambiar, errores, maximo = 20, edadesObligatorias = false }) {
   // Un campo de edad por menor, hasta el máximo que acepta la API
-  const cantidadMenores = Math.min(Math.max(Math.trunc(Number(solicitud.cantidadMenores)) || 0, 0), 20);
+  const cantidadMenores = Math.min(Math.max(Math.trunc(Number(solicitud.cantidadMenores)) || 0, 0), maximo);
   const cambiarEdad = (i, edad) => {
     const edades = [...solicitud.edadesMenores];
     edades[i] = edad;
@@ -100,19 +102,25 @@ export function PasoPasajeros({ solicitud, cambiar, errores }) {
       <h2>¿Quiénes viajan?</h2>
       <div className="fila">
         <Campo etiqueta="Adultos" error={errores.cantidadAdultos}>
-          <input type="number" min="1" max="20" value={solicitud.cantidadAdultos}
+          <input type="number" min="1" max={maximo} value={solicitud.cantidadAdultos}
             onChange={(e) => cambiar('cantidadAdultos', e.target.value)} />
         </Campo>
         <Campo etiqueta="Menores" ayuda="Menores de 18 años" error={errores.cantidadMenores}>
-          <input type="number" min="0" max="20" value={solicitud.cantidadMenores}
+          <input type="number" min="0" max={maximo} value={solicitud.cantidadMenores}
             onChange={(e) => cambiar('cantidadMenores', e.target.value)} />
         </Campo>
       </div>
 
-      {/* Una edad por cada menor (opcional): la usa el agente para tarifas y actividades */}
+      {/* Una edad por cada menor: la usa el agente para tarifas y actividades */}
       {cantidadMenores > 0 && (
         <fieldset className="campo-grupo">
-          <legend className="campo-etiqueta">Edades de los menores (opcional)</legend>
+          <legend className="campo-etiqueta">
+            {edadesObligatorias ? 'Edades de los menores' : 'Edades de los menores (opcional)'}
+          </legend>
+          {edadesObligatorias && (
+            <span className="campo-ayuda">La tarifa depende de la edad. Los menores de 2 años viajan en brazos de un adulto.</span>
+          )}
+          {errores.edadesMenores && <p className="campo-error">{errores.edadesMenores}</p>}
           <div className="fila">
             {Array.from({ length: cantidadMenores }, (_, i) => (
               <Campo key={i} etiqueta={`Menor ${i + 1}`} error={errores[`edadesMenores.${i}`]}>
@@ -156,29 +164,6 @@ function Deslizador({ etiqueta, izquierda, derecha, valor, alCambiar }) {
         <span>{derecha}</span>
       </div>
     </div>
-  );
-}
-
-// Un grupo de botones de opción o de casillas, con su título (el lector de pantalla lo lee como grupo)
-function GrupoOpciones({ etiqueta, ayuda, children }) {
-  return (
-    <fieldset className="campo campo-grupo">
-      <legend className="campo-etiqueta">{etiqueta}</legend>
-      {ayuda && <span className="campo-ayuda">{ayuda}</span>}
-      <div className="grupo-opciones">{children}</div>
-    </fieldset>
-  );
-}
-
-// Una lista de opciones cerradas, con "Sin preferencia" como primera opción
-function Desplegable({ etiqueta, opciones, valor, alCambiar }) {
-  return (
-    <Campo etiqueta={etiqueta}>
-      <select value={valor} onChange={(e) => alCambiar(e.target.value)}>
-        <option value="">Sin preferencia</option>
-        {Object.entries(opciones).map(([clave, texto]) => <option key={clave} value={clave}>{texto}</option>)}
-      </select>
-    </Campo>
   );
 }
 
@@ -330,15 +315,8 @@ export function PasoConfirmacion({ solicitud, cambiar, errores, destinos }) {
         )}
       </dl>
 
-      <label className="casilla">
-        <input type="checkbox" checked={solicitud.consentimientoDatos}
-          onChange={(e) => cambiar('consentimientoDatos', e.target.checked)} />
-        <span>
-          Acepto que mis datos se usen para armar la propuesta y que se almacenen en servidores
-          fuera del país (Ley 25.326 y Decreto 1558/2001).
-        </span>
-      </label>
-      {errores.consentimientoDatos && <p className="campo-error">{errores.consentimientoDatos}</p>}
+      <Consentimiento marcado={solicitud.consentimientoDatos} error={errores.consentimientoDatos}
+        alCambiar={(v) => cambiar('consentimientoDatos', v)} />
     </>
   );
 }

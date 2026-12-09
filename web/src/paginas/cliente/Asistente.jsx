@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
 import { api } from '../../lib/api.js';
 import { hoyISO } from '../../lib/formato.js';
-import { BotonCopiar } from '../../componentes/BotonCopiar.jsx';
+import { SolicitudEnviada } from '../../componentes/SolicitudEnviada.jsx';
 import { CAMPOS_PREFERENCIAS, edadesCargadas } from '../../lib/preferencias.js';
 import {
   PasoViaje, PasoPasajeros, PasoPrioridades, PasoConfirmacion, ResumenPedido,
@@ -200,27 +199,3 @@ export function Asistente() {
     </section>
   );
 }
-
-// HU-03, crit. 2: el código se muestra en pantalla
-function SolicitudEnviada({ resultado, email }) {
-  return (
-    <section className="tarjeta centrada">
-      <span className="icono-avion icono-confirmacion" aria-hidden="true" />
-      <h1>¡Recibimos tu solicitud!</h1>
-      <p>Tu código de seguimiento es</p>
-      <div className="codigo-fila">
-        <p className="codigo">{resultado.codigoSeguimiento}</p>
-        <BotonCopiar texto={resultado.codigoSeguimiento} className="boton boton-secundario boton-chico">
-          Copiar
-        </BotonCopiar>
-      </div>
-      <p className="texto-suave">
-        También te lo enviamos a {email}. Guardalo: con este código y tu apellido podés consultar
-        el estado de tu viaje en cualquier momento.
-      </p>
-      <Link className="boton" to={`/seguimiento?codigo=${resultado.codigoSeguimiento}`} viewTransition>
-        Consultar mi solicitud
-      </Link>
-    </section>
-  );
-}

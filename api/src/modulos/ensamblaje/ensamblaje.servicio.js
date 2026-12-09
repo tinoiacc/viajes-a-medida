@@ -5,6 +5,7 @@ import { obtenerSolicitud } from '../panel/panel.servicio.js';
 import { crearOpcion } from '../opciones/opciones.servicio.js';
 import { ensamblar, ErrorEnsamblaje } from './motorEnsamblaje.js';
 import { conSolicitudBloqueada } from '../estados/bloqueo.js';
+import { TIPOS } from '../solicitudes/tipos.js';
 
 // Los adicionales no se ensamblan: los agrega el agente al ajustar la propuesta
 const TIPOS_ENSAMBLADOS = ['Alojamiento', 'Traslado', 'Excursion'];
@@ -44,6 +45,10 @@ export async function generarOpciones(idSolicitud) {
       where: { id: idSolicitud },
       include: { destinos: { include: { destino: true }, orderBy: { fechaDesde: 'asc' } } },
     });
+    // Pedí tu aéreo: los vuelos no están en el catálogo, el agente carga las opciones a mano
+    if (solicitud.tipo !== TIPOS.VIAJE_COMPLETO) {
+      throw new ErrorHttp(409, 'Un pedido de aéreo no se arma con el motor: cargá las opciones de vuelo');
+    }
     if (solicitud.estado !== ESTADOS.EN_ARMADO) {
       throw new ErrorHttp(409, 'Para armar opciones, la solicitud tiene que estar En armado');
     }

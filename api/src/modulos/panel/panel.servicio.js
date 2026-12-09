@@ -5,23 +5,35 @@ import { ESTADOS, ETIQUETAS, estadosPosibles, verificarTransicion } from '../est
 import { redondear } from '../precios/motorPrecios.js';
 import { enviarAvisoPropuesta, enviarAvisoDesestimada } from '../notificaciones/correo.js';
 import { conSolicitudBloqueada } from '../estados/bloqueo.js';
+import { TIPOS, ETIQUETAS_TIPO } from '../solicitudes/tipos.js';
+import {
+  INCLUIR_PEDIDO_AEREO, INCLUIR_COTIZACION, recorrido, vistaPedidoAereo, vistaOpcionAereo,
+} from '../aereo/aereo.vista.js';
 
-// HU-10, criterios 1 y 2: listado de solicitudes, con filtro por estado
-export async function listarSolicitudes({ estado }) {
+// HU-10, criterios 1 y 2: listado de solicitudes, con filtro por estado y por tipo
+export async function listarSolicitudes({ estado, tipo }) {
   const solicitudes = await prisma.solicitud.findMany({
-    where: estado ? { estado } : {},
+    where: { ...(estado ? { estado } : {}), ...(tipo ? { tipo } : {}) },
     orderBy: { fechaIngreso: 'asc' }, // las más antiguas primero: el orden para atenderlas
-    include: { destinos: { include: { destino: true }, orderBy: { fechaDesde: 'asc' } } },
+    include: {
+      destinos: { include: { destino: true }, orderBy: { fechaDesde: 'asc' } },
+      tramosAereos: { orderBy: { orden: 'asc' } },
+    },
   });
 
   return solicitudes.map((s) => ({
     id: s.id,
     codigoSeguimiento: s.codigoSeguimiento,
+    tipo: s.tipo,
+    tipoEtiqueta: ETIQUETAS_TIPO[s.tipo],
     cliente: `${s.nombreCliente} ${s.apellidoCliente}`,
     fechaIngreso: s.fechaIngreso,
     estado: s.estado,
     estadoEtiqueta: ETIQUETAS[s.estado],
-    destinos: s.destinos.map((d) => d.destino.nombre),
+    // Viaje completo: sus destinos. Pedido de aéreo: el recorrido (Córdoba → Miami → Córdoba)
+    destinos: s.tipo === TIPOS.SOLO_AEREO
+      ? recorrido(s.tramosAereos)
+      : s.destinos.map((d) => d.destino.nombre),
   }));
 }
 
@@ -32,6 +44,7 @@ export async function obtenerSolicitud(id) {
     include: {
       usuario: { select: { id: true, nombre: true } },
       destinos: { include: { destino: true }, orderBy: { fechaDesde: 'asc' } },
+      ...INCLUIR_PEDIDO_AEREO,
       opciones: {
         orderBy: { orden: 'asc' },
         include: {
@@ -39,6 +52,7 @@ export async function obtenerSolicitud(id) {
             orderBy: { id: 'asc' },
             include: { servicio: { include: { proveedor: true } }, tarifa: true },
           },
+          ...INCLUIR_COTIZACION,
         },
       },
     },
@@ -48,6 +62,8 @@ export async function obtenerSolicitud(id) {
   return {
     id: s.id,
     codigoSeguimiento: s.codigoSeguimiento,
+    tipo: s.tipo,
+    tipoEtiqueta: ETIQUETAS_TIPO[s.tipo],
     nombreCliente: s.nombreCliente,
     apellidoCliente: s.apellidoCliente,
     email: s.email,
@@ -81,8 +97,11 @@ export async function obtenerSolicitud(id) {
       fechaDesde: d.fechaDesde,
       fechaHasta: d.fechaHasta,
     })),
+    // Pedí tu aéreo: los tramos y lo que pidió el cliente (null en un viaje completo)
+    aereo: s.tipo === TIPOS.SOLO_AEREO ? vistaPedidoAereo(s) : null,
     // El agente ve todas las opciones, incluidas las descartadas, con su desglose
     opciones: s.opciones.map((o) => {
+      if (o.cotizacionAereo) return vistaOpcionAereo(o, { paraAgente: true });
       const costoNeto = aNumero(o.costoNetoTotal);
       const margen = aNumero(o.margenAplicado);
       const aereo = aNumero(o.importeAereo);
@@ -123,7 +142,12 @@ export async function cambiarEstado(id, estadoNuevo, idAgente) {
   const s = await conSolicitudBloqueada(id, async (tx) => {
     const actual = await tx.solicitud.findUnique({
       where: { id },
-      include: { opciones: { where: { descartada: false }, select: { id: true } } },
+      include: {
+        opciones: {
+          where: { descartada: false },
+          select: { id: true, cotizacionAereo: { select: { validaHasta: true } } },
+        },
+      },
     });
 
     verificarTransicion(actual.estado, estadoNuevo);
@@ -131,6 +155,11 @@ export async function cambiarEstado(id, estadoNuevo, idAgente) {
     // Condición de la transición: no se envía una propuesta vacía (HU-14, criterio 3)
     if (estadoNuevo === ESTADOS.PROPUESTA_ENVIADA && actual.opciones.length === 0) {
       throw new ErrorHttp(409, 'La propuesta necesita al menos una opción vigente para enviarse');
+    }
+    // Pedí tu aéreo: no se le manda al cliente un precio que ya venció
+    if (estadoNuevo === ESTADOS.PROPUESTA_ENVIADA
+      && actual.opciones.some((o) => o.cotizacionAereo && o.cotizacionAereo.validaHasta <= new Date())) {
+      throw new ErrorHttp(409, 'Hay opciones de vuelo vencidas: actualizá su precio y su validez, o descartalas, antes de enviar');
     }
 
     await tx.solicitud.update({
@@ -146,11 +175,13 @@ export async function cambiarEstado(id, estadoNuevo, idAgente) {
   });
 
   // Los correos salen recién con el cambio ya guardado.
-  const cliente = { email: s.email, nombre: s.nombreCliente, apellido: s.apellidoCliente, codigo: s.codigoSeguimiento };
+  const cliente = {
+    email: s.email, nombre: s.nombreCliente, apellido: s.apellidoCliente, codigo: s.codigoSeguimiento, tipo: s.tipo,
+  };
   // Al validar la propuesta, se avisa al cliente que ya puede ver sus opciones
   if (estadoNuevo === ESTADOS.PROPUESTA_ENVIADA) await enviarAvisoPropuesta(cliente);
   // Al desestimarla, también se le avisa: si no, el cliente esperaría una propuesta que no va a llegar
   if (estadoNuevo === ESTADOS.DESESTIMADA) await enviarAvisoDesestimada(cliente);
 
   return obtenerSolicitud(id);
-}
+}

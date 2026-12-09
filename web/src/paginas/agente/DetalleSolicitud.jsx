@@ -5,8 +5,11 @@ import { formatearDolares, formatearFecha, formatearMomento, noches, plural } fr
 import { preferenciasElegidas } from '../../lib/preferencias.js';
 import { Confirmacion } from '../../componentes/Confirmacion.jsx';
 import { OpcionAgente } from './OpcionAgente.jsx';
+import { DatosPedidoAereo, OpcionesAereo } from './PedidoAereoAgente.jsx';
+import { EtiquetaTipo } from '../../componentes/EtiquetaTipo.jsx';
 
-// El detalle de una solicitud y el armado de la propuesta (Figura 14 de la tesis)
+// El detalle de una solicitud y el armado de la propuesta (Figura 14 de la tesis).
+// En un pedido de aéreo, en lugar del armado con el motor, el agente carga las opciones de vuelo
 export function DetalleSolicitud() {
   const { id } = useParams();
   const { agente } = useSesion();
@@ -42,7 +45,7 @@ export function DetalleSolicitud() {
 
   const editable = detalle.estado === 'EN_ARMADO';
   const vigentes = detalle.opciones.filter((o) => !o.descartada).length;
-  const preferencias = preferenciasElegidas(detalle);
+  const { aereo } = detalle; // null en un viaje completo
 
   // Muestra la pregunta en la página (con <dialog>, no el cartel del navegador) y, si el agente
   // acepta, ejecuta la acción. peligro: el botón de aceptar se ve en rojo
@@ -101,6 +104,7 @@ export function DetalleSolicitud() {
       <div className="cabecera-solicitud">
         <div>
           <h1>Solicitud {detalle.codigoSeguimiento} · {detalle.nombreCliente} {detalle.apellidoCliente}</h1>
+          <EtiquetaTipo tipo={detalle.tipo} etiqueta={detalle.tipoEtiqueta} />
           <p className="texto-suave">
             Ingresó el {formatearMomento(detalle.fechaIngreso)} · último cambio {formatearMomento(detalle.fechaUltimoCambio)}
             {detalle.agente && ` · atiende ${detalle.agente.nombre}`}
@@ -123,73 +127,25 @@ export function DetalleSolicitud() {
       {error && <p className="alerta alerta-error">{error}</p>}
 
       {/* HU-10 crit. 3 y HU-02 crit. 3: todos los datos del cliente, con sus prioridades */}
-      <div className="tarjeta">
-        <dl className="detalle grilla-datos">
-          <div>
-            <dt>Destinos</dt>
-            <dd>
-              {detalle.destinos.map((d) => (
-                <div key={d.id}>
-                  {d.destino}: {formatearFecha(d.fechaDesde)} al {formatearFecha(d.fechaHasta)}{' '}
-                  ({plural(noches(d.fechaDesde, d.fechaHasta), 'noche', 'noches')})
-                </div>
-              ))}
-            </dd>
-          </div>
-          <div>
-            <dt>Pasajeros</dt>
-            <dd>
-              {plural(detalle.cantidadAdultos, 'adulto', 'adultos')}
-              {detalle.cantidadMenores > 0 && ` y ${plural(detalle.cantidadMenores, 'menor', 'menores')}`}
-              {detalle.edadesMenores.length > 0 && ` (edades: ${detalle.edadesMenores.join(', ')})`}
-            </dd>
-          </div>
-          <div>
-            <dt>Presupuesto</dt>
-            <dd>hasta {formatearDolares(detalle.presupuestoMax)}</dd>
-          </div>
-          <div>
-            <dt>Prioridades del cliente</dt>
-            <dd>Precio y categoría: {detalle.prioridadPrecioConfort} de 5 · Ritmo: {detalle.prioridadRitmo} de 5</dd>
-          </div>
-          <div>
-            <dt>Contacto</dt>
-            <dd>{detalle.email}</dd>
-          </div>
-        </dl>
-        {/* Las preferencias no las usa el motor: el agente las tiene en cuenta al ajustar las opciones */}
-        {preferencias.length > 0 && (
-          <>
-            <h3 className="titulo-preferencias">Preferencias del viaje</h3>
-            <dl className="detalle grilla-datos">
-              {preferencias.map(([etiqueta, texto]) => (
-                <div key={etiqueta}>
-                  <dt>{etiqueta}</dt>
-                  <dd>{texto}</dd>
-                </div>
-              ))}
-            </dl>
-          </>
-        )}
-        {detalle.comentarios && (
-          <div className="comentarios">
-            <strong>Comentarios del cliente</strong>
-            <p>{detalle.comentarios}</p>
-          </div>
-        )}
-      </div>
+      {aereo ? <DatosPedidoAereo detalle={detalle} /> : <DatosViaje detalle={detalle} />}
 
-      <div className="cabecera-solicitud seccion-opciones">
-        <h2>Opciones</h2>
-        {editable && (
-          <button type="button" className="boton" disabled={ocupado} onClick={armarOpciones}>
-            {detalle.opciones.length ? 'Volver a armar opciones' : 'Armar opciones'}
-          </button>
-        )}
-      </div>
+      {aereo ? (
+        <OpcionesAereo detalle={detalle} editable={editable} ocupado={ocupado} ejecutar={ejecutar} alActualizar={setDetalle} />
+      ) : (
+        <div className="cabecera-solicitud seccion-opciones">
+          <h2>Opciones</h2>
+          {editable && (
+            <button type="button" className="boton" disabled={ocupado} onClick={armarOpciones}>
+              {detalle.opciones.length ? 'Volver a armar opciones' : 'Armar opciones'}
+            </button>
+          )}
+        </div>
+      )}
 
       {detalle.estado === 'RECIBIDA' && (
-        <p className="alerta alerta-info">Pasá la solicitud a En armado para armar las opciones.</p>
+        <p className="alerta alerta-info">
+          {aereo ? 'Pasá la solicitud a En armado para cargar las opciones de vuelo.' : 'Pasá la solicitud a En armado para armar las opciones.'}
+        </p>
       )}
       {detalle.estado === 'PROPUESTA_ENVIADA' && (
         <p className="alerta alerta-info">La propuesta ya se envió al cliente. Para modificarla, pasala a En armado.</p>
@@ -198,7 +154,8 @@ export function DetalleSolicitud() {
 
       {avisos.map((aviso) => <p key={aviso} className="alerta alerta-aviso">{aviso}</p>)}
 
-      {detalle.opciones.length === 0 ? (
+      {/* Las opciones de vuelo ya se muestran en OpcionesAereo */}
+      {!aereo && (detalle.opciones.length === 0 ? (
         editable && <p className="texto-suave">Todavía no hay opciones armadas.</p>
       ) : (
         <div className="opciones-agente">
@@ -207,7 +164,7 @@ export function DetalleSolicitud() {
               editable={editable} ocupado={ocupado} ejecutar={ejecutar} />
           ))}
         </div>
-      )}
+      ))}
 
       {editable && detalle.opciones.length > 0 && (
         <div className="validar">
@@ -224,3 +181,65 @@ export function DetalleSolicitud() {
     </section>
   );
 }
+
+// Viaje completo: los datos del cliente, con sus prioridades y preferencias
+function DatosViaje({ detalle }) {
+  const preferencias = preferenciasElegidas(detalle);
+  return (
+    <div className="tarjeta">
+      <dl className="detalle grilla-datos">
+        <div>
+          <dt>Destinos</dt>
+          <dd>
+            {detalle.destinos.map((d) => (
+              <div key={d.id}>
+                {d.destino}: {formatearFecha(d.fechaDesde)} al {formatearFecha(d.fechaHasta)}{' '}
+                ({plural(noches(d.fechaDesde, d.fechaHasta), 'noche', 'noches')})
+              </div>
+            ))}
+          </dd>
+        </div>
+        <div>
+          <dt>Pasajeros</dt>
+          <dd>
+            {plural(detalle.cantidadAdultos, 'adulto', 'adultos')}
+            {detalle.cantidadMenores > 0 && ` y ${plural(detalle.cantidadMenores, 'menor', 'menores')}`}
+            {detalle.edadesMenores.length > 0 && ` (edades: ${detalle.edadesMenores.join(', ')})`}
+          </dd>
+        </div>
+        <div>
+          <dt>Presupuesto</dt>
+          <dd>hasta {formatearDolares(detalle.presupuestoMax)}</dd>
+        </div>
+        <div>
+          <dt>Prioridades del cliente</dt>
+          <dd>Precio y categoría: {detalle.prioridadPrecioConfort} de 5 · Ritmo: {detalle.prioridadRitmo} de 5</dd>
+        </div>
+        <div>
+          <dt>Contacto</dt>
+          <dd>{detalle.email}</dd>
+        </div>
+      </dl>
+      {/* Las preferencias no las usa el motor: el agente las tiene en cuenta al ajustar las opciones */}
+      {preferencias.length > 0 && (
+        <>
+          <h3 className="titulo-preferencias">Preferencias del viaje</h3>
+          <dl className="detalle grilla-datos">
+            {preferencias.map(([etiqueta, texto]) => (
+              <div key={etiqueta}>
+                <dt>{etiqueta}</dt>
+                <dd>{texto}</dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      )}
+      {detalle.comentarios && (
+        <div className="comentarios">
+          <strong>Comentarios del cliente</strong>
+          <p>{detalle.comentarios}</p>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -7,7 +7,8 @@ async function limpiar() {
   // Vacía las tablas y reinicia los contadores de ID. Las cuentas de los agentes
   // (tabla usuario) no se tocan: se crean aparte con  npm run agente
   await prisma.$executeRawUnsafe(`
-    TRUNCATE TABLE opcion_servicio, opcion, destino_solicitado, solicitud,
+    TRUNCATE TABLE segmento_aereo, opcion_aereo, tramo_aereo, detalle_aereo,
+      opcion_servicio, opcion, destino_solicitado, solicitud,
       paquete_servicio, paquete, tarifa, servicio, proveedor, destino,
       parametro_comercial
     RESTART IDENTITY CASCADE

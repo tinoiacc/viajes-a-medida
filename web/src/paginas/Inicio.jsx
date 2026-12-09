@@ -37,6 +37,11 @@ export function Inicio() {
           <p>Completá tu pedido y recibí un código para seguirlo.</p>
           <Link className="boton boton-amarillo" to="/solicitud" viewTransition>Empezar</Link>
         </article>
+        <article className="bloque bloque-amarillo">
+          <h2>Pedí tu aéreo</h2>
+          <p>Contanos de dónde a dónde volás, con escalas o varios destinos. Un agente te cotiza las mejores tarifas.</p>
+          <Link className="boton" to="/aereo" viewTransition>Pedir cotización</Link>
+        </article>
         <article className="bloque bloque-claro">
           <h2>Consultá tu solicitud</h2>
           <p>Con tu código y tu apellido, mirá el estado de tu pedido y las opciones que te armamos.</p>

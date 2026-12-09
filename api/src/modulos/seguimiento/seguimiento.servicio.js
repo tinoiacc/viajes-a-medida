@@ -3,14 +3,25 @@ import { normalizar, aNumero } from '../../lib/formato.js';
 import { ErrorHttp } from '../../middlewares/errores.js';
 import { ESTADOS, ETIQUETAS } from '../estados/maquinaEstados.js';
 import { conLimite } from './limitador.js';
+import { TIPOS, ETIQUETAS_TIPO } from '../solicitudes/tipos.js';
+import {
+  INCLUIR_PEDIDO_AEREO, INCLUIR_COTIZACION, vistaPedidoAereo, vistaOpcionAereo,
+} from '../aereo/aereo.vista.js';
 
 const MAX_INTENTOS_POR_CODIGO = 3;  // HU-04, criterio 3
 const MAX_INTENTOS_POR_IP = 10;     // frena a quien prueba muchos códigos distintos
 
 const MENSAJES = {
-  RECIBIDA: 'Recibimos tu solicitud. Un agente va a empezar a armar tu viaje.',
-  EN_ARMADO: 'Un agente está armando las opciones de tu viaje.',
-  DESESTIMADA: 'Tu solicitud fue desestimada. Contactate con la agencia para más información.',
+  VIAJE_COMPLETO: {
+    RECIBIDA: 'Recibimos tu solicitud. Un agente va a empezar a armar tu viaje.',
+    EN_ARMADO: 'Un agente está armando las opciones de tu viaje.',
+    DESESTIMADA: 'Tu solicitud fue desestimada. Contactate con la agencia para más información.',
+  },
+  SOLO_AEREO: {
+    RECIBIDA: 'Recibimos tu pedido de aéreo. Un agente va a buscar las mejores opciones de vuelo.',
+    EN_ARMADO: 'Un agente está cotizando tu aéreo.',
+    DESESTIMADA: 'Tu pedido fue desestimado. Contactate con la agencia para más información.',
+  },
 };
 
 // HU-04: acceso con código y apellido
@@ -24,10 +35,11 @@ export async function consultarSolicitud({ codigo, apellido }, ip) {
       where: { codigoSeguimiento: codigo },
       include: {
         destinos: { include: { destino: true }, orderBy: { fechaDesde: 'asc' } },
+        ...INCLUIR_PEDIDO_AEREO,
         opciones: {
           where: { descartada: false }, // HU-14 crit. 2: el cliente no ve las descartadas
           orderBy: { orden: 'asc' },
-          include: { servicios: { include: { servicio: true } } },
+          include: { servicios: { include: { servicio: true } }, ...INCLUIR_COTIZACION },
         },
       },
     });
@@ -45,6 +57,8 @@ function vistaCliente(s) {
 
   return {
     codigoSeguimiento: s.codigoSeguimiento,
+    tipo: s.tipo,
+    tipoEtiqueta: ETIQUETAS_TIPO[s.tipo],
     nombreCliente: s.nombreCliente,
     apellidoCliente: s.apellidoCliente,
     comentarios: s.comentarios,
@@ -60,23 +74,30 @@ function vistaCliente(s) {
       fechaDesde: d.fechaDesde,
       fechaHasta: d.fechaHasta,
     })),
-    mensaje: propuestaVisible ? null : MENSAJES[s.estado],
-    // HU-05, criterios 1 y 3: las opciones con su precio y sus servicios
+    // Pedí tu aéreo: los tramos y lo que pidió el cliente (null en un viaje completo)
+    aereo: s.tipo === TIPOS.SOLO_AEREO ? vistaPedidoAereo(s) : null,
+    mensaje: propuestaVisible ? null : MENSAJES[s.tipo][s.estado],
+    // HU-05, criterios 1 y 3: las opciones con su precio y su detalle
     opciones: propuestaVisible
-      ? s.opciones.map((o) => ({
-          orden: o.orden,
-          precioFinal: aNumero(o.precioFinal),
-          moneda: o.moneda,
-          incluyeAereo: aNumero(o.importeAereo) > 0, // HU-13, crit. 2
-          servicios: o.servicios.map((os) => ({
-            tipo: os.servicio.tipo,
-            nombre: os.servicio.nombre,
-            categoria: os.servicio.categoria,
-            fechaDesde: os.fechaDesde,
-            fechaHasta: os.fechaHasta,
-            cantidad: os.cantidad,
-          })),
-        }))
+      ? s.opciones.map((o) => (o.cotizacionAereo ? vistaOpcionAereo(o) : vistaOpcionArmada(o)))
       : [],
   };
-}
+}
+
+// Una opción de viaje completo: su precio y sus servicios
+function vistaOpcionArmada(o) {
+  return {
+    orden: o.orden,
+    precioFinal: aNumero(o.precioFinal),
+    moneda: o.moneda,
+    incluyeAereo: aNumero(o.importeAereo) > 0, // HU-13, crit. 2
+    servicios: o.servicios.map((os) => ({
+      tipo: os.servicio.tipo,
+      nombre: os.servicio.nombre,
+      categoria: os.servicio.categoria,
+      fechaDesde: os.fechaDesde,
+      fechaHasta: os.fechaHasta,
+      cantidad: os.cantidad,
+    })),
+  };
+}

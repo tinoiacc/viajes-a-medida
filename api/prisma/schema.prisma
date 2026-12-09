@@ -44,7 +44,7 @@ model Usuario {
 
 model ParametroComercial {
   id              Int       @id @default(autoincrement())
-  concepto        String    @db.VarChar(15)  // Margen | Comision | Tasa | Impuesto
+  concepto        String    @db.VarChar(15) // Margen | Comision | Tasa | Impuesto
   aplicaA         String    @map("aplica_a") @db.VarChar(20) // Alojamiento | Traslado | Excursion | Todos
   valorPorcentual Decimal   @map("valor_porcentual") @db.Decimal(5, 2)
   vigenciaDesde   DateTime  @map("vigencia_desde") @db.Date
@@ -114,6 +114,8 @@ model Solicitud {
   id                     Int                 @id @default(autoincrement())
   idUsuario              Int?                @map("id_usuario")
   codigoSeguimiento      String              @unique @map("codigo_seguimiento") @db.VarChar(9)
+  // VIAJE_COMPLETO (asistente y motor) | SOLO_AEREO (Pedí tu aéreo: lo cotiza el agente)
+  tipo                   String              @default("VIAJE_COMPLETO") @db.VarChar(15)
   nombreCliente          String              @map("nombre_cliente") @db.VarChar(100)
   apellidoCliente        String              @map("apellido_cliente") @db.VarChar(100)
   email                  String              @db.VarChar(150)
@@ -121,7 +123,8 @@ model Solicitud {
   cantidadAdultos        Int                 @map("cantidad_adultos")
   cantidadMenores        Int                 @default(0) @map("cantidad_menores")
   fechaIngreso           DateTime            @default(now()) @map("fecha_ingreso")
-  presupuestoMax         Decimal             @map("presupuesto_max") @db.Decimal(12, 2)
+  // Obligatorio en el viaje completo; en el pedido de aéreo es opcional
+  presupuestoMax         Decimal?            @map("presupuesto_max") @db.Decimal(12, 2)
   prioridadPrecioConfort Int                 @default(3) @map("prioridad_precio_confort")
   prioridadRitmo         Int                 @default(3) @map("prioridad_ritmo")
   // Preferencias del cliente (opcionales): las tiene en cuenta el agente, no el motor de ensamblaje
@@ -140,8 +143,52 @@ model Solicitud {
   usuario                Usuario?            @relation(fields: [idUsuario], references: [id])
   destinos               DestinoSolicitado[]
   opciones               Opcion[]
+  detalleAereo           DetalleAereo?
+  tramosAereos           TramoAereo[]
 
   @@map("solicitud")
+}
+
+// Pedí tu aéreo: lo que el cliente pidió además de los datos comunes de la solicitud.
+// Las opciones de vuelo las busca el agente por fuera (los precios cambian a cada rato)
+model DetalleAereo {
+  idSolicitud          Int       @id @map("id_solicitud")
+  modalidad            String    @db.VarChar(15) // SOLO_IDA | IDA_VUELTA | VARIOS_DESTINOS
+  flexibilidadFechas   String?   @map("flexibilidad_fechas") @db.VarChar(20)
+  clase                String?   @db.VarChar(15)
+  equipaje             String?   @db.VarChar(15)
+  escalas              String?   @db.VarChar(15)
+  horario              String?   @db.VarChar(15)
+  aerolineaPreferida   String?   @map("aerolinea_preferida") @db.VarChar(100)
+  // null: no corresponde (vuelo nacional o sin tramos a EE.UU.) o el cliente no respondió
+  pasaporteVigente     Boolean?  @map("pasaporte_vigente")
+  visaEeuuVigente      Boolean?  @map("visa_eeuu_vigente")
+  serviciosAdicionales String[]  @default([]) @map("servicios_adicionales")
+  // Calculada al recibir el pedido: ARS si todo el viaje es dentro de Argentina, USD si no
+  moneda               String    @db.VarChar(3)
+  solicitud            Solicitud @relation(fields: [idSolicitud], references: [id], onDelete: Cascade)
+
+  @@map("detalle_aereo")
+}
+
+// Un tramo del pedido de aéreo (ida, vuelta o cada vuelo de un viaje con varios destinos).
+// El código es el de la lista de ciudades (null si el cliente escribió otra ciudad); el nombre
+// y el país se copian, así la solicitud se sigue leyendo igual aunque la lista cambie
+model TramoAereo {
+  id            Int       @id @default(autoincrement())
+  idSolicitud   Int       @map("id_solicitud")
+  orden         Int
+  codigoOrigen  String?   @map("codigo_origen") @db.VarChar(3)
+  origen        String    @db.VarChar(100)
+  paisOrigen    String    @map("pais_origen") @db.VarChar(60)
+  codigoDestino String?   @map("codigo_destino") @db.VarChar(3)
+  destino       String    @db.VarChar(100)
+  paisDestino   String    @map("pais_destino") @db.VarChar(60)
+  fecha         DateTime  @db.Date
+  solicitud     Solicitud @relation(fields: [idSolicitud], references: [id], onDelete: Cascade)
+
+  @@unique([idSolicitud, orden])
+  @@map("tramo_aereo")
 }
 
 model DestinoSolicitado {
@@ -157,22 +204,58 @@ model DestinoSolicitado {
 }
 
 model Opcion {
-  id             Int              @id @default(autoincrement())
-  idSolicitud    Int              @map("id_solicitud")
-  idPaquete      Int?             @map("id_paquete")
-  origen         String           @default("Armada") @db.VarChar(10)
-  costoNetoTotal Decimal          @map("costo_neto_total") @db.Decimal(12, 2)
-  margenAplicado Decimal          @map("margen_aplicado") @db.Decimal(12, 2)
-  importeAereo   Decimal          @default(0) @map("importe_aereo") @db.Decimal(12, 2)
-  precioFinal    Decimal          @map("precio_final") @db.Decimal(12, 2)
-  moneda         String           @default("USD") @db.VarChar(3)
-  orden          Int
-  descartada     Boolean          @default(false)
-  solicitud      Solicitud        @relation(fields: [idSolicitud], references: [id], onDelete: Cascade)
-  paquete        Paquete?         @relation(fields: [idPaquete], references: [id])
-  servicios      OpcionServicio[]
+  id              Int              @id @default(autoincrement())
+  idSolicitud     Int              @map("id_solicitud")
+  idPaquete       Int?             @map("id_paquete")
+  origen          String           @default("Armada") @db.VarChar(10) // Armada (motor) | Aereo (cotización del agente)
+  // En una opción de aéreo: el costo que cargó el agente (0 = sin cargar) y la ganancia de la agencia
+  costoNetoTotal  Decimal          @map("costo_neto_total") @db.Decimal(12, 2)
+  margenAplicado  Decimal          @map("margen_aplicado") @db.Decimal(12, 2)
+  importeAereo    Decimal          @default(0) @map("importe_aereo") @db.Decimal(12, 2)
+  precioFinal     Decimal          @map("precio_final") @db.Decimal(12, 2)
+  moneda          String           @default("USD") @db.VarChar(3)
+  orden           Int
+  descartada      Boolean          @default(false)
+  solicitud       Solicitud        @relation(fields: [idSolicitud], references: [id], onDelete: Cascade)
+  paquete         Paquete?         @relation(fields: [idPaquete], references: [id])
+  servicios       OpcionServicio[]
+  cotizacionAereo OpcionAereo?
 
   @@map("opcion")
+}
+
+// Una opción de vuelo que cotizó el agente: los datos de la tarifa y sus vuelos (segmentos)
+model OpcionAereo {
+  idOpcion    Int             @id @map("id_opcion")
+  etiqueta    String?         @db.VarChar(40) // por ejemplo "Más económica" o "Sin escalas"
+  equipaje    String          @db.VarChar(15) // lo que incluye la tarifa: MOCHILA | CARRY_ON | BODEGA
+  // Las tarifas aéreas cambian seguido: pasada esta fecha, la opción ya no se puede reservar a ese precio
+  validaHasta DateTime        @map("valida_hasta")
+  comentarios String?         @db.VarChar(500) // para el cliente
+  notaInterna String?         @map("nota_interna") @db.VarChar(500) // solo la ven los agentes
+  opcion      Opcion          @relation(fields: [idOpcion], references: [id], onDelete: Cascade)
+  segmentos   SegmentoAereo[]
+
+  @@map("opcion_aereo")
+}
+
+// Un vuelo de una opción. Cada tramo del pedido tiene uno o más: si son varios, en el medio hay escalas.
+// Los horarios son los locales de cada aeropuerto (como los publican las aerolíneas): van sin zona horaria
+model SegmentoAereo {
+  id          Int         @id @default(autoincrement())
+  idOpcion    Int         @map("id_opcion")
+  tramo       Int // número de tramo del pedido (1, 2, 3…)
+  orden       Int // dentro del tramo: 1 es el primer vuelo; los siguientes salen después de una escala
+  aerolinea   String      @db.VarChar(60)
+  numeroVuelo String      @map("numero_vuelo") @db.VarChar(10)
+  origen      String      @db.VarChar(100)
+  destino     String      @db.VarChar(100)
+  salida      DateTime    @db.Timestamp(0)
+  llegada     DateTime    @db.Timestamp(0)
+  opcion      OpcionAereo @relation(fields: [idOpcion], references: [idOpcion], onDelete: Cascade)
+
+  @@unique([idOpcion, tramo, orden])
+  @@map("segmento_aereo")
 }
 
 model OpcionServicio {

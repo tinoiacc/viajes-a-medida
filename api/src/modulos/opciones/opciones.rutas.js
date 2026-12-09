@@ -7,6 +7,8 @@ import {
 import {
   cargarAereo, descartarOpcion, listarAlternativas, reemplazarServicio, agregarServicio, quitarServicio, listarAgregables,
 } from './opciones.servicio.js';
+import { esquemaCotizacion } from '../aereo/aereo.esquemas.js';
+import { editarCotizacion } from '../aereo/aereo.servicio.js';
 
 export const rutasOpciones = Router();
 rutasOpciones.use(requiereAgente);
@@ -51,4 +53,10 @@ rutasOpciones.post('/:id/servicios', validar(esquemaAgregado), async (req, res) 
 rutasOpciones.delete('/:id/servicios/:idLinea', async (req, res) => {
   const { id, idLinea } = parametrosLinea.parse(req.params);
   res.json(await quitarServicio(id, idLinea));
+});
+
+// Pedí tu aéreo: corregir una opción de vuelo (vuelos, precio, validez, comentarios)
+rutasOpciones.put('/:id/cotizacion', validar(esquemaCotizacion), async (req, res) => {
+  const { id } = parametrosOpcion.parse(req.params);
+  res.json(await editarCotizacion(id, req.body));
 });

@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { api } from '../../lib/api.js';
-import { formatearFecha, formatearMomento, plural } from '../../lib/formato.js';
+import { formatearFecha, formatearMomento, textoPasajeros } from '../../lib/formato.js';
 import { Campo } from '../../componentes/Campo.jsx';
 import { TarjetaOpcion } from './TarjetaOpcion.jsx';
+import { TarjetaOpcionAereo } from './TarjetaOpcionAereo.jsx';
 import { ContactoAgencia } from './ContactoAgencia.jsx';
 
 // Las etapas por las que avanza una solicitud, en orden (mismas etiquetas que la API)
@@ -61,24 +62,23 @@ export function Seguimiento() {
   );
 }
 
-// HU-05 y HU-06: el estado de la solicitud y, si ya se validó, las opciones
+// HU-05 y HU-06: el estado de la solicitud y, si ya se validó, las opciones.
+// Sirve para los dos tipos: el viaje completo (opciones armadas) y el pedido de aéreo (opciones de vuelo)
 function DetalleSolicitud({ solicitud, alVolver }) {
   const [elegida, setElegida] = useState(null); // el número de la opción que eligió el cliente
-  const pasajeros =
-    plural(solicitud.cantidadAdultos, 'adulto', 'adultos') +
-    (solicitud.cantidadMenores > 0 ? ` y ${plural(solicitud.cantidadMenores, 'menor', 'menores')}` : '');
+  const { aereo } = solicitud; // null en un viaje completo
+  const viaje = aereo
+    ? aereo.tramos.map((t) => `${t.origen} → ${t.destino}, ${formatearFecha(t.fecha)}`)
+    : solicitud.destinos.map((d) => `${d.destino}, ${formatearFecha(d.fechaDesde)} al ${formatearFecha(d.fechaHasta)}`);
 
   return (
     <section>
       <div className="cabecera-solicitud">
         <div>
-          <h1>Solicitud {solicitud.codigoSeguimiento}</h1>
+          <h1>{aereo ? 'Pedido de aéreo' : 'Solicitud'} {solicitud.codigoSeguimiento}</h1>
           <p><strong>{solicitud.nombreCliente} {solicitud.apellidoCliente}</strong></p>
           <p className="texto-suave">
-            {solicitud.destinos
-              .map((d) => `${d.destino}, ${formatearFecha(d.fechaDesde)} al ${formatearFecha(d.fechaHasta)}`)
-              .join(' · ')}{' '}
-            · {pasajeros}
+            {viaje.join(' · ')} · {textoPasajeros(solicitud.cantidadAdultos, solicitud.cantidadMenores)}
           </p>
         </div>
         <div className="estado-solicitud">
@@ -99,14 +99,25 @@ function DetalleSolicitud({ solicitud, alVolver }) {
 
       {solicitud.opciones.length > 0 && (
         <>
-          <p>Estas son las opciones que armamos, ordenadas según las prioridades que nos indicaste. Elegí la que más te guste.</p>
-          <div className="opciones">
-            {solicitud.opciones.map((o) => (
+          {aereo ? (
+            <p>Estas son las opciones de vuelo que encontramos para vos. Elegí la que más te guste.</p>
+          ) : (
+            <p>Estas son las opciones que armamos, ordenadas según las prioridades que nos indicaste. Elegí la que más te guste.</p>
+          )}
+          <div className={aereo ? 'opciones opciones-aereo' : 'opciones'}>
+            {solicitud.opciones.map((o) => (aereo ? (
+              <TarjetaOpcionAereo key={o.orden} opcion={o} tramos={aereo.tramos}
+                elegida={elegida === o.orden} alElegir={() => setElegida(o.orden)} />
+            ) : (
               <TarjetaOpcion key={o.orden} opcion={o}
                 elegida={elegida === o.orden} alElegir={() => setElegida(o.orden)} />
-            ))}
+            )))}
           </div>
-          <p className="nota">Los precios son estimados y quedan sujetos a confirmación de disponibilidad.</p>
+          <p className="nota">
+            {aereo
+              ? 'Las tarifas aéreas cambian seguido: cada una vale hasta la fecha indicada y queda sujeta a disponibilidad hasta que se emite el pasaje.'
+              : 'Los precios son estimados y quedan sujetos a confirmación de disponibilidad.'}
+          </p>
           <ContactoAgencia solicitud={solicitud} opcion={solicitud.opciones.find((o) => o.orden === elegida)} />
         </>
       )}
