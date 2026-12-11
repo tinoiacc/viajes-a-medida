@@ -1,5 +1,6 @@
 import { MensajeAgencia } from '../../componentes/MensajeAgencia.jsx';
 import { formatearDolares, formatearFecha, formatearMomento, formatearMonto, textoPasajeros } from '../../lib/formato.js';
+import { textoPasajerosAereo } from '../../lib/aereo.js';
 
 // El mensaje predeterminado: los datos de la solicitud y la opción que eligió el cliente
 function armarMensaje(s, o) {
@@ -26,7 +27,7 @@ function armarMensajeAereo(s, o) {
     `Hola, soy ${s.nombreCliente} ${s.apellidoCliente}.`,
     `Elegí la opción ${o.orden}${o.etiqueta ? ` ("${o.etiqueta}")` : ''} de mi pedido de aéreo ${s.codigoSeguimiento}:`,
     `- Vuelos: ${vuelos}`,
-    `- Pasajeros: ${textoPasajeros(s.cantidadAdultos, s.cantidadMenores)}`,
+    `- Pasajeros: ${textoPasajerosAereo(s.aereo.pasajeros)}`,
     `- Precio: ${formatearMonto(o.precioFinal, o.moneda)}`,
     o.vencida
       ? `La tarifa venció el ${formatearMomento(o.validaHasta)}: ¿me la pueden actualizar?`

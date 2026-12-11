@@ -15,10 +15,14 @@ export function crearSolicitudAereo(datos) {
   return registrarSolicitud({
     tipo: TIPOS.SOLO_AEREO,
     ...datosDelCliente(datos),
+    // En el aéreo no se piden edades: los menores son los niños más los bebés (estos, también en el detalle)
+    cantidadMenores: datos.cantidadNinos + datos.cantidadBebes,
+    edadesMenores: [],
     presupuestoMax: datos.presupuestoMax ?? null,
     detalleAereo: {
       create: {
         modalidad: datos.modalidad,
+        cantidadBebes: datos.cantidadBebes,
         flexibilidadFechas: datos.flexibilidadFechas || null,
         clase: datos.clase || null,
         equipaje: datos.equipaje || null,

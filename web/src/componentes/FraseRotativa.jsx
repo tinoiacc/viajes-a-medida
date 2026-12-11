@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useRotacion } from '../lib/useRotacion.js';
+import { ControlesRotacion } from './ControlesRotacion.jsx';
 
 // Frases de la marca, sacadas del Instagram @valentiviajes. Para sumar una, agregala a la lista
 const FRASES = [
@@ -18,21 +19,10 @@ const CADA = 7000; // milisegundos entre una frase y la siguiente
 
 // Bloque de la página principal que va rotando las frases de la marca
 export function FraseRotativa() {
-  const [indice, setIndice] = useState(0);
-  const [pausada, setPausada] = useState(false); // la pausa el visitante con el botón
-  const [conTeclado, setConTeclado] = useState(false); // mientras se recorren los botones con el teclado, tampoco cambia sola
-  const rotando = FRASES.length > 1 && !pausada && !conTeclado;
-
-  // Cada vez que cambia la frase (sola o con los puntitos) se reinicia la cuenta
-  useEffect(() => {
-    if (!rotando) return undefined;
-    const reloj = setTimeout(() => setIndice((i) => (i + 1) % FRASES.length), CADA);
-    return () => clearTimeout(reloj);
-  }, [indice, rotando]);
+  const { indice, elegir, pausada, pausar, rotando, conFoco } = useRotacion(FRASES.length, CADA);
 
   return (
-    <section className={`frase-marca frase-${COLORES[indice % COLORES.length]}`}
-      onFocus={(e) => setConTeclado(e.target.matches(':focus-visible'))} onBlur={() => setConTeclado(false)}>
+    <section className={`frase-marca frase-${COLORES[indice % COLORES.length]}`} {...conFoco}>
       {/* key: al cambiar de frase, el ícono y el texto se vuelven a montar y repiten su animación de entrada */}
       <span key={`avion-${indice}`} className="icono-avion" aria-hidden="true" />
       <div className="frase-contenido">
@@ -40,19 +30,8 @@ export function FraseRotativa() {
         <div aria-live={rotando ? 'off' : 'polite'}>
           <p key={indice}>{FRASES[indice]}</p>
         </div>
-        {FRASES.length > 1 && (
-          <div className="frase-controles">
-            {/* Lo que cambia solo durante más de 5 segundos tiene que poder pausarse (WCAG 2.2.2) */}
-            <button type="button" className="frase-pausa" aria-label="Pausar las frases" aria-pressed={pausada}
-              onClick={() => setPausada(!pausada)} />
-            <div className="frase-puntos">
-              {FRASES.map((frase, i) => (
-                <button key={frase} type="button" aria-label={`Ver la frase ${i + 1}`}
-                  aria-current={i === indice || undefined} onClick={() => setIndice(i)} />
-              ))}
-            </div>
-          </div>
-        )}
+        <ControlesRotacion etiquetas={FRASES.map((_, i) => `Ver la frase ${i + 1}`)} indice={indice} elegir={elegir}
+          pausada={pausada} pausar={pausar} etiquetaPausa="Pausar las frases" />
       </div>
     </section>
   );

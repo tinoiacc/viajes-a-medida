@@ -164,6 +164,9 @@ model DetalleAereo {
   pasaporteVigente     Boolean?  @map("pasaporte_vigente")
   visaEeuuVigente      Boolean?  @map("visa_eeuu_vigente")
   serviciosAdicionales String[]  @default([]) @map("servicios_adicionales")
+  // Los pasajeros van por categoría de tarifa, sin edades: adultos (12 años o más), niños (de 2 a 11)
+  // y bebés (menores de 2, en brazos). En la solicitud, cantidadMenores son los niños más los bebés
+  cantidadBebes        Int       @default(0) @map("cantidad_bebes")
   // Calculada al recibir el pedido: ARS si todo el viaje es dentro de Argentina, USD si no
   moneda               String    @db.VarChar(3)
   solicitud            Solicitud @relation(fields: [idSolicitud], references: [id], onDelete: Cascade)

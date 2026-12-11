@@ -25,6 +25,12 @@ export function vistaPedidoAereo(s) {
   const d = s.detalleAereo;
   return {
     modalidad: d.modalidad,
+    // Por categoría de tarifa: los menores de la solicitud son los niños más los bebés
+    pasajeros: {
+      adultos: s.cantidadAdultos,
+      ninos: s.cantidadMenores - d.cantidadBebes,
+      bebes: d.cantidadBebes,
+    },
     flexibilidadFechas: d.flexibilidadFechas,
     clase: d.clase,
     equipaje: d.equipaje,

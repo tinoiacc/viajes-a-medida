@@ -755,7 +755,7 @@ Content-Type: application/json
 ### Ciudades y países del formulario (también se buscan por alias: "New York", "JFK"…)
 GET {{api}}/ciudades
 
-### Córdoba → Miami (3 noches) → Los Ángeles → Córdoba, con un bebé → 201 con código
+### Córdoba → Miami (3 noches) → Los Ángeles → Córdoba, 2 adultos, un niño y un bebé → 201 con código
 # @name altaAereo
 POST {{api}}/solicitudes/aereo
 Content-Type: application/json
@@ -766,8 +766,8 @@ Content-Type: application/json
   "email": "juan.perez@ejemplo.com",
   "consentimientoDatos": true,
   "cantidadAdultos": 2,
-  "cantidadMenores": 1,
-  "edadesMenores": [1],
+  "cantidadNinos": 1,
+  "cantidadBebes": 1,
   "modalidad": "VARIOS_DESTINOS",
   "tramos": [
     { "origen": { "codigo": "COR" }, "destino": { "codigo": "MIA" }, "fecha": "{{$localDatetime 'YYYY-MM-DD' 60 d}}" },
@@ -800,7 +800,7 @@ Content-Type: application/json
   ]
 }
 
-### Pedido inválido → 400: tramo antes que el anterior, un menor sin edad y visa en un viaje sin EE.UU.
+### Pedido inválido → 400: tramo antes que el anterior, más bebés que adultos y visa en un viaje sin EE.UU.
 POST {{api}}/solicitudes/aereo
 Content-Type: application/json
 
@@ -810,7 +810,7 @@ Content-Type: application/json
   "email": "ana.paz@ejemplo.com",
   "consentimientoDatos": true,
   "cantidadAdultos": 1,
-  "cantidadMenores": 1,
+  "cantidadBebes": 2,
   "modalidad": "VARIOS_DESTINOS",
   "tramos": [
     { "origen": { "codigo": "COR" }, "destino": { "codigo": "MAD" }, "fecha": "{{$localDatetime 'YYYY-MM-DD' 40 d}}" },

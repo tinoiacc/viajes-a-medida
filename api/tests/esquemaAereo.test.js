@@ -80,19 +80,25 @@ describe('Pedí tu aéreo: el pedido del cliente', () => {
       .toEqual(['tramos.1']);
   });
 
-  it('todos los menores llevan su edad: la tarifa depende de ella', () => {
-    expect(camposConError(esquemaAltaAereo, { ...base, cantidadMenores: 2, edadesMenores: [5] })).toEqual(['edadesMenores']);
-    expect(camposConError(esquemaAltaAereo, { ...base, cantidadMenores: 2, edadesMenores: [5, 12] })).toEqual([]);
+  it('los pasajeros van por categoría (adultos, niños y bebés), sin edades', () => {
+    const r = esquemaAltaAereo.safeParse({ ...base, cantidadNinos: 1, cantidadBebes: 1 });
+    expect(r.success).toBe(true);
+    expect(r.data).toMatchObject({ cantidadAdultos: 2, cantidadNinos: 1, cantidadBebes: 1 });
+    // Si no se indican, no viajan niños ni bebés
+    expect(esquemaAltaAereo.parse(base)).toMatchObject({ cantidadNinos: 0, cantidadBebes: 0 });
+    expect(camposConError(esquemaAltaAereo, { ...base, cantidadNinos: -1, cantidadBebes: 1.5 }))
+      .toEqual(['cantidadNinos', 'cantidadBebes']);
   });
 
   it('no puede haber más bebés que adultos (viajan en brazos)', () => {
-    expect(camposConError(esquemaAltaAereo, { ...base, cantidadAdultos: 1, cantidadMenores: 2, edadesMenores: [0, 1] }))
-      .toEqual(['edadesMenores']);
+    expect(camposConError(esquemaAltaAereo, { ...base, cantidadAdultos: 1, cantidadBebes: 1 })).toEqual([]);
+    expect(camposConError(esquemaAltaAereo, { ...base, cantidadAdultos: 1, cantidadBebes: 2 })).toEqual(['cantidadBebes']);
   });
 
-  it('se admiten hasta 9 pasajeros por pedido', () => {
-    expect(camposConError(esquemaAltaAereo, { ...base, cantidadAdultos: 5, cantidadMenores: 5, edadesMenores: [3, 4, 5, 6, 7] }))
-      .toEqual(['cantidadMenores']);
+  it('se admiten hasta 9 pasajeros por pedido, bebés incluidos', () => {
+    expect(camposConError(esquemaAltaAereo, { ...base, cantidadAdultos: 4, cantidadNinos: 3, cantidadBebes: 2 })).toEqual([]);
+    expect(camposConError(esquemaAltaAereo, { ...base, cantidadAdultos: 4, cantidadNinos: 4, cantidadBebes: 2 }))
+      .toEqual(['pasajeros']);
   });
 
   it('el pasaporte se indica solo en viajes internacionales y la visa, solo si pasa por EE.UU.', () => {

@@ -86,11 +86,10 @@ export function PasoViaje({ solicitud, cambiar, errores, destinos }) {
   );
 }
 
-// Paso 2: pasajeros y datos de contacto. Lo usa también el pedido de aéreo, donde la edad de cada menor
-// es obligatoria (la tarifa depende de ella) y una reserva admite hasta 9 pasajeros
-export function PasoPasajeros({ solicitud, cambiar, errores, maximo = 20, edadesObligatorias = false }) {
+// Paso 2: pasajeros y datos de contacto
+export function PasoPasajeros({ solicitud, cambiar, errores }) {
   // Un campo de edad por menor, hasta el máximo que acepta la API
-  const cantidadMenores = Math.min(Math.max(Math.trunc(Number(solicitud.cantidadMenores)) || 0, 0), maximo);
+  const cantidadMenores = Math.min(Math.max(Math.trunc(Number(solicitud.cantidadMenores)) || 0, 0), 20);
   const cambiarEdad = (i, edad) => {
     const edades = [...solicitud.edadesMenores];
     edades[i] = edad;
@@ -102,24 +101,19 @@ export function PasoPasajeros({ solicitud, cambiar, errores, maximo = 20, edades
       <h2>¿Quiénes viajan?</h2>
       <div className="fila">
         <Campo etiqueta="Adultos" error={errores.cantidadAdultos}>
-          <input type="number" min="1" max={maximo} value={solicitud.cantidadAdultos}
+          <input type="number" min="1" max="20" value={solicitud.cantidadAdultos}
             onChange={(e) => cambiar('cantidadAdultos', e.target.value)} />
         </Campo>
         <Campo etiqueta="Menores" ayuda="Menores de 18 años" error={errores.cantidadMenores}>
-          <input type="number" min="0" max={maximo} value={solicitud.cantidadMenores}
+          <input type="number" min="0" max="20" value={solicitud.cantidadMenores}
             onChange={(e) => cambiar('cantidadMenores', e.target.value)} />
         </Campo>
       </div>
 
-      {/* Una edad por cada menor: la usa el agente para tarifas y actividades */}
+      {/* Una edad por cada menor (opcional): la usa el agente para tarifas y actividades */}
       {cantidadMenores > 0 && (
         <fieldset className="campo-grupo">
-          <legend className="campo-etiqueta">
-            {edadesObligatorias ? 'Edades de los menores' : 'Edades de los menores (opcional)'}
-          </legend>
-          {edadesObligatorias && (
-            <span className="campo-ayuda">La tarifa depende de la edad. Los menores de 2 años viajan en brazos de un adulto.</span>
-          )}
+          <legend className="campo-etiqueta">Edades de los menores (opcional)</legend>
           {errores.edadesMenores && <p className="campo-error">{errores.edadesMenores}</p>}
           <div className="fila">
             {Array.from({ length: cantidadMenores }, (_, i) => (
@@ -132,19 +126,28 @@ export function PasoPasajeros({ solicitud, cambiar, errores, maximo = 20, edades
         </fieldset>
       )}
 
+      <DatosContacto datos={solicitud} cambiar={cambiar} errores={errores} />
+    </>
+  );
+}
+
+// Nombre, apellido y correo del cliente. Los piden el asistente y el pedido de aéreo
+export function DatosContacto({ datos, cambiar, errores }) {
+  return (
+    <>
       <h2>Tus datos de contacto</h2>
       <div className="fila">
         <Campo etiqueta="Nombre" error={errores.nombreCliente}>
-          <input value={solicitud.nombreCliente} autoComplete="given-name"
+          <input value={datos.nombreCliente} autoComplete="given-name"
             onChange={(e) => cambiar('nombreCliente', e.target.value)} />
         </Campo>
         <Campo etiqueta="Apellido" error={errores.apellidoCliente}>
-          <input value={solicitud.apellidoCliente} autoComplete="family-name"
+          <input value={datos.apellidoCliente} autoComplete="family-name"
             onChange={(e) => cambiar('apellidoCliente', e.target.value)} />
         </Campo>
       </div>
       <Campo etiqueta="Correo electrónico" ayuda="Te enviamos ahí el código de seguimiento" error={errores.email}>
-        <input type="email" value={solicitud.email} autoComplete="email"
+        <input type="email" value={datos.email} autoComplete="email"
           onChange={(e) => cambiar('email', e.target.value)} />
       </Campo>
     </>

@@ -140,7 +140,7 @@ Las tarifas tienen vigencia **del 1 de noviembre de 2026 al 31 de diciembre de 2
 7. **Agente:** pestaña *Paquetes* → *Nuevo paquete* con una foto del celular (se achica sola) y fechas de viaje.
 8. **Cliente:** en el inicio, *Paquetes Disponibles* → filtrar, abrir el paquete y *Consultar por WhatsApp* (aparece si `TELEFONO_AGENCIA` está cargado).
 9. **Agente:** desestimar otra solicitud: pide confirmación y al cliente le llega un aviso por correo.
-10. **Cliente:** *Pedí tu aéreo* → *Varios destinos*: Córdoba → Miami, a los tres días Miami → Los Ángeles (se puede buscar "los angeles" o "LAX") y la vuelta a Córdoba. Con 2 adultos y un menor de 1 año; como pasa por EE.UU., aparecen las preguntas del pasaporte y la visa.
+10. **Cliente:** *Pedí tu aéreo* → *Varios destinos*: Córdoba → Miami, a los tres días Miami → Los Ángeles (se puede buscar "los angeles" o "LAX") y la vuelta a Córdoba. Con 2 adultos y un bebé (los pasajeros van por categoría: adultos, niños de 2 a 11 y bebés menores de 2, sin edades); como pasa por EE.UU., aparecen las preguntas del pasaporte y la visa.
 11. **Agente:** filtrar por *Solo aéreo*, abrir el pedido, **Pasar a En armado** y **+ Agregar opción**: cargar los vuelos (con **+ Agregar escala** para la escala en Panamá), el precio, el costo, la validez y un comentario. **Validar y enviar propuesta** (si una opción venció, no deja enviarla).
 12. **Cliente:** consultar el pedido: ve los vuelos con sus escalas, el precio y hasta cuándo vale; **Elegir esta opción** arma el mensaje de WhatsApp.
 

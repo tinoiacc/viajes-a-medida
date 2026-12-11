@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from './api.js';
-import { sinAcentos } from './formato.js';
+import { plural, sinAcentos } from './formato.js';
 import { FLEXIBILIDAD } from './preferencias.js';
 
 // Pedí tu aéreo: el valor que se guarda y el texto que se muestra.
@@ -46,6 +46,14 @@ export const SERVICIOS_ADICIONALES = {
 export const MAX_PASAJEROS_AEREO = 9;
 export const MAX_TRAMOS = 6;
 export const MAX_OPCIONES_AEREO = 5;
+
+// Los pasajeros por categoría de tarifa: "2 adultos, 1 niño y 1 bebé"
+export function textoPasajerosAereo({ adultos, ninos, bebes }) {
+  const partes = [plural(adultos, 'adulto', 'adultos')];
+  if (ninos > 0) partes.push(plural(ninos, 'niño', 'niños'));
+  if (bebes > 0) partes.push(plural(bebes, 'bebé', 'bebés'));
+  return partes.length > 1 ? `${partes.slice(0, -1).join(', ')} y ${partes.at(-1)}` : partes[0];
+}
 
 // La lista de ciudades y las reglas por país (GET /api/ciudades). Se pide una vez por visita
 let pedido = null;

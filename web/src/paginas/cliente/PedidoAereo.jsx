@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../lib/api.js';
-import { formatearFecha, hoyISO, plural } from '../../lib/formato.js';
+import { formatearFecha, hoyISO } from '../../lib/formato.js';
 import { FLEXIBILIDAD } from '../../lib/preferencias.js';
 import {
   CLASES, EQUIPAJES, ESCALAS, HORARIOS, SERVICIOS_ADICIONALES, MAX_PASAJEROS_AEREO,
-  useCiudades, lugarElegido, lugarVacio, mismoLugar, recorrido,
+  useCiudades, lugarElegido, lugarVacio, mismoLugar, recorrido, textoPasajerosAereo,
 } from '../../lib/aereo.js';
 import { Campo } from '../../componentes/Campo.jsx';
 import { GrupoOpciones, Desplegable, Consentimiento } from '../../componentes/Opciones.jsx';
 import { SolicitudEnviada } from '../../componentes/SolicitudEnviada.jsx';
-import { PasoPasajeros } from './PasosAsistente.jsx';
+import { DatosContacto } from './PasosAsistente.jsx';
 import { TramosAereo } from './TramosAereo.jsx';
 
 // El mismo tope que la API (la columna del presupuesto es Decimal(12,2))
@@ -34,9 +34,10 @@ const PEDIDO_INICIAL = {
   pasaporteVigente: null,
   visaEeuuVigente: null,
   serviciosAdicionales: [],
+  // Por categoría de tarifa, sin edades: adultos (12 años o más), niños (de 2 a 11) y bebés (menores de 2)
   cantidadAdultos: 1,
-  cantidadMenores: 0,
-  edadesMenores: [],
+  cantidadNinos: 0,
+  cantidadBebes: 0,
   nombreCliente: '',
   apellidoCliente: '',
   email: '',
@@ -53,6 +54,13 @@ function tramosDelPedido(p) {
   }
   return p.tramos;
 }
+
+// Los pasajeros como números (un campo vacío de niños o bebés cuenta como ninguno)
+const pasajerosDelPedido = (p) => ({
+  adultos: Number(p.cantidadAdultos),
+  ninos: Number(p.cantidadNinos),
+  bebes: Number(p.cantidadBebes),
+});
 
 // Qué preguntar y en qué moneda se cotiza, según los países del viaje (las reglas vienen de la API)
 function reglasDelViaje(tramos, datos) {
@@ -97,24 +105,16 @@ function validarPedido(p, tramos) {
     }
   });
 
-  const adultos = Number(p.cantidadAdultos);
-  const menores = Number(p.cantidadMenores);
-  if (!(Number.isInteger(adultos) && adultos >= 1)) errores.cantidadAdultos = 'Debe viajar al menos un adulto';
-  if (!(Number.isInteger(menores) && menores >= 0)) errores.cantidadMenores = 'Indicá cuántos menores viajan';
-  else if (adultos + menores > MAX_PASAJEROS_AEREO) {
-    errores.cantidadMenores = `Se admiten hasta ${MAX_PASAJEROS_AEREO} pasajeros por pedido`;
-  }
-  // En el aéreo la edad de cada menor es obligatoria: la tarifa depende de ella
-  const edades = Array.from({ length: Number.isInteger(menores) && menores > 0 ? Math.min(menores, MAX_PASAJEROS_AEREO) : 0 },
-    (_, i) => p.edadesMenores[i] ?? '');
-  edades.forEach((edad, i) => {
-    if (edad === '') errores[`edadesMenores.${i}`] = 'Indicá la edad';
-    else if (!(Number.isInteger(Number(edad)) && Number(edad) >= 0 && Number(edad) <= 17)) {
-      errores[`edadesMenores.${i}`] = 'La edad debe ser de 0 a 17 años';
+  const { adultos, ninos, bebes } = pasajerosDelPedido(p);
+  const cantidadValida = (n) => Number.isInteger(n) && n >= 0;
+  if (!(cantidadValida(adultos) && adultos >= 1)) errores.cantidadAdultos = 'Debe viajar al menos un adulto';
+  if (!cantidadValida(ninos)) errores.cantidadNinos = 'Indicá cuántos niños viajan';
+  if (!cantidadValida(bebes)) errores.cantidadBebes = 'Indicá cuántos bebés viajan';
+  if (!errores.cantidadAdultos && !errores.cantidadNinos && !errores.cantidadBebes) {
+    if (adultos + ninos + bebes > MAX_PASAJEROS_AEREO) {
+      errores.pasajeros = `Se admiten hasta ${MAX_PASAJEROS_AEREO} pasajeros por pedido`;
     }
-  });
-  if (edades.filter((e) => e !== '' && Number(e) < 2).length > adultos) {
-    errores.edadesMenores = 'Cada bebé menor de 2 años viaja en brazos de un adulto: no puede haber más bebés que adultos';
+    if (bebes > adultos) errores.cantidadBebes = 'Cada bebé viaja en brazos de un adulto: no puede haber más bebés que adultos';
   }
 
   if (p.nombreCliente.trim().length < 2) errores.nombreCliente = 'Ingrese su nombre';
@@ -130,6 +130,30 @@ function validarPedido(p, tramos) {
 
 // Un lugar como lo espera la API: el código de la lista, o el nombre y el país si es otra ciudad
 const lugarParaEnviar = (l) => (l.otra ? { nombre: l.nombre.trim(), pais: l.pais } : { codigo: l.codigo });
+
+// ¿Quiénes viajan? Por las categorías con las que tarifan las aerolíneas, sin pedir edades
+const CATEGORIAS_PASAJEROS = [
+  { campo: 'cantidadAdultos', etiqueta: 'Adultos', ayuda: '12 años o más', minimo: 1 },
+  { campo: 'cantidadNinos', etiqueta: 'Niños', ayuda: 'De 2 a 11 años', minimo: 0 },
+  { campo: 'cantidadBebes', etiqueta: 'Bebés', ayuda: 'Menores de 2 años, en brazos', minimo: 0 },
+];
+
+function PasajerosAereo({ pedido, cambiar, errores }) {
+  return (
+    <>
+      <h2>¿Quiénes viajan?</h2>
+      <div className="fila">
+        {CATEGORIAS_PASAJEROS.map(({ campo, etiqueta, ayuda, minimo }) => (
+          <Campo key={campo} etiqueta={etiqueta} ayuda={ayuda} error={errores[campo]}>
+            <input type="number" min={minimo} max={MAX_PASAJEROS_AEREO} step="1" inputMode="numeric"
+              value={pedido[campo]} onChange={(e) => cambiar(campo, e.target.value)} />
+          </Campo>
+        ))}
+      </div>
+      {errores.pasajeros && <p className="campo-error">{errores.pasajeros}</p>}
+    </>
+  );
+}
 
 // Una sección opcional plegada. Si se abre o no se decide al mostrarla; después la abre y la cierra el cliente
 function Plegable({ abierta, titulo, ayuda, children }) {
@@ -197,7 +221,7 @@ export function PedidoAereo() {
 
     // Lo que no corresponde según el viaje no se manda (por ejemplo, la visa si ya no hay tramos a EE.UU.)
     const reglas = reglasDelViaje(tramos, datos);
-    const menores = Number(pedido.cantidadMenores);
+    const { adultos, ninos, bebes } = pasajerosDelPedido(pedido);
     setEnviando(true);
     setErrorGeneral('');
     try {
@@ -207,9 +231,9 @@ export function PedidoAereo() {
         email: pedido.email,
         comentarios: pedido.comentarios,
         consentimientoDatos: pedido.consentimientoDatos,
-        cantidadAdultos: Number(pedido.cantidadAdultos),
-        cantidadMenores: menores,
-        edadesMenores: pedido.edadesMenores.slice(0, menores).map(Number),
+        cantidadAdultos: adultos,
+        cantidadNinos: ninos,
+        cantidadBebes: bebes,
         modalidad: pedido.modalidad,
         tramos: tramos.map((t) => ({ origen: lugarParaEnviar(t.origen), destino: lugarParaEnviar(t.destino), fecha: t.fecha })),
         flexibilidadFechas: pedido.flexibilidadFechas,
@@ -320,7 +344,8 @@ export function PedidoAereo() {
             ))}
           </GrupoOpciones>
 
-          <PasoPasajeros solicitud={pedido} cambiar={cambiar} errores={errores} maximo={MAX_PASAJEROS_AEREO} edadesObligatorias />
+          <PasajerosAereo pedido={pedido} cambiar={cambiar} errores={errores} />
+          <DatosContacto datos={pedido} cambiar={cambiar} errores={errores} />
 
           <Campo etiqueta="¿Algo más que tengamos que saber? (opcional)"
             ayuda={`Por ejemplo: viajamos con mascota, preferimos salir de Aeroparque. ${pedido.comentarios.length}/500`}
@@ -351,7 +376,7 @@ function ResumenAereo({ pedido, tramos, datos, reglas }) {
     destino: lugarElegido(t.destino, datos.ciudades)?.nombre ?? '…',
   }));
   const fechas = tramos.map((t) => t.fecha).filter(Boolean);
-  const menores = Number(pedido.cantidadMenores) || 0;
+  const { adultos, ninos, bebes } = pasajerosDelPedido(pedido);
 
   return (
     <aside className="tarjeta resumen">
@@ -362,10 +387,7 @@ function ResumenAereo({ pedido, tramos, datos, reglas }) {
         <dt>Fechas</dt>
         <dd>{fechas.length ? fechas.map((f) => formatearFecha(f)).join(' · ') : '—'}</dd>
         <dt>Pasajeros</dt>
-        <dd>
-          {plural(pedido.cantidadAdultos || 0, 'adulto', 'adultos')}
-          {menores > 0 && ` y ${plural(menores, 'menor', 'menores')}`}
-        </dd>
+        <dd>{textoPasajerosAereo({ adultos: adultos || 0, ninos: ninos || 0, bebes: bebes || 0 })}</dd>
         <dt>Clase</dt>
         <dd>{CLASES[pedido.clase] ?? 'La que convenga'}</dd>
         {reglas.completo && (

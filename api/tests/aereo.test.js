@@ -37,12 +37,12 @@ const db = vi.hoisted(() => {
     email: 'juan@ejemplo.com',
     comentarios: null,
     cantidadAdultos: 2,
-    cantidadMenores: 0,
+    cantidadMenores: 2, // un niño y un bebé
     presupuestoMax: null,
     fechaIngreso: new Date(),
     fechaUltimoCambio: new Date(),
     destinos: [],
-    detalleAereo: { modalidad: 'SOLO_IDA', moneda: 'USD', serviciosAdicionales: [] },
+    detalleAereo: { modalidad: 'SOLO_IDA', moneda: 'USD', serviciosAdicionales: [], cantidadBebes: 1 },
     tramosAereos: [{ orden: 1, origen: 'Córdoba', paisOrigen: 'Argentina', destino: 'Miami', paisDestino: 'Estados Unidos', fecha: new Date('2027-03-10') }],
   });
   const prisma = {
@@ -108,6 +108,7 @@ describe('Lo que ve el cliente de una opción de vuelo', () => {
     const vista = await consultarSolicitud({ codigo: 'ABCD-2345', apellido: 'perez' }, '1.1.1.1');
     expect(vista.tipo).toBe('SOLO_AEREO');
     expect(vista.aereo.tramos).toHaveLength(1);
+    expect(vista.aereo.pasajeros).toEqual({ adultos: 2, ninos: 1, bebes: 1 });
     expect(vista.opciones).toHaveLength(1);
     expect(JSON.stringify(vista)).not.toMatch(/notaInterna|costoNeto|ganancia|portal de la aerolínea|3900/);
   });

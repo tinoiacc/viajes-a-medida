@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { api } from '../../lib/api.js';
 import { formatearFecha, formatearMomento, textoPasajeros } from '../../lib/formato.js';
+import { textoPasajerosAereo } from '../../lib/aereo.js';
 import { Campo } from '../../componentes/Campo.jsx';
 import { TarjetaOpcion } from './TarjetaOpcion.jsx';
 import { TarjetaOpcionAereo } from './TarjetaOpcionAereo.jsx';
@@ -78,7 +79,8 @@ function DetalleSolicitud({ solicitud, alVolver }) {
           <h1>{aereo ? 'Pedido de aéreo' : 'Solicitud'} {solicitud.codigoSeguimiento}</h1>
           <p><strong>{solicitud.nombreCliente} {solicitud.apellidoCliente}</strong></p>
           <p className="texto-suave">
-            {viaje.join(' · ')} · {textoPasajeros(solicitud.cantidadAdultos, solicitud.cantidadMenores)}
+            {viaje.join(' · ')} ·{' '}
+            {aereo ? textoPasajerosAereo(aereo.pasajeros) : textoPasajeros(solicitud.cantidadAdultos, solicitud.cantidadMenores)}
           </p>
         </div>
         <div className="estado-solicitud">

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { MONTO_MAXIMO, normalizar } from '../../lib/formato.js';
 import {
-  hoy, opcion, listaSinRepetidos, edadMenor, FLEXIBILIDADES, camposCliente, comentarios, consentimientoDatos,
+  hoy, opcion, listaSinRepetidos, FLEXIBILIDADES, camposCliente, comentarios, consentimientoDatos,
 } from '../solicitudes/solicitudes.esquemas.js';
 import { ciudadPorCodigo, esPaisValido, mismoLugar, esNacional, pasaPorEEUU } from './ciudades.js';
 
@@ -72,6 +72,14 @@ const MENSAJES_CANTIDAD = {
   VARIOS_DESTINOS: 'Indique al menos dos tramos',
 };
 
+// Cuántos niños o bebés viajan (si no se indica, ninguno)
+const cantidadPasajeros = (quienes) => z
+  .number({ message: `Indique la cantidad de ${quienes}` })
+  .int({ message: `Indique la cantidad de ${quienes}` })
+  .min(0, { message: `Indique la cantidad de ${quienes}` })
+  .max(MAX_PASAJEROS - 1, { message: `Se admiten hasta ${MAX_PASAJEROS} pasajeros por pedido` })
+  .default(0);
+
 const cantidadValida = {
   SOLO_IDA: (n) => n === 1,
   IDA_VUELTA: (n) => n === 2,
@@ -81,11 +89,13 @@ const cantidadValida = {
 export const esquemaAltaAereo = z
   .object({
     ...camposCliente,
+    // Los pasajeros, por las categorías con las que tarifan las aerolíneas (sin edades):
+    // adultos (12 años o más), niños (de 2 a 11) y bebés (menores de 2, viajan en brazos)
     cantidadAdultos: z.number({ message: 'Indique la cantidad de adultos' }).int()
       .min(1, { message: 'Debe viajar al menos un adulto' })
       .max(MAX_PASAJEROS, { message: `Se admiten hasta ${MAX_PASAJEROS} pasajeros por pedido` }),
-    cantidadMenores: z.number().int().min(0).max(MAX_PASAJEROS - 1, { message: `Se admiten hasta ${MAX_PASAJEROS} pasajeros por pedido` }).default(0),
-    edadesMenores: z.array(edadMenor).max(MAX_PASAJEROS).default([]),
+    cantidadNinos: cantidadPasajeros('niños'),
+    cantidadBebes: cantidadPasajeros('bebés'),
 
     modalidad: z.enum(MODALIDADES, { message: 'Elija el tipo de viaje' }),
     tramos: z.array(tramo)
@@ -118,16 +128,12 @@ export const esquemaAltaAereo = z
   .superRefine((p, ctx) => {
     const problema = (path, message) => ctx.addIssue({ code: 'custom', message, path });
 
-    // La tarifa depende de la edad: en el aéreo, todos los menores llevan su edad
-    if (p.edadesMenores.length !== p.cantidadMenores) {
-      problema(['edadesMenores'], 'Indique la edad de cada menor (la tarifa depende de la edad)');
+    if (p.cantidadAdultos + p.cantidadNinos + p.cantidadBebes > MAX_PASAJEROS) {
+      problema(['pasajeros'], `Se admiten hasta ${MAX_PASAJEROS} pasajeros por pedido`);
     }
-    if (p.cantidadAdultos + p.cantidadMenores > MAX_PASAJEROS) {
-      problema(['cantidadMenores'], `Se admiten hasta ${MAX_PASAJEROS} pasajeros por pedido`);
-    }
-    // Un bebé (menor de 2 años) viaja en brazos de un adulto
-    if (p.edadesMenores.filter((e) => e < 2).length > p.cantidadAdultos) {
-      problema(['edadesMenores'], 'Cada bebé menor de 2 años viaja en brazos de un adulto: no puede haber más bebés que adultos');
+    // Un bebé viaja en brazos de un adulto
+    if (p.cantidadBebes > p.cantidadAdultos) {
+      problema(['cantidadBebes'], 'Cada bebé viaja en brazos de un adulto: no puede haber más bebés que adultos');
     }
 
     const { tramos } = p;

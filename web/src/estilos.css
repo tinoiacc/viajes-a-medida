@@ -336,23 +336,54 @@ p { margin: 0 0 0.75rem; }
 .estado-DESESTIMADA, .estado-Baja { background: var(--coral-tenue); color: var(--coral); }
 
 /* ---------- Inicio ---------- */
+/* Las portadas rotan: la nueva entra como un círculo que crece desde la decoración y tapa a la anterior.
+   Cada una tiene su fondo (azul o amarillo), así el cambio de color no pasa por un gris intermedio */
 .portada {
+  --margen-portada: clamp(32px, 6vw, 72px);
   position: relative;
+  overflow: hidden;
+  border-radius: 36px;
+  transition: color 1s ease;
+}
+.portada-azul { color: var(--crema); }
+.portada-amarillo { color: var(--azul); }
+/* Las dos portadas ocupan la misma celda: el bloque toma el alto de la más alta y no salta al rotar */
+.portada-diapos { display: grid; }
+.portada-diapo {
+  grid-area: 1 / 1;
   display: grid;
   grid-template-columns: 1.15fr 1fr;
   align-items: center;
   gap: 24px;
-  overflow: hidden;
-  padding: clamp(32px, 6vw, 72px);
-  border-radius: 36px;
-  background: var(--azul);
-  color: var(--crema);
+  padding: var(--margen-portada) var(--margen-portada) calc(var(--margen-portada) + 36px);
+  visibility: hidden;
+  /* La que sale sigue a la vista hasta que la nueva termina de taparla */
+  transition: visibility 0s 1s;
 }
+.portada-diapo.activa { z-index: 1; visibility: visible; transition: none; }
+.portada-cambio .portada-diapo.activa { animation: revelar 1s cubic-bezier(0.65, 0, 0.35, 1) both; }
+@keyframes revelar {
+  from { clip-path: circle(0% at 78% 42%); }
+  to { clip-path: circle(150% at 78% 42%); }
+}
+.diapo-azul { background: var(--azul); color: var(--crema); }
+.diapo-amarillo { background: var(--amarillo); color: var(--azul); }
+/* Después del círculo, el texto entra deslizándose, de a un renglón */
+.portada-cambio .activa .portada-texto > * { animation: entrar-frase 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.35s both; }
+.portada-cambio .activa .portada-texto > :nth-child(2) { animation-delay: 0.43s; }
+.portada-cambio .activa .portada-texto > :nth-child(3) { animation-delay: 0.51s; }
+.portada-cambio .activa .portada-texto > :nth-child(4) { animation-delay: 0.59s; }
 .portada-saludo { font-size: 1.9rem; margin-bottom: 6px; }
-.portada h1 { font-size: clamp(2.4rem, 5.6vw, 4.2rem); line-height: 0.98; margin-bottom: 18px; }
-.portada h1 .pincel { display: block; margin-top: 6px; font-size: 1.12em; transform: rotate(-4deg); transform-origin: left; }
+.portada-titulo { font-size: clamp(2.4rem, 5.6vw, 4.2rem); line-height: 0.98; margin: 0 0 18px; }
+.portada-titulo .pincel { display: block; margin-top: 6px; font-size: 1.12em; transform: rotate(-4deg); transform-origin: left; }
+/* Sobre el amarillo, el pincel va en azul */
+.diapo-amarillo .pincel { color: var(--azul); }
 .portada-bajada { max-width: 470px; font-size: 1.08rem; opacity: 0.9; }
 .portada-acciones { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 26px; }
+/* La pausa y los puntitos, abajo a la izquierda, por encima de las dos portadas */
+.portada .rotacion-controles {
+  position: absolute; z-index: 2; left: var(--margen-portada); bottom: clamp(20px, 3vw, 32px); margin: 0 0 0 -7px;
+}
 
 /* El sol y el avión del logo volando sobre una ruta punteada */
 .portada-vuelo { position: relative; width: 400px; height: 300px; justify-self: center; }
@@ -383,6 +414,78 @@ p { margin: 0 0 0.75rem; }
   80% { opacity: 1; }
   100% { offset-distance: 100%; opacity: 0; transform: scale(1.15); }
 }
+
+/* Pedí tu aéreo: una tarjeta de embarque; el avión cruza de Córdoba a un destino que va cambiando */
+.portada-pasaje { position: relative; width: 400px; height: 300px; justify-self: center; display: grid; place-items: center; }
+/* Un círculo punteado girando detrás, como el sol de la otra portada */
+.portada-pasaje::before {
+  content: ''; position: absolute; width: 300px; height: 300px; border-radius: 50%;
+  border: 3px dashed var(--azul); opacity: 0.3; animation: girar 40s linear infinite;
+}
+.pasaje {
+  position: relative; width: 390px; border-radius: 24px; overflow: hidden;
+  background: var(--papel); color: var(--azul);
+  box-shadow: 0 10px 0 var(--amarillo-hondo);
+  transform: rotate(-6deg);
+  animation: flotar 6s ease-in-out infinite;
+}
+@keyframes flotar {
+  0%, 100% { transform: rotate(-6deg) translateY(0); }
+  50% { transform: rotate(-4deg) translateY(-8px); }
+}
+.pasaje-cabeza {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 22px; background: var(--azul); color: var(--crema);
+  font-size: 0.8rem; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase;
+}
+.pasaje-cabeza .icono-avion { font-size: 1.6rem; color: var(--amarillo); }
+.pasaje-ruta { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; padding: 20px 22px 18px; }
+.pasaje-punto { display: flex; flex-direction: column; }
+.pasaje-punto:last-child { text-align: right; }
+.pasaje small {
+  display: block; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.6;
+}
+.pasaje-punto strong { font-size: 2.5rem; font-weight: 900; line-height: 1; }
+/* El destino cambia como un cartel de aeropuerto: la lista sube de a un código cada vez que el avión llega */
+.pasaje-destinos { display: block; height: 1em; overflow: hidden; }
+.pasaje-destinos > span { display: flex; flex-direction: column; animation: destinos 12s infinite; }
+.pasaje-destinos > span > span { height: 1em; }
+@keyframes destinos {
+  0%, 22% { transform: translateY(0); }
+  25%, 47% { transform: translateY(-1em); }
+  50%, 72% { transform: translateY(-2em); }
+  75%, 97% { transform: translateY(-3em); }
+  100% { transform: translateY(-4em); }
+}
+.pasaje-arco { position: relative; flex-shrink: 0; width: 120px; height: 56px; margin-bottom: 6px; }
+.pasaje-arco svg { width: 120px; height: 56px; overflow: visible; }
+.pasaje-arco path {
+  fill: none; stroke: var(--azul); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 2 9; opacity: 0.5;
+  animation: estela 1.2s linear infinite;
+}
+.pasaje-arco .icono-avion {
+  position: absolute; left: 0; top: 0; width: 30px; height: 29px; color: var(--azul);
+  offset-path: path('M 6 50 Q 60 -14 114 50');
+  offset-rotate: 0deg;
+  offset-anchor: center;
+  animation: cruzar 3s cubic-bezier(0.45, 0, 0.35, 1) infinite;
+}
+@keyframes cruzar {
+  0% { offset-distance: 0%; opacity: 0; }
+  15%, 80% { opacity: 1; }
+  100% { offset-distance: 100%; opacity: 0; }
+}
+/* El troquel: una línea punteada con dos medialunas del color del fondo */
+.pasaje-pie {
+  position: relative; display: flex; justify-content: space-between; gap: 10px;
+  padding: 16px 22px 18px; border-top: 2px dashed var(--azul-velo);
+  font-size: 1rem; font-weight: 900; text-transform: uppercase;
+}
+.pasaje-pie::before, .pasaje-pie::after {
+  content: ''; position: absolute; top: -11px; width: 20px; height: 20px; border-radius: 50%; background: var(--amarillo);
+}
+.pasaje-pie::before { left: -10px; }
+.pasaje-pie::after { right: -10px; }
 
 /* Frase de la marca en un bloque amarillo */
 /* Va rotando cada 10 segundos: el fondo cambia de color suave y el texto entra deslizándose */
@@ -417,23 +520,24 @@ p { margin: 0 0 0.75rem; }
   from { opacity: 0; transform: translate(-24px, 10px) rotate(-12deg); }
   to { opacity: 1; transform: none; }
 }
-.frase-controles { display: flex; align-items: center; gap: 4px; margin: 10px 0 0 -7px; }
-.frase-puntos { display: flex; }
+/* La pausa y los puntitos de lo que rota solo (las frases y la portada) */
+.rotacion-controles { display: flex; align-items: center; gap: 4px; margin: 10px 0 0 -7px; }
+.rotacion-puntos { display: flex; }
 /* Cada puntito se ve de 10 px, pero se puede tocar en 24 x 24 (el relleno no se pinta) */
-.frase-puntos button {
+.rotacion-puntos button {
   width: 24px; height: 24px; padding: 7px; border: none; border-radius: 999px; cursor: pointer;
   color: inherit; background: color-mix(in srgb, currentColor 30%, transparent); background-clip: content-box;
   transition: width 0.4s ease, background-color 0.4s ease;
 }
-.frase-puntos button[aria-current] { width: 42px; background-color: currentColor; }
+.rotacion-puntos button[aria-current] { width: 42px; background-color: currentColor; }
 /* Pausa: dos barritas; pausada, un triángulo de "reproducir" */
-.frase-pausa {
+.rotacion-pausa {
   display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: none; border-radius: 999px;
   background: none; color: inherit; cursor: pointer;
 }
-.frase-pausa::before { content: ''; width: 3px; height: 11px; border-inline: 3.5px solid currentColor; }
-.frase-pausa[aria-pressed='true']::before { width: 10px; border: none; background: currentColor; clip-path: polygon(10% 0, 100% 50%, 10% 100%); }
-.frase-controles button:focus-visible { outline: 3px solid currentColor; outline-offset: 1px; }
+.rotacion-pausa::before { content: ''; width: 3px; height: 11px; border-inline: 3.5px solid currentColor; }
+.rotacion-pausa[aria-pressed='true']::before { width: 10px; border: none; background: currentColor; clip-path: polygon(10% 0, 100% 50%, 10% 100%); }
+.rotacion-controles button:focus-visible { outline: 3px solid currentColor; outline-offset: 1px; }
 
 /* Los accesos: un bloque azul, uno amarillo y uno claro */
 .opciones-inicio { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
@@ -446,9 +550,28 @@ p { margin: 0 0 0.75rem; }
 .bloque p { margin: 0 0 8px; }
 .bloque .boton { margin-top: auto; }
 .bloque-azul { background: var(--azul); color: var(--crema); }
-.bloque-azul .pincel { font-size: 1.6rem; margin-bottom: -6px; }
+.bloque .pincel { font-size: 1.6rem; margin-bottom: -6px; }
 .bloque-claro { background: var(--papel); border: 3px solid var(--azul); }
 .bloque-amarillo { background: var(--amarillo); color: var(--azul); }
+.bloque-amarillo .pincel { color: var(--azul); }
+
+/* Ícono de fondo de cada bloque, como marca de agua (public/iconos). Se pinta con el color del texto
+   del bloque (currentColor), así se ve igual de suave sobre el azul, el amarillo y el blanco.
+   isolation + z-index: -1 lo dejan detrás del texto y del botón, pero delante del fondo del bloque */
+.bloque[class*='marca-'] { position: relative; overflow: hidden; isolation: isolate; }
+.bloque[class*='marca-']::after {
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+  right: -7%; bottom: -12%; height: 66%; aspect-ratio: 1;
+  background: currentColor; opacity: 0.12;
+  -webkit-mask: var(--marca) center / contain no-repeat;
+  mask: var(--marca) center / contain no-repeat;
+  transform: rotate(-12deg); transition: transform 0.4s;
+}
+.bloque[class*='marca-']:hover::after { transform: rotate(-8deg) scale(1.04); }
+.bloque-claro[class*='marca-']::after { opacity: 0.09; }
+.marca-mundo { --marca: url('/iconos/mundo.png'); }
+.marca-avion { --marca: url('/iconos/avion.png'); }
+.marca-pasaje { --marca: url('/iconos/pasaje-lupa.png'); }
 
 /* ---------- Paquetes ---------- */
 .seccion-paquetes { margin-top: 48px; scroll-margin-top: 96px; }
@@ -497,8 +620,7 @@ p { margin: 0 0 0.75rem; }
 /* Detalle de un paquete: foto grande con el título encima */
 .detalle-paquete { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; max-width: 860px; margin: 0 auto; }
 .portada-paquete { position: relative; width: 100%; overflow: hidden; border-radius: 36px; background: var(--azul); }
-.imagen-paquete { display: block; width: 100%; height: clamp(280px, 52vw, 480px); object-fit: cover; animation: acercar 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-@keyframes acercar { from { transform: scale(1.08); } to { transform: none; } }
+.imagen-paquete { display: block; width: 100%; height: clamp(280px, 52vw, 480px); object-fit: cover; }
 .portada-paquete::after {
   content: ''; position: absolute; inset: 0;
   background: linear-gradient(to top, rgba(0, 63, 106, 0.9) 0%, rgba(0, 85, 142, 0.25) 45%, transparent 65%);
@@ -779,8 +901,8 @@ main[tabindex='-1']:focus, main h1[tabindex='-1']:focus { outline: none; }
 
 /* ---------- Pantallas angostas (celular) ---------- */
 @media (max-width: 860px) {
-  .portada { grid-template-columns: 1fr; }
-  .portada-vuelo { transform: scale(0.75); margin: -40px 0 -50px; }
+  .portada-diapo { grid-template-columns: 1fr; }
+  .portada-vuelo, .portada-pasaje { transform: scale(0.75); margin: -40px 0 -50px; }
   .asistente { grid-template-columns: 1fr; }
   .resumen { position: relative; top: 0; }
 }
@@ -798,11 +920,11 @@ main[tabindex='-1']:focus, main h1[tabindex='-1']:focus { outline: none; }
   .pie-interno, .pie-datos { align-items: flex-start; }
   .frase-marca { flex-direction: column; text-align: center; }
   .frase-marca p { justify-content: center; }
-  .frase-controles { justify-content: center; margin-left: 0; }
+  .frase-marca .rotacion-controles { justify-content: center; margin-left: 0; }
   .barra-panel { border-radius: var(--radio); }
 }
 @media (max-width: 520px) {
-  .portada-vuelo { display: none; }
+  .portada-vuelo, .portada-pasaje { display: none; }
   .banda { padding: 24px; }
   .tarjeta { padding: 20px; }
 }

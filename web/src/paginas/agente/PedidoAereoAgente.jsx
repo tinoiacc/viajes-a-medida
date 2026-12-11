@@ -1,7 +1,7 @@
 import { Fragment, useState } from 'react';
 import { useSesion } from '../../lib/contextoSesion.js';
-import { formatearFecha, formatearMomento, formatearMonto, noches, plural, textoPasajeros } from '../../lib/formato.js';
-import { EQUIPAJES, MAX_OPCIONES_AEREO, MODALIDADES, preferenciasDeVuelo } from '../../lib/aereo.js';
+import { formatearFecha, formatearMomento, formatearMonto, noches, plural } from '../../lib/formato.js';
+import { EQUIPAJES, MAX_OPCIONES_AEREO, MODALIDADES, preferenciasDeVuelo, textoPasajerosAereo } from '../../lib/aereo.js';
 import { ItinerarioAereo } from '../../componentes/ItinerarioAereo.jsx';
 import { CotizacionAereo } from './CotizacionAereo.jsx';
 
@@ -33,10 +33,7 @@ export function DatosPedidoAereo({ detalle }) {
         </div>
         <div>
           <dt>Pasajeros</dt>
-          <dd>
-            {textoPasajeros(detalle.cantidadAdultos, detalle.cantidadMenores)}
-            {detalle.edadesMenores.length > 0 && ` (edades: ${detalle.edadesMenores.join(', ')})`}
-          </dd>
+          <dd>{textoPasajerosAereo(a.pasajeros)}</dd>
         </div>
         <div>
           <dt>Presupuesto</dt>
