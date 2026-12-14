@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigationType } from 'react-router';
+import { Pie } from './componentes/Pie.jsx';
 
 // Al cambiar de pantalla: se arranca desde arriba (salvo con "atrás", donde el navegador recupera
 // dónde estaba) y el foco pasa al título, así el lector de pantalla anuncia la pantalla nueva
@@ -46,20 +47,7 @@ export default function App() {
         <Outlet />
       </main>
 
-      <footer className="pie">
-        <div className="contenedor pie-interno">
-          <div className="pie-marca">
-            <span className="pie-nombre"><span className="icono-avion" aria-hidden="true" />Valenti Viajes</span>
-            <span className="pincel">¡Nos vemos en el próximo destino!</span>
-          </div>
-          <div className="pie-datos">
-            <span>Córdoba, Argentina</span>
-            <a href="https://www.instagram.com/valentiviajes/" target="_blank" rel="noreferrer">@valentiviajes</a>
-            {/* La página es para clientes: el ingreso de agentes queda discreto, en el pie */}
-            <Link to="/agente" className="pie-agentes" viewTransition>Acceso agentes</Link>
-          </div>
-        </div>
-      </footer>
+      <Pie />
     </div>
   );
 }

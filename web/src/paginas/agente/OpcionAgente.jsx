@@ -1,9 +1,32 @@
 import { Fragment, useState } from 'react';
 import { useSesion } from '../../lib/contextoSesion.js';
-import { estrellas, formatearDolares } from '../../lib/formato.js';
+import { estrellas, formatearDiaMes, formatearDolares } from '../../lib/formato.js';
 
 const AGREGABLES = ['Excursion', 'Adicional'];
 const NOMBRE_TIPO = { Alojamiento: 'Alojamiento', Traslado: 'Traslado', Excursion: 'Excursión', Adicional: 'Adicional' };
+
+const decimal = (n) => n.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const porcentaje = (n) => `${Math.round(n * 100)} %`;
+
+// Por qué el motor puso la opción en este lugar: puntaje = (1 − w)·precio + w·confort (análisis multicriterio).
+// Precio y confort van de 0 a 1 entre las combinaciones que comparó; w sale de la prioridad del cliente
+function Puntaje({ puntaje }) {
+  return (
+    <details className="puntaje">
+      <summary>Puntaje del motor: {decimal(puntaje.total)} de 1</summary>
+      <dl className="desglose">
+        <dt>Precio (1 = la más barata)</dt>
+        <dd>{decimal(puntaje.precio)} × {porcentaje(1 - puntaje.pesoConfort)}</dd>
+        <dt>Confort (1 = la de mejor categoría)</dt>
+        <dd>{decimal(puntaje.confort)} × {porcentaje(puntaje.pesoConfort)}</dd>
+        <dt className="total">Puntaje</dt><dd className="total">{decimal(puntaje.total)}</dd>
+      </dl>
+      <p className="texto-suave">
+        Los pesos salen de lo que el cliente priorizó entre precio y confort. Las opciones van de mayor a menor puntaje.
+      </p>
+    </details>
+  );
+}
 
 // Una opción de la propuesta, como la ve el agente
 export function OpcionAgente({ opcion, presupuesto, editable, ocupado, ejecutar }) {
@@ -58,7 +81,8 @@ export function OpcionAgente({ opcion, presupuesto, editable, ocupado, ejecutar 
       <div className="cabecera-opcion">
         <div>
           <span className="opcion-numero">Opción {opcion.orden}{opcion.descartada && ' · descartada'}</span>
-          <h3>{alojamientos.map((a) => `${a.nombre} ${estrellas(a.categoria)}`).join(' + ')}</h3>
+          {/* Un hotel que cambia de temporada tiene dos líneas: en el título va una sola vez */}
+          <h3>{[...new Set(alojamientos.map((a) => `${a.nombre} ${estrellas(a.categoria)}`))].join(' + ')}</h3>
         </div>
         {/* HU-14, crit. 2: descartar (o recuperar) la opción */}
         {editable && (
@@ -84,7 +108,10 @@ export function OpcionAgente({ opcion, presupuesto, editable, ocupado, ejecutar 
                   <td>
                     <strong>{s.nombre}</strong> {estrellas(s.categoria)}
                     <br />
-                    <span className="texto-suave">{NOMBRE_TIPO[s.tipo]}</span>
+                    {/* Con las fechas: un hotel que cambia de temporada a mitad de la estadía va en dos líneas */}
+                    <span className="texto-suave">
+                      {NOMBRE_TIPO[s.tipo]} · {formatearDiaMes(s.fechaDesde)} al {formatearDiaMes(s.fechaHasta)}
+                    </span>
                   </td>
                   <td>{s.proveedor}</td>
                   <td>{s.cantidad}</td>
@@ -159,6 +186,11 @@ export function OpcionAgente({ opcion, presupuesto, editable, ocupado, ejecutar 
           ))}
         </div>
       )}
+
+      {/* Por qué el motor la puso en este lugar */}
+      {opcion.puntaje
+        ? <Puntaje puntaje={opcion.puntaje} />
+        : <p className="texto-suave">Sin puntaje del motor: sus servicios cambiaron después de armarla.</p>}
 
       {/* HU-12, crit. 3: el desglose del precio */}
       <dl className="desglose">

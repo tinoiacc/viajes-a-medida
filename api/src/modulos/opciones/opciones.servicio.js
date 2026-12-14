@@ -3,16 +3,19 @@ import { ErrorHttp } from '../../middlewares/errores.js';
 import { ESTADOS } from '../estados/maquinaEstados.js';
 import { obtenerSolicitud } from '../panel/panel.servicio.js';
 import { conSolicitudBloqueada } from '../estados/bloqueo.js';
-import { calcularPrecio, calcularCantidad, convertir, noches, redondear } from '../precios/motorPrecios.js';
+import { calcularPrecio, calcularCantidad, convertir, noches, redondear, ultimaNoche } from '../precios/motorPrecios.js';
 import { ORIGENES_OPCION } from '../solicitudes/tipos.js';
 import { MAX_OPCIONES_AEREO } from '../aereo/aereo.esquemas.js';
-
-const tiposDeCambio = () => ({ ARS: Number(process.env.TIPO_CAMBIO_ARS_USD) });
+import { tiposDeCambio } from '../parametros/tipoCambio.servicio.js';
 
 // Solo estos tipos se agregan o se quitan; el alojamiento y el traslado se reemplazan
 const AGREGABLES = ['Excursion', 'Adicional'];
 
 const pasajerosDe = (solicitud) => solicitud.cantidadAdultos + solicitud.cantidadMenores;
+
+// Hasta qué fecha tiene que valer la tarifa: a un alojamiento le alcanza con cubrir la última noche
+// (se cobra por noche); un traslado o una excursión tiene que cubrir hasta el último día
+const hastaParaTarifa = (tipo, hasta) => (tipo === 'Alojamiento' ? ultimaNoche(hasta) : hasta);
 
 // Tarifa del servicio vigente durante todo el período (si hay varias, la última cargada).
 // db: la transacción en curso, si la hay
@@ -26,12 +29,13 @@ export function tarifaVigente(idServicio, desde, hasta, db = prisma) {
 // HU-12: recalcula con el motor de precios y guarda el resultado en la opción.
 // db: la transacción en curso, para ver los cambios que todavía no se confirmaron
 export async function recalcularOpcion(idOpcion, db = prisma) {
-  const [opcion, parametros] = await Promise.all([
+  const [opcion, parametros, cambio] = await Promise.all([
     db.opcion.findUnique({
       where: { id: idOpcion },
       include: { servicios: { include: { servicio: true, tarifa: true } } },
     }),
     db.parametroComercial.findMany(),
+    tiposDeCambio(db),
   ]);
 
   const precio = calcularPrecio({
@@ -42,7 +46,7 @@ export async function recalcularOpcion(idOpcion, db = prisma) {
       cantidad: os.cantidad,
     })),
     parametros,
-    tiposDeCambio: tiposDeCambio(),
+    tiposDeCambio: cambio,
     importeAereo: opcion.importeAereo,
   });
 
@@ -58,13 +62,17 @@ export async function recalcularOpcion(idOpcion, db = prisma) {
   return precio;
 }
 
-// Crea una opción con sus servicios y calcula su precio (la va a usar el motor de ensamblaje)
-export async function crearOpcion(idSolicitud, items, orden, db = prisma) {
+// Crea una opción con sus servicios y calcula su precio (la usa el motor de ensamblaje).
+// Guarda también su puntaje: por qué el motor la puso en ese lugar
+export async function crearOpcion(idSolicitud, { items, puntaje, puntajePrecio, puntajeConfort }, orden, db = prisma) {
   const opcion = await db.opcion.create({
     data: {
       idSolicitud,
       origen: 'Armada',
       orden,
+      puntaje,
+      puntajePrecio,
+      puntajeConfort,
       costoNetoTotal: 0,
       margenAplicado: 0,
       precioFinal: 0,
@@ -76,6 +84,11 @@ export async function crearOpcion(idSolicitud, items, orden, db = prisma) {
 }
 
 const esDeAereo = (opcion) => opcion.origen === ORIGENES_OPCION.AEREO;
+
+// El puntaje lo calculó el motor para los servicios que eligió: si el agente los cambia,
+// deja de corresponderle y se borra
+const olvidarPuntaje = (tx, idOpcion) =>
+  tx.opcion.update({ where: { id: idOpcion }, data: { puntaje: null, puntajePrecio: null, puntajeConfort: null } });
 
 // Busca la opción y verifica que se pueda modificar.
 // Una opción de aéreo no tiene servicios del catálogo: solo se descarta o se recupera desde acá
@@ -155,9 +168,10 @@ export async function listarAlternativas(idOpcion, idLinea) {
     orderBy: { nombre: 'asc' },
   });
 
+  const cambio = await tiposDeCambio();
   const alternativas = [];
   for (const s of candidatos) {
-    const tarifa = await tarifaVigente(s.id, linea.fechaDesde, linea.fechaHasta);
+    const tarifa = await tarifaVigente(s.id, linea.fechaDesde, hastaParaTarifa(s.tipo, linea.fechaHasta));
     if (!tarifa) continue;
     alternativas.push({
       idServicio: s.id,
@@ -166,7 +180,7 @@ export async function listarAlternativas(idOpcion, idLinea) {
       proveedor: s.proveedor.nombre,
       montoNeto: Number(tarifa.montoNeto),
       moneda: tarifa.moneda,
-      montoUSD: redondear(convertir(Number(tarifa.montoNeto), tarifa.moneda, tiposDeCambio())),
+      montoUSD: redondear(convertir(Number(tarifa.montoNeto), tarifa.moneda, cambio)),
       baseOcupacion: tarifa.baseOcupacion,
     });
   }
@@ -185,7 +199,7 @@ export function reemplazarServicio(idOpcion, idLinea, idServicioNuevo) {
       throw new ErrorHttp(409, 'El reemplazo debe ser del mismo tipo y del mismo destino');
     }
 
-    const tarifa = await tarifaVigente(nuevo.id, linea.fechaDesde, linea.fechaHasta, tx);
+    const tarifa = await tarifaVigente(nuevo.id, linea.fechaDesde, hastaParaTarifa(nuevo.tipo, linea.fechaHasta), tx);
     if (!tarifa) throw new ErrorHttp(409, 'El servicio no tiene una tarifa vigente para esas fechas');
 
     // La cantidad se recalcula: el servicio nuevo puede tener otra base de ocupación
@@ -202,6 +216,7 @@ export function reemplazarServicio(idOpcion, idLinea, idServicioNuevo) {
       where: { id: idLinea },
       data: { idServicio: nuevo.id, idTarifa: tarifa.id, cantidad },
     });
+    await olvidarPuntaje(tx, idOpcion);
   });
 }
 
@@ -241,6 +256,7 @@ export function agregarServicio(idOpcion, { idServicio, cantidad }) {
         cantidad: unidades,
       },
     });
+    await olvidarPuntaje(tx, idOpcion);
   });
 }
 
@@ -252,6 +268,7 @@ export function quitarServicio(idOpcion, idLinea) {
       throw new ErrorHttp(409, 'El alojamiento y el traslado no se quitan: se reemplazan');
     }
     await tx.opcionServicio.delete({ where: { id: idLinea } });
+    await olvidarPuntaje(tx, idOpcion);
   });
 }
 // Excursiones y adicionales que se pueden sumar a la opción: de los destinos pedidos,
@@ -259,6 +276,7 @@ export function quitarServicio(idOpcion, idLinea) {
 export async function listarAgregables(idOpcion) {
   const opcion = await opcionEditable(idOpcion);
   const yaIncluidos = new Set(opcion.servicios.map((os) => os.idServicio));
+  const cambio = await tiposDeCambio();
   const resultado = [];
 
   for (const tramo of opcion.solicitud.destinos) {
@@ -279,7 +297,7 @@ export async function listarAgregables(idOpcion) {
         proveedor: s.proveedor.nombre,
         montoNeto: Number(tarifa.montoNeto),
         moneda: tarifa.moneda,
-        montoUSD: redondear(convertir(Number(tarifa.montoNeto), tarifa.moneda, tiposDeCambio())),
+        montoUSD: redondear(convertir(Number(tarifa.montoNeto), tarifa.moneda, cambio)),
       });
     }
   }

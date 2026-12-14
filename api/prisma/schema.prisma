@@ -45,12 +45,22 @@ model Usuario {
 model ParametroComercial {
   id              Int       @id @default(autoincrement())
   concepto        String    @db.VarChar(15) // Margen | Comision | Tasa | Impuesto
-  aplicaA         String    @map("aplica_a") @db.VarChar(20) // Alojamiento | Traslado | Excursion | Todos
+  aplicaA         String    @map("aplica_a") @db.VarChar(20) // Todos | Alojamiento | Traslado | Excursion | Adicional
   valorPorcentual Decimal   @map("valor_porcentual") @db.Decimal(5, 2)
   vigenciaDesde   DateTime  @map("vigencia_desde") @db.Date
   vigenciaHasta   DateTime? @map("vigencia_hasta") @db.Date
 
   @@map("parametro_comercial")
+}
+
+// Pesos por dólar, para pasar a dólares las tarifas en pesos. Lo carga el agente desde el panel;
+// cada cambio es una fila nueva y vale el último
+model TipoCambio {
+  id            Int      @id @default(autoincrement())
+  pesosPorDolar Decimal  @map("pesos_por_dolar") @db.Decimal(12, 2)
+  fecha         DateTime @default(now())
+
+  @@map("tipo_cambio")
 }
 
 model Servicio {
@@ -197,11 +207,16 @@ model TramoAereo {
 model DestinoSolicitado {
   id          Int       @id @default(autoincrement())
   idSolicitud Int       @map("id_solicitud")
-  idDestino   Int       @map("id_destino")
+  // Vacío si el cliente pidió un destino que no está en la lista, hasta que el agente se lo asigna
+  idDestino   Int?      @map("id_destino")
+  // "Otro destino": lo que escribió el cliente (vacíos si eligió un destino de la lista).
+  // La base exige que haya un destino del catálogo, o la ciudad y el país
+  pais        String?   @db.VarChar(100)
+  ciudad      String?   @db.VarChar(100)
   fechaDesde  DateTime  @map("fecha_desde") @db.Date
   fechaHasta  DateTime  @map("fecha_hasta") @db.Date
   solicitud   Solicitud @relation(fields: [idSolicitud], references: [id], onDelete: Cascade)
-  destino     Destino   @relation(fields: [idDestino], references: [id])
+  destino     Destino?  @relation(fields: [idDestino], references: [id], onDelete: Restrict)
 
   @@map("destino_solicitado")
 }
@@ -219,6 +234,11 @@ model Opcion {
   moneda          String           @default("USD") @db.VarChar(3)
   orden           Int
   descartada      Boolean          @default(false)
+  // Por qué el motor la puso en ese lugar (análisis multicriterio, de 0 a 1): el puntaje y sus dos partes,
+  // precio y confort. Vacíos en las de aéreo, y si el agente cambió sus servicios después de armarla
+  puntaje         Decimal?         @db.Decimal(4, 3)
+  puntajePrecio   Decimal?         @map("puntaje_precio") @db.Decimal(4, 3)
+  puntajeConfort  Decimal?         @map("puntaje_confort") @db.Decimal(4, 3)
   solicitud       Solicitud        @relation(fields: [idSolicitud], references: [id], onDelete: Cascade)
   paquete         Paquete?         @relation(fields: [idPaquete], references: [id])
   servicios       OpcionServicio[]

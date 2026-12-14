@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 // Lo que va rotando solo (las frases de la marca y la portada del inicio): cada tantos milisegundos pasa
 // al siguiente. Se queda quieto si el visitante lo pausa, mientras recorre sus botones con el teclado
-// y, si se pide, mientras tiene el mouse encima (para que no cambie justo cuando va a hacer clic)
+// y, si se pide, mientras tiene el mouse sobre algo (por ejemplo, los botones, para que no cambie justo cuando va a hacer clic)
 export function useRotacion(cantidad, cada) {
   const [indice, setIndice] = useState(0);
   const [pausada, setPausada] = useState(false);

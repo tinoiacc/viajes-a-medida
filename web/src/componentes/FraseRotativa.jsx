@@ -1,7 +1,7 @@
 import { useRotacion } from '../lib/useRotacion.js';
 import { ControlesRotacion } from './ControlesRotacion.jsx';
 
-// Frases de la marca, sacadas del Instagram @valentiviajes. Para sumar una, agregala a la lista
+// Frases de la marca, sacadas del Instagram @valentiviajes. Para sumar una, se agrega a la lista
 const FRASES = [
   'No se trata de ver más lugares, sino de vivirlos',
   'Los grandes viajes comienzan mucho antes de partir',
@@ -15,7 +15,7 @@ const FRASES = [
 
 // Combinaciones de color de la marca; cada frase usa la siguiente
 const COLORES = ['amarillo', 'azul', 'crema'];
-const CADA = 7000; // milisegundos entre una frase y la siguiente
+const CADA = 5000; // milisegundos entre una frase y la siguiente
 
 // Bloque de la página principal que va rotando las frases de la marca
 export function FraseRotativa() {

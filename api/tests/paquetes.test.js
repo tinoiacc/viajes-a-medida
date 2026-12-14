@@ -80,7 +80,7 @@ describe('Esquema del paquete', () => {
 });
 
 // La base se reemplaza por una simulada: alcanza para ver qué se le pide y qué se responde
-const db = vi.hoisted(() => ({ paquetes: [], pedidos: [] }));
+const db = vi.hoisted(() => ({ paquetes: [], pedidos: [], tipoCambio: null }));
 vi.mock('../src/lib/prisma.js', () => ({
   prisma: {
     paqueteAgencia: {
@@ -93,6 +93,8 @@ vi.mock('../src/lib/prisma.js', () => ({
         return db.paquetes[0] ?? null;
       },
     },
+    // El último tipo de cambio cargado en el panel
+    tipoCambio: { findFirst: async () => db.tipoCambio },
   },
 }));
 
@@ -102,7 +104,7 @@ describe('Paquetes que ve el cliente', () => {
   beforeEach(() => {
     db.paquetes = [];
     db.pedidos = [];
-    process.env.TIPO_CAMBIO_ARS_USD = '1000';
+    db.tipoCambio = { pesosPorDolar: '1000', fecha: new Date() };
   });
 
   it('pide solo los publicados con el viaje sin terminar (o sin fechas), y nunca la imagen', async () => {
@@ -129,5 +131,12 @@ describe('Paquetes que ve el cliente', () => {
     const [viejo, sinFechas] = await listarTodos();
     expect(viejo).toMatchObject({ vencido: true, precio: 1500000, precioUsd: 1500 });
     expect(sinFechas).toMatchObject({ vencido: false, precio: 900, precioUsd: 900 });
+  });
+
+  it('sin tipo de cambio cargado, un paquete en pesos queda sin precio en dólares', async () => {
+    db.tipoCambio = null;
+    db.paquetes = [{ id: 1, precio: '1500000', moneda: 'ARS', viajeHasta: null }];
+    const [paquete] = await listarTodos();
+    expect(paquete).toMatchObject({ precio: 1500000, precioUsd: null });
   });
 });

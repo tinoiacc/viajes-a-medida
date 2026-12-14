@@ -49,14 +49,14 @@ export async function importarCatalogo(idProveedor, contenido) {
     for (const { fila, datos } of validas) {
       let idDestino = idPorNombre.get(normalizar(datos.destino));
 
-      // Destino nuevo: se crea si la fila trae la provincia (el país, si falta, es Argentina).
+      // Destino nuevo: se crea si la fila trae la provincia (el país, de la lista de países; si falta, Argentina).
       // Queda en el mapa, así las filas siguientes con el mismo destino no lo vuelven a crear
       if (!idDestino && datos.provincia) {
         const destino = await tx.destino.create({
           data: {
             nombre: datos.destino,
             provincia: unificar(datos.provincia, destinos.map((d) => d.provincia)),
-            pais: unificar(datos.pais ?? 'Argentina', destinos.map((d) => d.pais)),
+            pais: datos.pais ?? 'Argentina',
           },
         });
         destinos.push(destino);

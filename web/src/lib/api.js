@@ -37,6 +37,7 @@ export async function pedir(ruta, { metodo = 'GET', cuerpo, token, comoArchivo =
 export const api = {
   agencia: () => pedir('/agencia'),
   destinos: () => pedir('/destinos'),
+  paises: () => pedir('/paises'),
   crearSolicitud: (datos) => pedir('/solicitudes', { metodo: 'POST', cuerpo: datos }),
   ciudades: () => pedir('/ciudades'),
   crearPedidoAereo: (datos) => pedir('/solicitudes/aereo', { metodo: 'POST', cuerpo: datos }),
@@ -77,6 +78,9 @@ export function apiAgente(token, alExpirar) {
     solicitud: (id) => llamar(`/panel/solicitudes/${id}`),
     cambiarEstado: (id, estado) =>
       llamar(`/panel/solicitudes/${id}/estado`, { metodo: 'PATCH', cuerpo: { estado } }),
+    // "Otro destino": le asigna un destino del catálogo al que pidió el cliente
+    asignarDestino: (id, idTramo, idDestino) =>
+      llamar(`/panel/solicitudes/${id}/destinos/${idTramo}`, { metodo: 'PATCH', cuerpo: { idDestino } }),
     armarOpciones: (id) => llamar(`/panel/solicitudes/${id}/opciones`, { metodo: 'POST' }),
     cargarAereo: (idOpcion, importe) =>
       llamar(`/panel/opciones/${idOpcion}/aereo`, { metodo: 'PATCH', cuerpo: { importe } }),
@@ -117,5 +121,13 @@ export function apiAgente(token, alExpirar) {
     imagenPaquete: (id) => llamar(`/panel/paquetes/${id}/imagen`, { comoArchivo: true }),
     crearPaquete: (datos) => llamar('/panel/paquetes', { metodo: 'POST', cuerpo: datos }),
     editarPaquete: (id, datos) => llamar(`/panel/paquetes/${id}`, { metodo: 'PUT', cuerpo: datos }),
+
+    // Márgenes, comisiones, tasas e impuestos
+    parametros: () => llamar('/panel/parametros'),
+    crearParametro: (datos) => llamar('/panel/parametros', { metodo: 'POST', cuerpo: datos }),
+    editarParametro: (id, datos) => llamar(`/panel/parametros/${id}`, { metodo: 'PUT', cuerpo: datos }),
+    quitarParametro: (id) => llamar(`/panel/parametros/${id}`, { metodo: 'DELETE' }),
+    tipoCambio: () => llamar('/panel/parametros/tipo-cambio'),
+    cargarTipoCambio: (pesosPorDolar) => llamar('/panel/parametros/tipo-cambio', { metodo: 'POST', cuerpo: { pesosPorDolar } }),
   };
 }

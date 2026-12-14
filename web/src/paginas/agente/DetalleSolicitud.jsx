@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { useSesion } from '../../lib/contextoSesion.js';
-import { formatearDolares, formatearFecha, formatearMomento, noches, plural } from '../../lib/formato.js';
+import { formatearDolares, formatearMomento, plural } from '../../lib/formato.js';
 import { preferenciasElegidas } from '../../lib/preferencias.js';
 import { Confirmacion } from '../../componentes/Confirmacion.jsx';
 import { OpcionAgente } from './OpcionAgente.jsx';
 import { DatosPedidoAereo, OpcionesAereo } from './PedidoAereoAgente.jsx';
 import { EtiquetaTipo } from '../../componentes/EtiquetaTipo.jsx';
+import { DestinosPedidos } from './DestinosPedidos.jsx';
 
 // El detalle de una solicitud y el armado de la propuesta (Figura 14 de la tesis).
 // En un pedido de aéreo, en lugar del armado con el motor, el agente carga las opciones de vuelo
@@ -15,6 +16,7 @@ export function DetalleSolicitud() {
   const { agente } = useSesion();
   const [detalle, setDetalle] = useState(null);
   const [avisos, setAvisos] = useState([]);
+  const [resumen, setResumen] = useState(null); // lo que hizo el motor en el último armado
   const [error, setError] = useState('');
   const [ocupado, setOcupado] = useState(false);
   const [confirmacion, setConfirmacion] = useState(null); // la pregunta antes de una acción importante
@@ -46,6 +48,8 @@ export function DetalleSolicitud() {
   const editable = detalle.estado === 'EN_ARMADO';
   const vigentes = detalle.opciones.filter((o) => !o.descartada).length;
   const { aereo } = detalle; // null en un viaje completo
+  // "Otro destino": hasta que el agente no le asigna uno del catálogo, el motor no puede armar
+  const faltaAsignar = detalle.destinos.some((d) => !d.idDestino);
 
   // Muestra la pregunta en la página (con <dialog>, no el cartel del navegador) y, si el agente
   // acepta, ejecuta la acción. peligro: el botón de aceptar se ve en rojo
@@ -75,6 +79,7 @@ export function DetalleSolicitud() {
     const armar = async () => {
       const nuevo = await ejecutar(() => agente.armarOpciones(detalle.id));
       setAvisos(nuevo?.avisos ?? []);
+      setResumen(nuevo?.resumen ?? null);
     };
     if (detalle.opciones.length > 0) {
       confirmar('Las opciones actuales, con sus ajustes, se reemplazan por las nuevas. ¿Continuar?',
@@ -89,7 +94,11 @@ export function DetalleSolicitud() {
     confirmar('¿Enviar la propuesta? El cliente va a poder ver las opciones y recibe un aviso por correo.',
       'Sí, enviar', async () => {
         const nuevo = await ejecutar(() => agente.cambiarEstado(detalle.id, 'PROPUESTA_ENVIADA'));
-        if (nuevo) setAvisos([]); // si falló, los avisos del armado siguen a la vista
+        // Si falló, los avisos del armado siguen a la vista
+        if (nuevo) {
+          setAvisos([]);
+          setResumen(null);
+        }
       });
   }
 
@@ -127,7 +136,9 @@ export function DetalleSolicitud() {
       {error && <p className="alerta alerta-error">{error}</p>}
 
       {/* HU-10 crit. 3 y HU-02 crit. 3: todos los datos del cliente, con sus prioridades */}
-      {aereo ? <DatosPedidoAereo detalle={detalle} /> : <DatosViaje detalle={detalle} />}
+      {aereo
+        ? <DatosPedidoAereo detalle={detalle} />
+        : <DatosViaje detalle={detalle} editable={editable} agente={agente} ejecutar={ejecutar} />}
 
       {aereo ? (
         <OpcionesAereo detalle={detalle} editable={editable} ocupado={ocupado} ejecutar={ejecutar} alActualizar={setDetalle} />
@@ -135,11 +146,17 @@ export function DetalleSolicitud() {
         <div className="cabecera-solicitud seccion-opciones">
           <h2>Opciones</h2>
           {editable && (
-            <button type="button" className="boton" disabled={ocupado} onClick={armarOpciones}>
+            <button type="button" className="boton" disabled={ocupado || faltaAsignar} onClick={armarOpciones}>
               {detalle.opciones.length ? 'Volver a armar opciones' : 'Armar opciones'}
             </button>
           )}
         </div>
+      )}
+
+      {editable && faltaAsignar && (
+        <p className="alerta alerta-aviso">
+          El cliente pidió un destino que no está en la lista: asignale uno del catálogo (arriba, en Destinos) para armar las opciones.
+        </p>
       )}
 
       {detalle.estado === 'RECIBIDA' && (
@@ -152,6 +169,12 @@ export function DetalleSolicitud() {
       )}
       {detalle.estado === 'DESESTIMADA' && <p className="alerta alerta-info">La solicitud fue desestimada.</p>}
 
+      {resumen && (
+        <p className="alerta alerta-info">
+          El motor comparó {plural(resumen.combinaciones, 'combinación', 'combinaciones')} de alojamientos
+          ({resumen.dentroDelPresupuesto} dentro del presupuesto) y ordenó las opciones según las prioridades del cliente.
+        </p>
+      )}
       {avisos.map((aviso) => <p key={aviso} className="alerta alerta-aviso">{aviso}</p>)}
 
       {/* Las opciones de vuelo ya se muestran en OpcionesAereo */}
@@ -183,20 +206,15 @@ export function DetalleSolicitud() {
 }
 
 // Viaje completo: los datos del cliente, con sus prioridades y preferencias
-function DatosViaje({ detalle }) {
+function DatosViaje({ detalle, editable, agente, ejecutar }) {
   const preferencias = preferenciasElegidas(detalle);
   return (
     <div className="tarjeta">
       <dl className="detalle grilla-datos">
-        <div>
+        <div className="ancho-completo">
           <dt>Destinos</dt>
           <dd>
-            {detalle.destinos.map((d) => (
-              <div key={d.id}>
-                {d.destino}: {formatearFecha(d.fechaDesde)} al {formatearFecha(d.fechaHasta)}{' '}
-                ({plural(noches(d.fechaDesde, d.fechaHasta), 'noche', 'noches')})
-              </div>
-            ))}
+            <DestinosPedidos detalle={detalle} editable={editable} agente={agente} ejecutar={ejecutar} />
           </dd>
         </div>
         <div>

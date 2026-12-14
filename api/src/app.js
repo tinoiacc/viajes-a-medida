@@ -10,6 +10,7 @@ import { rutasSeguimiento } from './modulos/seguimiento/seguimiento.rutas.js';
 import { rutasPanel } from './modulos/panel/panel.rutas.js';
 import { rutasOpciones } from './modulos/opciones/opciones.rutas.js';
 import { rutasPaquetes, rutasPaquetesAgente } from './modulos/paquetes/paquetes.rutas.js';
+import { rutasParametros } from './modulos/parametros/parametros.rutas.js';
 import { datosAgencia } from './lib/agencia.js';
 import { datosCiudades } from './modulos/aereo/ciudades.js';
 
@@ -30,7 +31,7 @@ app.use('/api/panel/paquetes', requiereAgente, express.json({ limit: '3mb', infl
 app.use(express.json({ limit: '32kb', inflate: false }));
 
 app.get('/api/salud', (req, res) => res.json({ estado: 'ok' }));
-app.get('/api/agencia', (req, res) => res.json(datosAgencia())); // nombre y teléfono, para la web
+app.get('/api/agencia', (req, res) => res.json(datosAgencia())); // contacto y datos legales, para la web
 // Ciudades y países del pedido de aéreo: cambian solo con una versión nueva, el navegador las guarda una hora
 app.get('/api/ciudades', (req, res) => res.set('Cache-Control', 'public, max-age=3600').json(datosCiudades()));
 app.use('/api/auth', rutasAuth);
@@ -41,6 +42,7 @@ app.use('/api/seguimiento', rutasSeguimiento);
 app.use('/api/paquetes', rutasPaquetes);
 app.use('/api/panel/paquetes', rutasPaquetesAgente);
 app.use('/api/panel/opciones', rutasOpciones);
+app.use('/api/panel/parametros', rutasParametros);
 app.use('/api/panel', rutasPanel);
 
 app.use(manejarErrores); 

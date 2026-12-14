@@ -1,7 +1,7 @@
 import { prisma } from '../../lib/prisma.js';
 import { ErrorHttp } from '../../middlewares/errores.js';
 import { generarCodigo } from './codigo.js';
-import { enviarCodigoSeguimiento } from '../notificaciones/correo.js';
+import { enviarCodigoSeguimiento, detalleDelPedido, INCLUIR_DETALLE } from '../notificaciones/correo.js';
 import { TIPOS } from './tipos.js';
 
 // Los datos del cliente que tienen todas las solicitudes (viaje completo y pedido de aéreo)
@@ -27,14 +27,16 @@ export async function registrarSolicitud(datos) {
   // HU-01, criterio 3: se registra en estado RECIBIDA
   const solicitud = await prisma.solicitud.create({
     data: { ...datos, codigoSeguimiento: codigo, estado: 'RECIBIDA' },
+    include: INCLUIR_DETALLE,
   });
 
+  // El correo lleva el código y un resumen de lo que pidió, para que lo confirme
   await enviarCodigoSeguimiento({
     email: solicitud.email,
     nombre: solicitud.nombreCliente,
-    apellido: solicitud.apellidoCliente,
     codigo,
     tipo: solicitud.tipo,
+    detalle: detalleDelPedido(solicitud),
   });
 
   return {
@@ -46,8 +48,8 @@ export async function registrarSolicitud(datos) {
 
 // HU-01: solicitud de un viaje completo (asistente de 4 pasos)
 export async function crearSolicitud(datos) {
-  // Verifica que los destinos elegidos existan
-  const ids = [...new Set(datos.destinos.map((d) => d.idDestino))];
+  // Verifica que los destinos elegidos de la lista existan
+  const ids = [...new Set(datos.destinos.filter((d) => d.idDestino).map((d) => d.idDestino))];
   const existentes = await prisma.destino.count({ where: { id: { in: ids } } });
   if (existentes !== ids.length) {
     throw new ErrorHttp(400, 'Alguno de los destinos seleccionados no existe');
@@ -71,7 +73,8 @@ export async function crearSolicitud(datos) {
     viajaConMascota: datos.viajaConMascota,
     destinos: {
       create: datos.destinos.map((d) => ({
-        idDestino: d.idDestino,
+        // Un destino de la lista, u "otro destino" con lo que escribió el cliente
+        ...(d.idDestino ? { idDestino: d.idDestino } : { ciudad: d.ciudad, pais: d.pais }),
         fechaDesde: d.fechaDesde,
         fechaHasta: d.fechaHasta,
       })),

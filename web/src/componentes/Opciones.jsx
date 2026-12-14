@@ -32,7 +32,9 @@ export function Consentimiento({ marcado, alCambiar, error, para = 'armar la pro
         <input type="checkbox" checked={marcado} onChange={(e) => alCambiar(e.target.checked)} />
         <span>
           Acepto que mis datos se usen para {para} y que se almacenen en servidores
-          fuera del país (Ley 25.326 y Decreto 1558/2001).
+          fuera del país (Ley 25.326 y Decreto 1558/2001).{' '}
+          {/* En otra pestaña, para no perder lo que ya cargó en el formulario */}
+          <a href="/privacidad" target="_blank" rel="noreferrer">Ver la política de privacidad</a>.
         </span>
       </label>
       {error && <p className="campo-error">{error}</p>}

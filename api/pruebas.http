@@ -1,14 +1,30 @@
 @api = http://localhost:3000/api
 
+# Se usa con una base de desarrollo, nunca con la de producción. Para empezar de cero, desde la carpeta api:
+#   npx prisma migrate reset   (borra la base y vuelve a crear las tablas)
+#   npm run destinos           (la lista de destinos del asistente)
+#   npm run agente
+# Después, ejecutar el login y la PREPARACIÓN: carga dos proveedores de prueba con su catálogo, los márgenes
+# y el tipo de cambio.
+# Los números de destinos, servicios y solicitudes de abajo son los de una base preparada así.
+
+# Destinos de la lista que usan las pruebas
+@bariloche = 1
+@calafate = 5
+@sanMartin = 16
+
 # Las fechas de los viajes se calculan solas a partir de hoy: {{$localDatetime 'YYYY-MM-DD' 30 d}}
 # es "dentro de 30 días". Así los pedidos no vencen, y caen dentro de la vigencia de las tarifas
-# de demostración (hasta el 31/12/2028)
+# de prueba (hasta el 31/12/2028)
 
 ### Salud del servidor
 GET {{api}}/salud
 
 ### Destinos disponibles
 GET {{api}}/destinos
+
+### Países (el cliente elige uno cuando su destino no está en la lista)
+GET {{api}}/paises
 
 ################ HU-07: LOGIN ################
 
@@ -37,6 +53,82 @@ Content-Type: application/json
 ### Ruta protegida sin token → 401
 GET {{api}}/proveedores
 
+################ PREPARACIÓN: datos de prueba ################
+# Ejecutar en orden, una sola vez, con la base recién preparada (ver arriba)
+
+### Proveedor de prueba en dólares → 201 (queda con el número 1)
+POST {{api}}/proveedores
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{ "nombre": "Andes Receptivo", "monedaOperacion": "USD" }
+
+### Proveedor de prueba en pesos → 201 (número 2)
+POST {{api}}/proveedores
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{ "nombre": "Lagos del Sur", "monedaOperacion": "ARS" }
+
+### Catálogo de prueba del proveedor 1: Bariloche, San Martín de los Andes y Florianópolis (servicios 1 a 14)
+POST {{api}}/servicios/importar
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "idProveedor": 1,
+  "contenido": "tipo,destino,servicio,categoria,tarifa_neta,moneda,base,vigencia_desde,vigencia_hasta,provincia,pais\nAlojamiento,Bariloche,Hotel Altos del Valle,4,160.00,USD,2,2026-11-01,2028-12-31,Río Negro,Argentina\nAlojamiento,Bariloche,Hotel Solar de la Sierra,3,125.00,USD,2,2026-11-01,2028-12-31,Río Negro,Argentina\nTraslado,Bariloche,Traslado aeropuerto - hotel (ida y vuelta),,40.00,USD,1,2026-11-01,2028-12-31,Río Negro,Argentina\nExcursion,Bariloche,Circuito Chico,,35.00,USD,1,2026-11-01,2028-12-31,Río Negro,Argentina\nExcursion,Bariloche,Cerro Tronador,,105.00,USD,1,2026-11-01,2028-12-31,Río Negro,Argentina\nExcursion,Bariloche,Isla Victoria y Bosque de Arrayanes,,85.00,USD,1,2026-11-01,2028-12-31,Río Negro,Argentina\nAdicional,Bariloche,Alquiler de auto compacto (por día),,45.00,USD,1,2026-11-01,2028-12-31,Río Negro,Argentina\nAdicional,Bariloche,Asistencia al viajero nacional (por persona),,22.00,USD,1,2026-11-01,2028-12-31,Río Negro,Argentina\nAlojamiento,San Martín de los Andes,Hostería del Bosque,3,110.00,USD,2,2026-11-01,2028-12-31,Neuquén,Argentina\nTraslado,San Martín de los Andes,Traslado aeropuerto - hotel (ida y vuelta),,45.00,USD,1,2026-11-01,2028-12-31,Neuquén,Argentina\nExcursion,San Martín de los Andes,Camino de los Siete Lagos,,60.00,USD,1,2026-11-01,2028-12-31,Neuquén,Argentina\nAlojamiento,Florianópolis,Pousada Mar Azul,3,120.00,USD,2,2026-11-01,2028-12-31,Santa Catarina,Brasil\nTraslado,Florianópolis,Traslado aeropuerto - pousada (ida y vuelta),,30.00,USD,1,2026-11-01,2028-12-31,Santa Catarina,Brasil\nExcursion,Florianópolis,Paseo en barco a Ilha do Campeche,,55.00,USD,1,2026-11-01,2028-12-31,Santa Catarina,Brasil"
+}
+
+### Catálogo de prueba del proveedor 2 (servicios 15 a 26). Cariló no está en la lista de destinos: se crea
+POST {{api}}/servicios/importar
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "idProveedor": 2,
+  "contenido": "tipo,destino,servicio,categoria,tarifa_neta,moneda,base,vigencia_desde,vigencia_hasta,provincia,pais\nAlojamiento,Bariloche,Posada del Río,3,169400.00,ARS,2,2026-11-01,2028-12-31,Río Negro,Argentina\nAlojamiento,Bariloche,Hotel Mirador del Lago,5,400400.00,ARS,2,2026-11-01,2028-12-31,Río Negro,Argentina\nTraslado,Bariloche,Transfer aeropuerto in/out,,52360.00,ARS,1,2026-11-01,2028-12-31,Río Negro,Argentina\nExcursión,Bariloche,Circuito Chico,,50820.00,ARS,1,2026-11-01,2028-12-31,Río Negro,Argentina\nExcursión,Bariloche,Cerro Catedral con aerosilla,,84700.00,ARS,1,2026-11-01,2028-12-31,Río Negro,Argentina\nAlojamiento,San Martín de los Andes,Hotel Cumbres Andinas,4,261800.00,ARS,2,2026-11-01,2028-12-31,Neuquén,Argentina\nAdicional,San Martín de los Andes,Asistencia al viajero nacional (por persona),,30800.00,ARS,1,2026-11-01,2028-12-31,Neuquén,Argentina\nAlojamiento,Ushuaia,Hotel Canal Beagle,4,280000.00,ARS,2,2026-11-01,2028-12-31,Tierra del Fuego,Argentina\nTraslado,Ushuaia,Transfer aeropuerto in/out,,48000.00,ARS,1,2026-11-01,2028-12-31,Tierra del Fuego,Argentina\nExcursión,Ushuaia,Tren del Fin del Mundo,,90000.00,ARS,1,2026-11-01,2028-12-31,Tierra del Fuego,Argentina\nAlojamiento,Cariló,Apart Pinos del Mar,3,190000.00,ARS,2,2026-11-01,2028-12-31,Buenos Aires,Argentina\nExcursión,Cariló,Cabalgata por el bosque,,35000.00,ARS,1,2026-11-01,2028-12-31,Buenos Aires,Argentina"
+}
+
+### Márgenes: 15 % para todos los servicios
+POST {{api}}/panel/parametros
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{ "concepto": "Margen", "aplicaA": "Todos", "valorPorcentual": 15, "vigenciaDesde": "2026-01-01" }
+
+### Tasa del 3 % para todos los servicios
+POST {{api}}/panel/parametros
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{ "concepto": "Tasa", "aplicaA": "Todos", "valorPorcentual": 3, "vigenciaDesde": "2026-01-01" }
+
+### Impuesto del 2,5 % sobre el alojamiento
+POST {{api}}/panel/parametros
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{ "concepto": "Impuesto", "aplicaA": "Alojamiento", "valorPorcentual": 2.5, "vigenciaDesde": "2026-01-01" }
+
+### Tipo de cambio: 1 dólar = 1540 pesos (lo usa el proveedor 2, que cobra en pesos) → 201
+POST {{api}}/panel/parametros/tipo-cambio
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{ "pesosPorDolar": 1540 }
+
+### Tipo de cambio vigente → el último cargado
+GET {{api}}/panel/parametros/tipo-cambio
+Authorization: Bearer {{login.response.body.token}}
+
+### Tipo de cambio en cero → 400
+POST {{api}}/panel/parametros/tipo-cambio
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{ "pesosPorDolar": 0 }
+
 ################ HU-08: CATÁLOGO ################
 
 ### Proveedores
@@ -57,22 +149,29 @@ Authorization: Bearer {{login.response.body.token}}
 
 { "nombre": "PATAGONIA mayorista", "monedaOperacion": "USD" }
 
-### Alta de un destino → 201 (la provincia y el país se unifican con los ya cargados)
+### Alta de un destino → 201 (la provincia se unifica con las ya cargadas: "Buenos Aires")
 POST {{api}}/destinos
 Content-Type: application/json
 Authorization: Bearer {{login.response.body.token}}
 
-{ "nombre": "Puerto Madryn", "provincia": "Chubut", "pais": "argentina" }
+{ "nombre": "Villa Gesell", "provincia": "buenos aires", "pais": "Argentina" }
 
 ### El mismo destino sin acentos ni mayúsculas → 409
 POST {{api}}/destinos
 Content-Type: application/json
 Authorization: Bearer {{login.response.body.token}}
 
-{ "nombre": "PUERTO MADRYN", "provincia": "Chubut", "pais": "Argentina" }
+{ "nombre": "VILLA GESELL", "provincia": "Buenos Aires", "pais": "Argentina" }
+
+### Un país que no está en la lista de países → 400
+POST {{api}}/destinos
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{ "nombre": "Hoi An", "provincia": "Quang Nam", "pais": "Vietnám" }
 
 ### Autocompletado: servicios de Andes (1) en Bariloche (1)
-GET {{api}}/servicios?idProveedor=1&idDestino=1
+GET {{api}}/servicios?idProveedor=1&idDestino={{bariloche}}
 Authorization: Bearer {{login.response.body.token}}
 
 ### Carga manual: tarifa de otra temporada para un hotel existente → servicioNuevo: false
@@ -81,7 +180,7 @@ Content-Type: application/json
 Authorization: Bearer {{login.response.body.token}}
 
 {
-  "idProveedor": 1, "idDestino": 1,
+  "idProveedor": 1, "idDestino": {{bariloche}},
   "tipo": "Alojamiento", "nombre": "Hotel Altos del Valle", "categoria": "4",
   "montoNeto": 175, "moneda": "USD", "baseOcupacion": 2,
   "vigenciaDesde": "2029-01-01", "vigenciaHasta": "2029-03-31"
@@ -93,7 +192,7 @@ Content-Type: application/json
 Authorization: Bearer {{login.response.body.token}}
 
 {
-  "idProveedor": 1, "idDestino": 1,
+  "idProveedor": 1, "idDestino": {{bariloche}},
   "tipo": "Excursion", "nombre": "Cerro Otto con teleférico",
   "montoNeto": 40, "moneda": "USD", "baseOcupacion": 1,
   "vigenciaDesde": "2026-11-01", "vigenciaHasta": "2028-12-31"
@@ -105,20 +204,20 @@ Content-Type: application/json
 Authorization: Bearer {{login.response.body.token}}
 
 {
-  "idProveedor": 1, "idDestino": 1,
+  "idProveedor": 1, "idDestino": {{bariloche}},
   "tipo": "Excursion", "nombre": "Prueba",
   "montoNeto": -10, "moneda": "USD", "baseOcupacion": 1,
   "vigenciaDesde": "2028-12-31", "vigenciaHasta": "2026-11-01"
 }
 
-### Importación con la plantilla estándar: 2 filas válidas (una crea el destino Mendoza) y 2 inválidas
+### Importación con la plantilla estándar: 2 filas válidas (una crea el destino Tilcara) y 2 inválidas
 POST {{api}}/servicios/importar
 Content-Type: application/json
 Authorization: Bearer {{login.response.body.token}}
 
 {
   "idProveedor": 2,
-  "contenido": "tipo,destino,servicio,categoria,tarifa_neta,moneda,base,vigencia_desde,vigencia_hasta,provincia,pais\nExcursion,San Carlos de Bariloche,Navegación a Puerto Blest,,92400.00,ARS,1,2026-11-01,2028-12-31,,\nExcursion,Mendoza,Bodegas de Luján de Cuyo,,65000.00,ARS,1,2026-11-01,2028-12-31,Mendoza,Argentina\nExcursion,Salta,Tren a las Nubes,,120000.00,ARS,1,2026-11-01,2028-12-31,,\nExcursion,San Carlos de Bariloche,Sin fecha,,1000.00,ARS,1,,2028-12-31,,"
+  "contenido": "tipo,destino,servicio,categoria,tarifa_neta,moneda,base,vigencia_desde,vigencia_hasta,provincia,pais\nExcursion,Bariloche,Navegación a Puerto Blest,,92400.00,ARS,1,2026-11-01,2028-12-31,,\nExcursion,Tilcara,Quebrada de Humahuaca,,70000.00,ARS,1,2026-11-01,2028-12-31,Jujuy,Argentina\nExcursion,Humahuaca,Serranía de Hornocal,,85000.00,ARS,1,2026-11-01,2028-12-31,,\nExcursion,Bariloche,Sin fecha,,1000.00,ARS,1,,2028-12-31,,"
 }
 
 ################ HU-01, 02, 03: SOLICITUDES ################
@@ -137,7 +236,7 @@ Content-Type: application/json
   "prioridadRitmo": 2,
   "consentimientoDatos": true,
   "destinos": [
-    { "idDestino": 1, "fechaDesde": "{{$localDatetime 'YYYY-MM-DD' 30 d}}", "fechaHasta": "{{$localDatetime 'YYYY-MM-DD' 37 d}}" }
+    { "idDestino": {{bariloche}}, "fechaDesde": "{{$localDatetime 'YYYY-MM-DD' 30 d}}", "fechaHasta": "{{$localDatetime 'YYYY-MM-DD' 37 d}}" }
   ]
 }
 
@@ -153,7 +252,7 @@ Content-Type: application/json
   "presupuestoMax": 1800,
   "consentimientoDatos": true,
   "destinos": [
-    { "idDestino": 2, "fechaDesde": "{{$localDatetime 'YYYY-MM-DD' 60 d}}", "fechaHasta": "{{$localDatetime 'YYYY-MM-DD' 65 d}}" }
+    { "idDestino": {{sanMartin}}, "fechaDesde": "{{$localDatetime 'YYYY-MM-DD' 60 d}}", "fechaHasta": "{{$localDatetime 'YYYY-MM-DD' 65 d}}" }
   ]
 }
 
@@ -168,7 +267,7 @@ Content-Type: application/json
   "presupuestoMax": 2500,
   "consentimientoDatos": true,
   "destinos": [
-    { "idDestino": 1, "fechaDesde": "{{$localDatetime 'YYYY-MM-DD' 37 d}}", "fechaHasta": "{{$localDatetime 'YYYY-MM-DD' 30 d}}" }
+    { "idDestino": {{bariloche}}, "fechaDesde": "{{$localDatetime 'YYYY-MM-DD' 37 d}}", "fechaHasta": "{{$localDatetime 'YYYY-MM-DD' 30 d}}" }
   ]
 }
 
@@ -184,7 +283,7 @@ Content-Type: application/json
   "presupuestoMax": 2500,
   "consentimientoDatos": false,
   "destinos": [
-    { "idDestino": 1, "fechaDesde": "{{$localDatetime 'YYYY-MM-DD' 30 d}}", "fechaHasta": "{{$localDatetime 'YYYY-MM-DD' 37 d}}" }
+    { "idDestino": {{bariloche}}, "fechaDesde": "{{$localDatetime 'YYYY-MM-DD' 30 d}}", "fechaHasta": "{{$localDatetime 'YYYY-MM-DD' 37 d}}" }
   ]
 }
 
@@ -209,7 +308,7 @@ Content-Type: application/json
   "dietaEspecial": true,
   "consentimientoDatos": true,
   "destinos": [
-    { "idDestino": 1, "fechaDesde": "{{$localDatetime 'YYYY-MM-DD' 90 d}}", "fechaHasta": "{{$localDatetime 'YYYY-MM-DD' 97 d}}" }
+    { "idDestino": {{bariloche}}, "fechaDesde": "{{$localDatetime 'YYYY-MM-DD' 90 d}}", "fechaHasta": "{{$localDatetime 'YYYY-MM-DD' 97 d}}" }
   ]
 }
 
@@ -228,12 +327,12 @@ Content-Type: application/json
   "regimenComidas": "PENSION_COMPLETA",
   "consentimientoDatos": true,
   "destinos": [
-    { "idDestino": 1, "fechaDesde": "{{$localDatetime 'YYYY-MM-DD' 90 d}}", "fechaHasta": "{{$localDatetime 'YYYY-MM-DD' 97 d}}" }
+    { "idDestino": {{bariloche}}, "fechaDesde": "{{$localDatetime 'YYYY-MM-DD' 90 d}}", "fechaHasta": "{{$localDatetime 'YYYY-MM-DD' 97 d}}" }
   ]
 }
 
 ################ SESIÓN 3 ################
-# Antes: npx prisma db seed y ejecutar el login
+# Antes: volver a preparar la base (ver arriba), con la PREPARACIÓN, y ejecutar el login
 
 ### Solicitud 1 (Sofía Ramírez): queda RECIBIDA
 # @name sofia
@@ -250,7 +349,7 @@ Content-Type: application/json
   "prioridadRitmo": 2,
   "consentimientoDatos": true,
   "destinos": [
-    { "idDestino": 1, "fechaDesde": "{{$localDatetime 'YYYY-MM-DD' 30 d}}", "fechaHasta": "{{$localDatetime 'YYYY-MM-DD' 37 d}}" }
+    { "idDestino": {{bariloche}}, "fechaDesde": "{{$localDatetime 'YYYY-MM-DD' 30 d}}", "fechaHasta": "{{$localDatetime 'YYYY-MM-DD' 37 d}}" }
   ]
 }
 
@@ -266,7 +365,7 @@ Content-Type: application/json
   "presupuestoMax": 1800,
   "consentimientoDatos": true,
   "destinos": [
-    { "idDestino": 2, "fechaDesde": "{{$localDatetime 'YYYY-MM-DD' 60 d}}", "fechaHasta": "{{$localDatetime 'YYYY-MM-DD' 65 d}}" }
+    { "idDestino": {{sanMartin}}, "fechaDesde": "{{$localDatetime 'YYYY-MM-DD' 60 d}}", "fechaHasta": "{{$localDatetime 'YYYY-MM-DD' 65 d}}" }
   ]
 }
 
@@ -278,7 +377,7 @@ Content-Type: application/json
 
 { "codigo": "{{sofia.response.body.codigoSeguimiento}}", "apellido": "ramirez" }
 
-### HU-04 crit. 2 y 3: apellido incorrecto → 401. Ejecutalo 4 veces: la 4.ª da 429
+### HU-04 crit. 2 y 3: apellido incorrecto → 401. Se ejecuta 4 veces: la 4.ª da 429
 POST {{api}}/seguimiento
 Content-Type: application/json
 
@@ -359,7 +458,11 @@ Content-Type: application/json
 { "codigo": "{{sofia.response.body.codigoSeguimiento}}", "apellido": "Ramírez" }
 
 ################ SESIÓN 4 ################
-# Antes: login, "Solicitud 1 (Sofía)" ya ejecutada, y node prisma/opcionDePrueba.js
+# Antes: login y la SESIÓN 3 completa (la solicitud 1, de Sofía, queda En armado)
+
+### Armar las opciones de Sofía: la opción 1 empieza con el alojamiento (línea 1)
+POST {{api}}/panel/solicitudes/1/opciones
+Authorization: Bearer {{login.response.body.token}}
 
 ### HU-12 crit. 1 y 3: detalle con el desglose del precio
 GET {{api}}/panel/solicitudes/1
@@ -388,7 +491,7 @@ PATCH {{api}}/panel/opciones/1/servicios/1
 Content-Type: application/json
 Authorization: Bearer {{login.response.body.token}}
 
-{ "idServicio": 12 }
+{ "idServicio": 15 }
 
 ### Reemplazar el hotel por una excursión → 409
 PATCH {{api}}/panel/opciones/1/servicios/1
@@ -402,34 +505,48 @@ POST {{api}}/panel/opciones/1/servicios
 Content-Type: application/json
 Authorization: Bearer {{login.response.body.token}}
 
-{ "idServicio": 11, "cantidad": 2 }
+{ "idServicio": 8, "cantidad": 2 }
 
 ### Agregar un servicio de otro destino (San Martín) → 409
 POST {{api}}/panel/opciones/1/servicios
 Content-Type: application/json
 Authorization: Bearer {{login.response.body.token}}
 
-{ "idServicio": 18, "cantidad": 2 }
+{ "idServicio": 11, "cantidad": 2 }
 
 ### Quitar el alojamiento → 409
 DELETE {{api}}/panel/opciones/1/servicios/1
 Authorization: Bearer {{login.response.body.token}}
 
-### HU-14 crit. 2: descartar la opción
+### HU-14 crit. 2: descartar la opción 1
 PATCH {{api}}/panel/opciones/1/descartar
 Content-Type: application/json
 Authorization: Bearer {{login.response.body.token}}
 
 { "descartada": true }
 
-### Validar con la única opción descartada → 409
+### Descartar la opción 2
+PATCH {{api}}/panel/opciones/2/descartar
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{ "descartada": true }
+
+### Descartar la opción 3
+PATCH {{api}}/panel/opciones/3/descartar
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{ "descartada": true }
+
+### Validar con todas las opciones descartadas → 409
 PATCH {{api}}/panel/solicitudes/1/estado
 Content-Type: application/json
 Authorization: Bearer {{login.response.body.token}}
 
 { "estado": "PROPUESTA_ENVIADA" }
 
-### Recuperar la opción
+### Recuperar la opción 1
 PATCH {{api}}/panel/opciones/1/descartar
 Content-Type: application/json
 Authorization: Bearer {{login.response.body.token}}
@@ -470,7 +587,7 @@ Content-Type: application/json
 { "codigo": "{{solicitud1.response.body.codigoSeguimiento}}", "apellido": "Ramírez" }
 
 ################ SESIÓN 5 ################
-# Antes: npx prisma db seed y ejecutar el login
+# Antes: volver a preparar la base (ver arriba), con la PREPARACIÓN, y ejecutar el login
 
 ### Solicitud 1: Martín, Bariloche 7 noches, prioriza categoría (4), ritmo tranquilo (2)
 # @name martin
@@ -487,7 +604,7 @@ Content-Type: application/json
   "prioridadRitmo": 2,
   "consentimientoDatos": true,
   "destinos": [
-    { "idDestino": 1, "fechaDesde": "{{$localDatetime 'YYYY-MM-DD' 30 d}}", "fechaHasta": "{{$localDatetime 'YYYY-MM-DD' 37 d}}" }
+    { "idDestino": {{bariloche}}, "fechaDesde": "{{$localDatetime 'YYYY-MM-DD' 30 d}}", "fechaHasta": "{{$localDatetime 'YYYY-MM-DD' 37 d}}" }
   ]
 }
 
@@ -505,8 +622,8 @@ Content-Type: application/json
   "prioridadRitmo": 4,
   "consentimientoDatos": true,
   "destinos": [
-    { "idDestino": 1, "fechaDesde": "{{$localDatetime 'YYYY-MM-DD' 20 d}}", "fechaHasta": "{{$localDatetime 'YYYY-MM-DD' 25 d}}" },
-    { "idDestino": 2, "fechaDesde": "{{$localDatetime 'YYYY-MM-DD' 25 d}}", "fechaHasta": "{{$localDatetime 'YYYY-MM-DD' 28 d}}" }
+    { "idDestino": {{bariloche}}, "fechaDesde": "{{$localDatetime 'YYYY-MM-DD' 20 d}}", "fechaHasta": "{{$localDatetime 'YYYY-MM-DD' 25 d}}" },
+    { "idDestino": {{sanMartin}}, "fechaDesde": "{{$localDatetime 'YYYY-MM-DD' 25 d}}", "fechaHasta": "{{$localDatetime 'YYYY-MM-DD' 28 d}}" }
   ]
 }
 
@@ -522,7 +639,7 @@ Content-Type: application/json
   "presupuestoMax": 2000,
   "consentimientoDatos": true,
   "destinos": [
-    { "idDestino": 3, "fechaDesde": "{{$localDatetime 'YYYY-MM-DD' 45 d}}", "fechaHasta": "{{$localDatetime 'YYYY-MM-DD' 50 d}}" }
+    { "idDestino": {{calafate}}, "fechaDesde": "{{$localDatetime 'YYYY-MM-DD' 45 d}}", "fechaHasta": "{{$localDatetime 'YYYY-MM-DD' 50 d}}" }
   ]
 }
 
@@ -530,7 +647,7 @@ Content-Type: application/json
 POST {{api}}/panel/solicitudes/1/opciones
 Authorization: Bearer {{login.response.body.token}}
 
-### Pasar las tres a En armado (ejecutá este, cambiá el 1 por 2 y por 3, y ejecutalo de nuevo)
+### Pasar las tres a En armado (se ejecuta este, se cambia el 1 por 2 y por 3, y se ejecuta de nuevo)
 PATCH {{api}}/panel/solicitudes/2/estado
 Content-Type: application/json
 Authorization: Bearer {{login.response.body.token}}
@@ -565,7 +682,7 @@ Content-Type: application/json
 ################ SESIÓN 6: preparar una solicitud creada desde el navegador ################
 @idNueva = 1
 
-### Listado (buscá tu solicitud y anotá su id arriba)
+### Listado (se busca la solicitud y se anota su id arriba)
 GET {{api}}/panel/solicitudes
 Authorization: Bearer {{login.response.body.token}}
 
@@ -588,14 +705,14 @@ Authorization: Bearer {{login.response.body.token}}
 { "estado": "PROPUESTA_ENVIADA" }
 
 ################ HU-09: MANTENIMIENTO DEL CATÁLOGO ################
-# Con el seed recién corrido: el servicio 1 es "Hotel Altos del Valle" y su tarifa es la 1.
+# Con la PREPARACIÓN recién ejecutada: el servicio 1 es "Hotel Altos del Valle" y su tarifa es la 1.
 
 ### Crit. 2: listado con el estado de cada servicio (Vigente, Vencido o Baja)
 GET {{api}}/servicios/mantenimiento
 Authorization: Bearer {{login.response.body.token}}
 
 ### Listado filtrado por proveedor y destino
-GET {{api}}/servicios/mantenimiento?idProveedor=1&idDestino=1
+GET {{api}}/servicios/mantenimiento?idProveedor=1&idDestino={{bariloche}}
 Authorization: Bearer {{login.response.body.token}}
 
 ### Crit. 1: editar el monto de la tarifa 1 (160 → 175)
@@ -641,7 +758,7 @@ Authorization: Bearer {{login.response.body.token}}
 { "activo": false }
 
 ### Crit. 3: ya no figura entre los disponibles (autocompletado de la carga)
-GET {{api}}/servicios?idProveedor=1&idDestino=1
+GET {{api}}/servicios?idProveedor=1&idDestino={{bariloche}}
 Authorization: Bearer {{login.response.body.token}}
 
 ### Reactivar el servicio 1
@@ -825,7 +942,7 @@ Content-Type: application/json
 
 { "codigo": "{{altaAereo.response.body.codigoSeguimiento}}", "apellido": "Perez" }
 
-### Panel: solo los pedidos de aéreo (anotá el id del de Juan Pérez en @idAereo)
+### Panel: solo los pedidos de aéreo (el id del de Juan Pérez se anota en @idAereo)
 GET {{api}}/panel/solicitudes?tipo=SOLO_AEREO
 Authorization: Bearer {{login.response.body.token}}
 
@@ -942,3 +1059,108 @@ Authorization: Bearer {{login.response.body.token}}
 ### El mismo token, después de cerrar sesión → 401
 GET {{api}}/proveedores
 Authorization: Bearer {{login.response.body.token}}
+
+################ OTRO DESTINO ################
+# El cliente pide un destino que no está en la lista: va la ciudad o el lugar, con su país
+
+### Solicitud con Bariloche y un destino fuera de la lista → 201
+POST {{api}}/solicitudes
+Content-Type: application/json
+
+{
+  "nombreCliente": "Valentina",
+  "apellidoCliente": "Sosa",
+  "email": "valentina@ejemplo.com",
+  "cantidadAdultos": 2,
+  "presupuestoMax": 6000,
+  "consentimientoDatos": true,
+  "destinos": [
+    { "idDestino": {{bariloche}}, "fechaDesde": "{{$localDatetime 'YYYY-MM-DD' 30 d}}", "fechaHasta": "{{$localDatetime 'YYYY-MM-DD' 34 d}}" },
+    { "ciudad": "Hội An", "pais": "Vietnam", "fechaDesde": "{{$localDatetime 'YYYY-MM-DD' 36 d}}", "fechaHasta": "{{$localDatetime 'YYYY-MM-DD' 40 d}}" }
+  ]
+}
+
+### Un país que no está en la lista, o la ciudad vacía → 400
+POST {{api}}/solicitudes
+Content-Type: application/json
+
+{
+  "nombreCliente": "Valentina",
+  "apellidoCliente": "Sosa",
+  "email": "valentina@ejemplo.com",
+  "cantidadAdultos": 2,
+  "presupuestoMax": 6000,
+  "consentimientoDatos": true,
+  "destinos": [
+    { "ciudad": "Hội An", "pais": "Vietnán", "fechaDesde": "{{$localDatetime 'YYYY-MM-DD' 30 d}}", "fechaHasta": "{{$localDatetime 'YYYY-MM-DD' 34 d}}" },
+    { "ciudad": " ", "pais": "Vietnam", "fechaDesde": "{{$localDatetime 'YYYY-MM-DD' 36 d}}", "fechaHasta": "{{$localDatetime 'YYYY-MM-DD' 40 d}}" }
+  ]
+}
+
+@idOtro = 1
+@idTramoOtro = 1
+
+### Detalle: el destino pedido figura con idDestino null y otroDestino (el id de la solicitud y el del destino se anotan arriba)
+GET {{api}}/panel/solicitudes/{{idOtro}}
+Authorization: Bearer {{login.response.body.token}}
+
+### Pasarla a En armado
+PATCH {{api}}/panel/solicitudes/{{idOtro}}/estado
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{ "estado": "EN_ARMADO" }
+
+### Armar las opciones con un destino sin asignar → 409
+POST {{api}}/panel/solicitudes/{{idOtro}}/opciones
+Authorization: Bearer {{login.response.body.token}}
+
+### Crear el destino en el catálogo → 201 (su id se anota para asignarlo)
+# @name hoian
+POST {{api}}/destinos
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{ "nombre": "Hoi An", "provincia": "Quang Nam", "pais": "Vietnam" }
+
+### Asignarlo al destino que pidió el cliente → 200 (con la solicitud En armado; si no, 409)
+PATCH {{api}}/panel/solicitudes/{{idOtro}}/destinos/{{idTramoOtro}}
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{ "idDestino": {{hoian.response.body.id}} }
+
+################ MÁRGENES E IMPUESTOS ################
+
+### Listado: los más nuevos primero
+GET {{api}}/panel/parametros
+Authorization: Bearer {{login.response.body.token}}
+
+### Alta con fecha de fin → 201
+# @name comision
+POST {{api}}/panel/parametros
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{ "concepto": "Comision", "aplicaA": "Excursion", "valorPorcentual": 5, "vigenciaDesde": "2027-01-01", "vigenciaHasta": "2027-03-31" }
+
+### Tipo de servicio desconocido, más del 100 % y vigencia invertida → 400
+POST {{api}}/panel/parametros
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{ "concepto": "Margen", "aplicaA": "Vuelos", "valorPorcentual": 120, "vigenciaDesde": "2027-03-31", "vigenciaHasta": "2027-01-01" }
+
+### Editar → 200
+PUT {{api}}/panel/parametros/{{comision.response.body.id}}
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{ "concepto": "Comision", "aplicaA": "Excursion", "valorPorcentual": 7.5, "vigenciaDesde": "2027-01-01", "vigenciaHasta": null }
+
+### Quitar → 204
+DELETE {{api}}/panel/parametros/{{comision.response.body.id}}
+Authorization: Bearer {{login.response.body.token}}
+
+### Sin sesión → 401
+GET {{api}}/panel/parametros

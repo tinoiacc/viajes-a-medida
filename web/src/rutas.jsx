@@ -5,11 +5,13 @@ import { Asistente } from './paginas/cliente/Asistente.jsx';
 import { PedidoAereo } from './paginas/cliente/PedidoAereo.jsx';
 import { Seguimiento } from './paginas/cliente/Seguimiento.jsx';
 import { DetallePaquete } from './paginas/cliente/Paquetes.jsx';
+import { Privacidad } from './paginas/cliente/Privacidad.jsx';
 import { PanelAgente } from './paginas/agente/PanelAgente.jsx';
 import { ListaSolicitudes } from './paginas/agente/ListaSolicitudes.jsx';
 import { DetalleSolicitud } from './paginas/agente/DetalleSolicitud.jsx';
 import { Catalogo } from './paginas/agente/Catalogo.jsx';
 import { Paquetes } from './paginas/agente/Paquetes.jsx';
+import { Parametros } from './paginas/agente/Parametros.jsx';
 
 // Todas las pantallas de la web. Están definidas acá (y no con <Routes> dentro de los componentes)
 // porque así los enlaces con viewTransition animan el cambio de pantalla.
@@ -27,6 +29,7 @@ export const router = createBrowserRouter([
           { path: 'aereo', element: <PedidoAereo /> },
           { path: 'seguimiento', element: <Seguimiento /> },
           { path: 'paquetes/:id', element: <DetallePaquete /> },
+          { path: 'privacidad', element: <Privacidad /> },
           {
             path: 'agente',
             element: <PanelAgente />,
@@ -35,6 +38,7 @@ export const router = createBrowserRouter([
               { path: 'solicitudes/:id', element: <DetalleSolicitud /> },
               { path: 'catalogo', element: <Catalogo /> },
               { path: 'paquetes', element: <Paquetes /> },
+              { path: 'margenes', element: <Parametros /> },
             ],
           },
           { path: '*', element: <p className="tarjeta centrada">La página no existe.</p> },

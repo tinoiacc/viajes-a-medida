@@ -1,0 +1,306 @@
+﻿destino;provincia;pais
+Bariloche;Río Negro;Argentina
+Buenos Aires;Ciudad de Buenos Aires;Argentina
+Cafayate;Salta;Argentina
+El Bolsón;Río Negro;Argentina
+El Calafate;Santa Cruz;Argentina
+El Chaltén;Santa Cruz;Argentina
+Esquel;Chubut;Argentina
+Las Grutas;Río Negro;Argentina
+Mar del Plata;Buenos Aires;Argentina
+Mendoza;Mendoza;Argentina
+Pinamar;Buenos Aires;Argentina
+Puerto Iguazú;Misiones;Argentina
+Puerto Madryn;Chubut;Argentina
+Purmamarca;Jujuy;Argentina
+Salta;Salta;Argentina
+San Martín de los Andes;Neuquén;Argentina
+San Rafael;Mendoza;Argentina
+Termas de Río Hondo;Santiago del Estero;Argentina
+Ushuaia;Tierra del Fuego;Argentina
+Villa La Angostura;Neuquén;Argentina
+Berlín;Berlín;Alemania
+Colonia;Renania del Norte-Westfalia;Alemania
+Fráncfort;Hesse;Alemania
+Múnich;Baviera;Alemania
+Aruba;Aruba;Aruba
+Cairns;Queensland;Australia
+Melbourne;Victoria;Australia
+Sídney;Nueva Gales del Sur;Australia
+Innsbruck;Tirol;Austria
+Salzburgo;Salzburgo;Austria
+Viena;Viena;Austria
+Nassau;Nueva Providencia;Bahamas
+Brujas;Flandes Occidental;Bélgica
+Bruselas;Región de Bruselas-Capital;Bélgica
+Copacabana;La Paz;Bolivia
+La Paz;La Paz;Bolivia
+Santa Cruz de la Sierra;Santa Cruz;Bolivia
+Sucre;Chuquisaca;Bolivia
+Uyuni;Potosí;Bolivia
+Angra dos Reis;Río de Janeiro;Brasil
+Arraial d'Ajuda;Bahía;Brasil
+Arraial do Cabo;Río de Janeiro;Brasil
+Bombinhas;Santa Catarina;Brasil
+Bonito;Mato Grosso del Sur;Brasil
+Búzios;Río de Janeiro;Brasil
+Cabo Frío;Río de Janeiro;Brasil
+Camboriú;Santa Catarina;Brasil
+Fernando de Noronha;Pernambuco;Brasil
+Florianópolis;Santa Catarina;Brasil
+Fortaleza;Ceará;Brasil
+Foz de Iguazú;Paraná;Brasil
+Garopaba;Santa Catarina;Brasil
+Gramado;Río Grande del Sur;Brasil
+Ilha Grande;Río de Janeiro;Brasil
+Ilhabela;San Pablo;Brasil
+Itacaré;Bahía;Brasil
+Jericoacoara;Ceará;Brasil
+João Pessoa;Paraíba;Brasil
+Lençóis Maranhenses;Marañón;Brasil
+Maceió;Alagoas;Brasil
+Maragogi;Alagoas;Brasil
+Morro de São Paulo;Bahía;Brasil
+Natal;Río Grande del Norte;Brasil
+Paraty;Río de Janeiro;Brasil
+Pipa;Río Grande del Norte;Brasil
+Porto de Galinhas;Pernambuco;Brasil
+Porto Seguro;Bahía;Brasil
+Praia do Forte;Bahía;Brasil
+Praia do Rosa;Santa Catarina;Brasil
+Recife;Pernambuco;Brasil
+Río de Janeiro;Río de Janeiro;Brasil
+Salvador de Bahía;Bahía;Brasil
+San Pablo;San Pablo;Brasil
+Trancoso;Bahía;Brasil
+Ubatuba;San Pablo;Brasil
+Siem Reap;Siem Reap;Camboya
+Banff;Alberta;Canadá
+Cataratas del Niágara;Ontario;Canadá
+Ciudad de Quebec;Quebec;Canadá
+Montreal;Quebec;Canadá
+Ottawa;Ontario;Canadá
+Toronto;Ontario;Canadá
+Vancouver;Columbia Británica;Canadá
+Whistler;Columbia Británica;Canadá
+Chiloé;Los Lagos;Chile
+Iquique;Tarapacá;Chile
+Isla de Pascua;Valparaíso;Chile
+La Serena;Coquimbo;Chile
+Pucón;La Araucanía;Chile
+Puerto Montt;Los Lagos;Chile
+Puerto Natales;Magallanes;Chile
+Puerto Varas;Los Lagos;Chile
+Punta Arenas;Magallanes;Chile
+San Pedro de Atacama;Antofagasta;Chile
+Santiago de Chile;Región Metropolitana;Chile
+Valparaíso;Valparaíso;Chile
+Viña del Mar;Valparaíso;Chile
+Pekín;Pekín;China
+Shanghái;Shanghái;China
+Bogotá;Bogotá;Colombia
+Cartagena de Indias;Bolívar;Colombia
+Medellín;Antioquia;Colombia
+Salento;Quindío;Colombia
+San Andrés;San Andrés y Providencia;Colombia
+Santa Marta;Magdalena;Colombia
+Seúl;Seúl;Corea del Sur
+La Fortuna;Alajuela;Costa Rica
+Manuel Antonio;Puntarenas;Costa Rica
+Monteverde;Puntarenas;Costa Rica
+San José;San José;Costa Rica
+Tamarindo;Guanacaste;Costa Rica
+Tortuguero;Limón;Costa Rica
+Dubrovnik;Dubrovnik-Neretva;Croacia
+Split;Split-Dalmacia;Croacia
+Cayo Coco;Ciego de Ávila;Cuba
+Cayo Santa María;Villa Clara;Cuba
+Guardalavaca;Holguín;Cuba
+La Habana;La Habana;Cuba
+Trinidad;Sancti Spíritus;Cuba
+Varadero;Matanzas;Cuba
+Curazao;Curazao;Curazao
+Copenhague;Región Capital;Dinamarca
+Guayaquil;Guayas;Ecuador
+Islas Galápagos;Galápagos;Ecuador
+Quito;Pichincha;Ecuador
+Asuán;Asuán;Egipto
+El Cairo;El Cairo;Egipto
+Luxor;Luxor;Egipto
+Abu Dabi;Abu Dabi;Emiratos Árabes Unidos
+Dubái;Dubái;Emiratos Árabes Unidos
+Barcelona;Cataluña;España
+Bilbao;País Vasco;España
+Gran Canaria;Islas Canarias;España
+Granada;Andalucía;España
+Ibiza;Islas Baleares;España
+Madrid;Comunidad de Madrid;España
+Málaga;Andalucía;España
+Marbella;Andalucía;España
+Palma de Mallorca;Islas Baleares;España
+San Sebastián;País Vasco;España
+Santiago de Compostela;Galicia;España
+Sevilla;Andalucía;España
+Tenerife;Islas Canarias;España
+Toledo;Castilla-La Mancha;España
+Valencia;Comunidad Valenciana;España
+Aspen;Colorado;Estados Unidos
+Boston;Massachusetts;Estados Unidos
+Cayo Hueso;Florida;Estados Unidos
+Chicago;Illinois;Estados Unidos
+Filadelfia;Pensilvania;Estados Unidos
+Fort Lauderdale;Florida;Estados Unidos
+Gran Cañón;Arizona;Estados Unidos
+Honolulu;Hawái;Estados Unidos
+Las Vegas;Nevada;Estados Unidos
+Los Ángeles;California;Estados Unidos
+Maui;Hawái;Estados Unidos
+Miami;Florida;Estados Unidos
+Nueva Orleans;Luisiana;Estados Unidos
+Nueva York;Nueva York;Estados Unidos
+Orlando;Florida;Estados Unidos
+San Diego;California;Estados Unidos
+San Francisco;California;Estados Unidos
+Seattle;Washington;Estados Unidos
+Vail;Colorado;Estados Unidos
+Washington D.C.;Distrito de Columbia;Estados Unidos
+Helsinki;Uusimaa;Finlandia
+Rovaniemi;Laponia;Finlandia
+Burdeos;Nueva Aquitania;Francia
+Cannes;Provenza-Alpes-Costa Azul;Francia
+Chamonix;Auvernia-Ródano-Alpes;Francia
+Lyon;Auvernia-Ródano-Alpes;Francia
+Marsella;Provenza-Alpes-Costa Azul;Francia
+Mont Saint-Michel;Normandía;Francia
+Niza;Provenza-Alpes-Costa Azul;Francia
+París;Isla de Francia;Francia
+Atenas;Ática;Grecia
+Creta;Creta;Grecia
+Mykonos;Egeo Meridional;Grecia
+Rodas;Egeo Meridional;Grecia
+Santorini;Egeo Meridional;Grecia
+Antigua Guatemala;Sacatepéquez;Guatemala
+Lago de Atitlán;Sololá;Guatemala
+Tikal;Petén;Guatemala
+Roatán;Islas de la Bahía;Honduras
+Hong Kong;Hong Kong;Hong Kong
+Budapest;Budapest;Hungría
+Agra;Uttar Pradesh;India
+Jaipur;Rajastán;India
+Nueva Delhi;Delhi;India
+Bali;Bali;Indonesia
+Dublín;Leinster;Irlanda
+Reikiavik;Región de la Capital;Islandia
+Jerusalén;Jerusalén;Israel
+Tel Aviv;Tel Aviv;Israel
+Amalfi;Campania;Italia
+Bolonia;Emilia-Romaña;Italia
+Capri;Campania;Italia
+Cinque Terre;Liguria;Italia
+Florencia;Toscana;Italia
+Lago de Como;Lombardía;Italia
+Milán;Lombardía;Italia
+Nápoles;Campania;Italia
+Palermo;Sicilia;Italia
+Pisa;Toscana;Italia
+Positano;Campania;Italia
+Roma;Lacio;Italia
+Siena;Toscana;Italia
+Sorrento;Campania;Italia
+Taormina;Sicilia;Italia
+Venecia;Véneto;Italia
+Verona;Véneto;Italia
+Montego Bay;Saint James;Jamaica
+Negril;Westmoreland;Jamaica
+Ocho Ríos;Saint Ann;Jamaica
+Kioto;Kioto;Japón
+Osaka;Osaka;Japón
+Tokio;Tokio;Japón
+Petra;Ma'an;Jordania
+Maldivas;Maldivas;Maldivas
+La Valeta;Malta;Malta
+Fez;Fez-Mequinez;Marruecos
+Marrakech;Marrakech-Safí;Marruecos
+Bacalar;Quintana Roo;México
+Cancún;Quintana Roo;México
+Ciudad de México;Ciudad de México;México
+Cozumel;Quintana Roo;México
+Guadalajara;Jalisco;México
+Holbox;Quintana Roo;México
+Isla Mujeres;Quintana Roo;México
+Los Cabos;Baja California Sur;México
+Mérida;Yucatán;México
+Oaxaca;Oaxaca;México
+Playa del Carmen;Quintana Roo;México
+Puerto Vallarta;Jalisco;México
+San Miguel de Allende;Guanajuato;México
+Tulum;Quintana Roo;México
+Montecarlo;Mónaco;Mónaco
+Bergen;Vestland;Noruega
+Oslo;Oslo;Noruega
+Tromsø;Troms;Noruega
+Auckland;Auckland;Nueva Zelanda
+Queenstown;Otago;Nueva Zelanda
+Ámsterdam;Holanda Septentrional;Países Bajos
+Bocas del Toro;Bocas del Toro;Panamá
+Ciudad de Panamá;Panamá;Panamá
+San Blas;Guna Yala;Panamá
+Asunción;Asunción;Paraguay
+Ciudad del Este;Alto Paraná;Paraguay
+Encarnación;Itapúa;Paraguay
+Arequipa;Arequipa;Perú
+Cusco;Cusco;Perú
+Lima;Lima;Perú
+Machu Picchu;Cusco;Perú
+Máncora;Piura;Perú
+Paracas;Ica;Perú
+Puno;Puno;Perú
+Valle Sagrado;Cusco;Perú
+Bora Bora;Islas de Sotavento;Polinesia Francesa
+Tahití;Islas de Barlovento;Polinesia Francesa
+Cracovia;Pequeña Polonia;Polonia
+Varsovia;Mazovia;Polonia
+Albufeira;Algarve;Portugal
+Funchal;Madeira;Portugal
+Lisboa;Lisboa;Portugal
+Oporto;Norte;Portugal
+Sintra;Lisboa;Portugal
+San Juan de Puerto Rico;San Juan;Puerto Rico
+Edimburgo;Escocia;Reino Unido
+Londres;Inglaterra;Reino Unido
+Praga;Praga;República Checa
+Bayahíbe;La Altagracia;República Dominicana
+Puerto Plata;Puerto Plata;República Dominicana
+Punta Cana;La Altagracia;República Dominicana
+Samaná;Samaná;República Dominicana
+Santo Domingo;Distrito Nacional;República Dominicana
+Singapur;Singapur;Singapur
+Ciudad del Cabo;Cabo Occidental;Sudáfrica
+Johannesburgo;Gauteng;Sudáfrica
+Parque Kruger;Mpumalanga;Sudáfrica
+Estocolmo;Estocolmo;Suecia
+Ginebra;Ginebra;Suiza
+Interlaken;Berna;Suiza
+Lucerna;Lucerna;Suiza
+Zermatt;Valais;Suiza
+Zúrich;Zúrich;Suiza
+Bangkok;Bangkok;Tailandia
+Chiang Mai;Chiang Mai;Tailandia
+Koh Samui;Surat Thani;Tailandia
+Krabi;Krabi;Tailandia
+Phuket;Phuket;Tailandia
+Zanzíbar;Zanzíbar;Tanzania
+Capadocia;Nevşehir;Turquía
+Estambul;Estambul;Turquía
+Cabo Polonio;Rocha;Uruguay
+Colonia del Sacramento;Colonia;Uruguay
+José Ignacio;Maldonado;Uruguay
+La Paloma;Rocha;Uruguay
+Montevideo;Montevideo;Uruguay
+Piriápolis;Maldonado;Uruguay
+Punta del Diablo;Rocha;Uruguay
+Punta del Este;Maldonado;Uruguay
+Termas del Daymán;Salto;Uruguay
+Bahía de Ha Long;Quang Ninh;Vietnam
+Ciudad Ho Chi Minh;Ho Chi Minh;Vietnam
+Hanói;Hanói;Vietnam

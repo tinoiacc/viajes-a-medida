@@ -111,6 +111,12 @@ describe('Importación del catálogo con destinos nuevos (HU-08)', () => {
     expect(db.estado.destinos.at(-1)).toMatchObject({ provincia: 'Río Negro', pais: 'Argentina' });
   });
 
+  it('un país que no está en la lista de países rechaza la fila', async () => {
+    const r = await importarCatalogo(1, csv(fila('Sapporo', 'Festival de la nieve', 'Hokkaido', 'Japon del Norte')));
+    expect(r.importadas).toBe(0);
+    expect(r.rechazadas).toEqual([{ fila: 2, motivo: 'el país no está en la lista de países' }]);
+  });
+
   it('si la base falla en el medio, no queda nada guardado (ni el destino nuevo)', async () => {
     const contenido = csv(
       fila('Ushuaia', 'Tren del Fin del Mundo', 'Tierra del Fuego', 'Argentina'),
@@ -127,13 +133,13 @@ describe('Importación del catálogo con destinos nuevos (HU-08)', () => {
   });
 });
 
-describe('Unificar países y provincias', () => {
+describe('Unificar provincias', () => {
   it('usa la forma ya cargada si solo cambian acentos o mayúsculas', () => {
-    expect(unificar('Mexico', ['México', 'Brasil'])).toBe('México');
-    expect(unificar('BRASIL', ['México', 'Brasil'])).toBe('Brasil');
+    expect(unificar('rio negro', ['Río Negro', 'Neuquén'])).toBe('Río Negro');
+    expect(unificar('NEUQUÉN', ['Río Negro', 'Neuquén'])).toBe('Neuquén');
   });
 
   it('si no hay ninguna parecida, queda como se escribió', () => {
-    expect(unificar('Chile', ['México', 'Brasil'])).toBe('Chile');
+    expect(unificar('Chubut', ['Río Negro', 'Neuquén'])).toBe('Chubut');
   });
 });

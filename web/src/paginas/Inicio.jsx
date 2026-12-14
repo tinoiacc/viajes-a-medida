@@ -6,7 +6,7 @@ import { PaquetesPublicados } from './cliente/Paquetes.jsx';
 export function Inicio() {
   return (
     <>
-      {/* Las portadas que van rotando: Armá tu viaje y Pedí tu aéreo */}
+      {/* Las portadas que van rotando: Armá tu viaje, Pedí tu aéreo y los paquetes */}
       <Portada />
 
       <FraseRotativa />

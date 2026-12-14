@@ -17,6 +17,7 @@ export function PanelAgente() {
           <NavLink to="/agente" end viewTransition>Solicitudes</NavLink>
           <NavLink to="/agente/catalogo" viewTransition>Catálogo</NavLink>
           <NavLink to="/agente/paquetes" viewTransition>Paquetes</NavLink>
+          <NavLink to="/agente/margenes" viewTransition>Márgenes</NavLink>
         </nav>
         <div className="sesion-agente">
           <span className="texto-suave">{sesion.usuario.nombre}</span>

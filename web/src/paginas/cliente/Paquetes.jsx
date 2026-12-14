@@ -155,7 +155,7 @@ export function PaquetesPublicados() {
       ) : (
         <div className="grilla-paquetes">
           {visibles.map((p) => (
-            // state: el detalle se muestra al instante con lo que ya tenemos. Mientras se pasa a esa pantalla,
+            // state: el detalle se muestra al instante con los datos que ya están en la lista. Mientras se pasa a esa pantalla,
             // NavLink le pone la clase "transitioning" a la tarjeta y la tarjeta "crece" hasta la portada del
             // detalle (ver "Transiciones entre pantallas" en estilos.css)
             <NavLink key={p.id} to={`/paquetes/${p.id}`} state={{ paquete: p }} viewTransition

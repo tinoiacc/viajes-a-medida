@@ -1,8 +1,10 @@
 import { Router } from 'express';
 import { validar } from '../../middlewares/validar.js';
 import { requiereAgente } from '../../middlewares/autenticacion.js';
-import { filtroSolicitudes, parametroId, esquemaCambioEstado } from './panel.esquemas.js';
-import { listarSolicitudes, obtenerSolicitud, cambiarEstado } from './panel.servicio.js';
+import {
+  filtroSolicitudes, parametroId, esquemaCambioEstado, parametrosTramo, esquemaAsignacionDestino,
+} from './panel.esquemas.js';
+import { listarSolicitudes, obtenerSolicitud, cambiarEstado, asignarDestino } from './panel.servicio.js';
 import { generarOpciones } from '../ensamblaje/ensamblaje.servicio.js';
 import { esquemaCotizacion } from '../aereo/aereo.esquemas.js';
 import { crearCotizacion } from '../aereo/aereo.servicio.js';
@@ -27,6 +29,12 @@ rutasPanel.get('/solicitudes/:id', async (req, res) => {
 rutasPanel.patch('/solicitudes/:id/estado', validar(esquemaCambioEstado), async (req, res) => {
   const { id } = parametroId.parse(req.params);
   res.json(await cambiarEstado(id, req.body.estado, req.usuario.id));
+});
+
+// "Otro destino": el agente le asigna un destino del catálogo al que pidió el cliente
+rutasPanel.patch('/solicitudes/:id/destinos/:idTramo', validar(esquemaAsignacionDestino), async (req, res) => {
+  const { id, idTramo } = parametrosTramo.parse(req.params);
+  res.json(await asignarDestino(id, idTramo, req.body.idDestino));
 });
 
 // HU-11: armado automático de las opciones de viaje

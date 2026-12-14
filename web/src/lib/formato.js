@@ -3,6 +3,10 @@ export const formatearFecha = (fecha) =>
   new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
     .format(new Date(fecha));
 
+// Día y mes de una fecha del viaje, corto: 28/1
+export const formatearDiaMes = (fecha) =>
+  new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'numeric', timeZone: 'UTC' }).format(new Date(fecha));
+
 // Momentos (por ejemplo, un cambio de estado): se muestran en la hora local
 export const formatearMomento = (fecha) =>
   new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })

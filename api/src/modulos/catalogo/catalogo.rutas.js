@@ -12,6 +12,7 @@ import {
   crearDestino,
 } from './catalogo.servicio.js';
 import { importarCatalogo } from './etl.js';
+import { PAISES } from './paises.js';
 
 export const rutasCatalogo = Router();
 
@@ -24,7 +25,13 @@ rutasCatalogo.get('/destinos', async (req, res) => {
   res.json(destinos);
 });
 
-// Alta de un destino nuevo (solo agente), desde la carga manual
+// Países (público): el cliente elige uno cuando su destino no está en la lista, y el agente al crear un
+// destino. Cambian solo con una versión nueva: el navegador los guarda una hora
+rutasCatalogo.get('/paises', (req, res) => {
+  res.set('Cache-Control', 'public, max-age=3600').json(PAISES);
+});
+
+// Alta de un destino nuevo (solo agente), desde la carga manual o al asignar un "otro destino"
 rutasCatalogo.post('/destinos', requiereAgente, validar(esquemaDestino), async (req, res) => {
   res.status(201).json(await crearDestino(req.body));
 });

@@ -1,17 +1,24 @@
 import { describe, it, expect } from 'vitest';
-import { ensamblar, cantidadExcursiones } from '../src/modulos/ensamblaje/motorEnsamblaje.js';
+import { ensamblar, cantidadExcursiones, pesoConfort } from '../src/modulos/ensamblaje/motorEnsamblaje.js';
 
 // Un catálogo chico, sin parámetros comerciales: el precio de cada opción es su costo neto.
 // 2 pasajeros, 4 noches. Traslado 20 × 2 = 40; excursiones A (25) y B (40) × 2 = 130.
 // Hoteles en base doble, 1 habitación × 4 noches: Económico 400, Medio 600, Lujo 1.200.
 const FECHA = new Date('2026-10-28T12:00:00Z');
 
+const fecha = (texto) => new Date(`${texto}T00:00:00Z`);
+
+// Una tarifa vigente todo 2027, salvo que se pidan otras fechas
+const tarifa = (id, montoNeto, { moneda = 'USD', base = 1, desde = '2027-01-01', hasta = '2027-12-31' } = {}) => ({
+  id, montoNeto, moneda, baseOcupacion: base, vigenciaDesde: fecha(desde), vigenciaHasta: fecha(hasta),
+});
+
 const servicio = (idServicio, tipo, nombre, montoNeto, { categoria = null, moneda = 'USD' } = {}) => ({
   idServicio,
   tipo,
   nombre,
   categoria,
-  tarifa: { id: idServicio * 10, montoNeto, moneda, baseOcupacion: tipo === 'Alojamiento' ? 2 : 1 },
+  tarifas: [tarifa(idServicio * 10, montoNeto, { moneda, base: tipo === 'Alojamiento' ? 2 : 1 })],
 });
 
 const tramo = (servicios, cambios = {}) => ({
@@ -72,6 +79,24 @@ describe('Motor de ensamblaje (HU-11)', () => {
     expect(hoteles(r)).toEqual([3, 2, 1]);
   });
 
+  it('cada opción trae su puntaje y sus dos partes: S = (1 − w)·precio + w·confort', () => {
+    const r = armar({ prioridadPrecioConfort: 4 }); // el confort pesa 75 % y el precio, 25 %
+    expect(pesoConfort(4)).toBe(0.75);
+    for (const o of r.opciones) {
+      expect(o.puntaje).toBeCloseTo(0.25 * o.puntajePrecio + 0.75 * o.puntajeConfort);
+    }
+    // Van de mayor a menor puntaje; la más barata tiene 1 en precio y la de mejor categoría, 1 en confort
+    const puntajes = r.opciones.map((o) => o.puntaje);
+    expect(puntajes).toEqual([...puntajes].sort((a, b) => b - a));
+    expect(r.opciones.find((o) => o.items[0].idServicio === 1).puntajePrecio).toBe(1); // Económico
+    expect(r.opciones.find((o) => o.items[0].idServicio === 3).puntajeConfort).toBe(1); // Lujo
+  });
+
+  it('informa cuántas combinaciones comparó y cuántas entraban en el presupuesto', () => {
+    expect(armar().resumen).toEqual({ combinaciones: 3, dentroDelPresupuesto: 3 });
+    expect(armar({ presupuestoMax: 700 }).resumen).toEqual({ combinaciones: 3, dentroDelPresupuesto: 2 });
+  });
+
   it('no repite una excursión que ofrecen dos proveedores: elige la más barata', () => {
     const [primera] = armar().opciones;
     expect(servicios(primera)).toContain(6);       // Excursión A a USD 25
@@ -112,6 +137,7 @@ describe('Motor de ensamblaje (HU-11)', () => {
       expect(ids.some((id) => [11, 12].includes(id))).toBe(true); // y uno del segundo
     });
     expect(r.avisos.some((a) => a.includes('No hay traslados disponibles en Sur'))).toBe(true);
+    expect(r.resumen.combinaciones).toBe(4); // 2 hoteles × 2 hoteles
   });
 
   it('avisa si el catálogo alcanza para menos de 3 opciones', () => {
@@ -122,6 +148,38 @@ describe('Motor de ensamblaje (HU-11)', () => {
 
   it('informa cuando un destino no tiene servicios disponibles (crit. 3)', () => {
     expect(() => armar({}, [tramo([])])).toThrow(/No hay servicios disponibles en Destino de prueba/);
+  });
+
+  it('cobra el hotel noche por noche: una estadía que cruza dos temporadas usa las dos tarifas', () => {
+    // Enero 235 y febrero 330 por noche (habitación doble); "hasta el 31/1" incluye esa noche
+    const riu = {
+      ...servicio(20, 'Alojamiento', 'Hotel Riu', 0, { categoria: '5' }),
+      tarifas: [
+        tarifa(202, 330, { base: 2, desde: '2027-02-01', hasta: '2027-02-28' }),
+        tarifa(201, 235, { base: 2, desde: '2027-01-01', hasta: '2027-01-31' }),
+      ],
+    };
+    const estadia = tramo([riu], { fechaDesde: fecha('2027-01-28'), fechaHasta: fecha('2027-02-04') });
+    const [opcion] = armar({}, [estadia]).opciones;
+    expect(opcion.items).toMatchObject([
+      { idTarifa: 201, fechaDesde: fecha('2027-01-28'), fechaHasta: fecha('2027-02-01'), cantidad: 4 },
+      { idTarifa: 202, fechaDesde: fecha('2027-02-01'), fechaHasta: fecha('2027-02-04'), cantidad: 3 },
+    ]);
+    expect(opcion.precio).toBe(4 * 235 + 3 * 330); // sin parámetros: el costo neto
+  });
+
+  it('un hotel con alguna noche sin tarifa no se ofrece', () => {
+    const conHueco = {
+      ...servicio(21, 'Alojamiento', 'Hotel con hueco', 0, { categoria: '3' }),
+      tarifas: [
+        tarifa(212, 150, { base: 2, desde: '2027-02-15', hasta: '2027-02-28' }),
+        tarifa(211, 100, { base: 2, desde: '2027-01-01', hasta: '2027-01-31' }),
+      ],
+    };
+    const estadia = { fechaDesde: fecha('2027-01-28'), fechaHasta: fecha('2027-02-04') };
+    expect(() => armar({}, [tramo([conHueco], estadia)])).toThrow(/No hay servicios disponibles/);
+    const r = armar({}, [tramo([conHueco, ECONOMICO], estadia)]);
+    expect(hoteles(r)).toEqual([1]);
   });
 
   it('informa cuando un destino no tiene alojamientos', () => {

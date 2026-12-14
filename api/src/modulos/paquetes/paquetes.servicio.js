@@ -2,6 +2,7 @@ import { prisma } from '../../lib/prisma.js';
 import { aNumero } from '../../lib/formato.js';
 import { ErrorHttp } from '../../middlewares/errores.js';
 import { hoyUTC } from '../catalogo/estadoServicio.js';
+import { tipoCambioVigente } from '../parametros/tipoCambio.servicio.js';
 
 // La imagen no viaja en los listados: se pide aparte, con su propia dirección
 const SIN_IMAGEN = { omit: { imagen: true } };
@@ -13,16 +14,21 @@ const visibleAlCliente = () => ({
   OR: [{ viajeHasta: null }, { viajeHasta: { gte: hoyUTC() } }],
 });
 
-function aRespuesta(p, hoy = hoyUTC()) {
+// pesosPorDolar: el tipo de cambio vigente (null si todavía no se cargó)
+function aRespuesta(p, pesosPorDolar, hoy = hoyUTC()) {
   const precio = aNumero(p.precio);
+  let precioUsd = precio;
+  if (p.moneda === 'ARS') precioUsd = pesosPorDolar ? precio / pesosPorDolar : null;
   return {
     ...p,
     precio,
     // En dólares, para que el cliente pueda filtrar y ordenar paquetes de distintas monedas
-    precioUsd: p.moneda === 'ARS' ? precio / Number(process.env.TIPO_CAMBIO_ARS_USD) : precio,
+    precioUsd,
     vencido: p.viajeHasta !== null && p.viajeHasta < hoy,
   };
 }
+
+const pesosPorDolar = async () => (await tipoCambioVigente())?.pesosPorDolar ?? null;
 
 // Los datos del formulario, como se guardan en la base
 function aGuardar({ imagen, aclaracionPrecio, viajeDesde, viajeHasta, ...resto }) {
@@ -44,13 +50,14 @@ export async function listarPublicados() {
     where: visibleAlCliente(),
     orderBy: { fechaAlta: 'desc' },
   });
-  return paquetes.map((p) => aRespuesta(p));
+  const cambio = await pesosPorDolar();
+  return paquetes.map((p) => aRespuesta(p, cambio));
 }
 
 export async function obtenerPublicado(id) {
   const paquete = await prisma.paqueteAgencia.findFirst({ ...SIN_IMAGEN, where: { id, ...visibleAlCliente() } });
   if (!paquete) throw new ErrorHttp(404, 'El paquete no existe o ya no está disponible');
-  return aRespuesta(paquete);
+  return aRespuesta(paquete, await pesosPorDolar());
 }
 
 // La imagen de un paquete visible. El agente también ve las de los paquetes ocultos o vencidos
@@ -68,16 +75,19 @@ export async function obtenerImagen(id, { delAgente = false } = {}) {
 // Todos los paquetes: publicados, ocultos y vencidos
 export async function listarTodos() {
   const paquetes = await prisma.paqueteAgencia.findMany({ ...SIN_IMAGEN, orderBy: { fechaAlta: 'desc' } });
+  const cambio = await pesosPorDolar();
   const hoy = hoyUTC();
-  return paquetes.map((p) => aRespuesta(p, hoy));
+  return paquetes.map((p) => aRespuesta(p, cambio, hoy));
 }
 
 export async function crearPaquete(datos) {
-  return aRespuesta(await prisma.paqueteAgencia.create({ ...SIN_IMAGEN, data: aGuardar(datos) }));
+  const paquete = await prisma.paqueteAgencia.create({ ...SIN_IMAGEN, data: aGuardar(datos) });
+  return aRespuesta(paquete, await pesosPorDolar());
 }
 
 export async function editarPaquete(id, datos) {
   const existe = await prisma.paqueteAgencia.count({ where: { id } });
   if (!existe) throw new ErrorHttp(404, 'El paquete no existe');
-  return aRespuesta(await prisma.paqueteAgencia.update({ ...SIN_IMAGEN, where: { id }, data: aGuardar(datos) }));
+  const paquete = await prisma.paqueteAgencia.update({ ...SIN_IMAGEN, where: { id }, data: aGuardar(datos) });
+  return aRespuesta(paquete, await pesosPorDolar());
 }

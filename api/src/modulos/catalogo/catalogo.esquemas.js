@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { MONTO_MAXIMO } from '../../lib/formato.js';
+import { PAISES, paisDeLaLista } from './paises.js';
 
 export const TIPOS_SERVICIO = ['Alojamiento', 'Traslado', 'Excursion', 'Adicional'];
 export const MONEDAS = ['USD', 'ARS'];
@@ -39,7 +40,10 @@ export const filaComun = z
     destino: z.string({ message: 'falta el destino' }).min(1, { message: 'falta el destino' })
       .max(100, { message: 'el destino no puede superar los 100 caracteres' }),
     provincia: z.string().max(100, { message: 'la provincia no puede superar los 100 caracteres' }).nullish(),
-    pais: z.string().max(100, { message: 'el país no puede superar los 100 caracteres' }).nullish(),
+    // Si viene, tiene que ser un país de la lista; se guarda como está escrito ahí ("mexico" → "México")
+    pais: z.string().nullish()
+      .refine((p) => !p || paisDeLaLista(p), { message: 'el país no está en la lista de países' })
+      .transform((p) => (p ? paisDeLaLista(p) : p)),
   })
   .refine(vigenciaValida, mensajeVigencia);
 
@@ -68,7 +72,7 @@ const textoDestino = (campo) => z.string({ message: `Ingrese ${campo}` }).trim()
 export const esquemaDestino = z.object({
   nombre: textoDestino('el nombre del destino'),
   provincia: textoDestino('la provincia'),
-  pais: textoDestino('el país'),
+  pais: z.enum(PAISES, { message: 'Seleccione un país de la lista' }),
 });
 
 // Importación de un archivo con la plantilla estándar

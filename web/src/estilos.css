@@ -109,8 +109,10 @@ p { margin: 0 0 0.75rem; }
 .marca-v { height: 46px; width: auto; transition: transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1); }
 .marca:hover .marca-v { transform: rotate(-8deg) scale(1.06); }
 .marca-texto { height: 36px; width: auto; }
-.navegacion { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+/* --separacion: el espacio entre un enlace y otro; la barrita va justo en el medio */
+.navegacion { --separacion: 4px; display: flex; align-items: center; gap: var(--separacion); flex-wrap: wrap; }
 .navegacion a {
+  position: relative;
   padding: 9px 16px;
   border-radius: 999px;
   color: var(--azul);
@@ -123,18 +125,44 @@ p { margin: 0 0 0.75rem; }
 }
 .navegacion a:hover { background: var(--amarillo-tenue); }
 .navegacion a.active { background: var(--azul); color: var(--crema); }
+/* Una barrita entre cada enlace (no antes del primero) */
+.navegacion a + a::before {
+  content: ''; position: absolute; top: 50%; left: calc(var(--separacion) / -2 - 1px);
+  width: 2px; height: 1.2em; transform: translateY(-50%);
+  background: var(--azul); opacity: 0.25;
+}
 
 /* ---------- Pie ---------- */
 .pie { margin-top: auto; background: var(--azul); color: var(--crema); border-radius: 40px 40px 0 0; }
-.pie-interno { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding-top: 36px; padding-bottom: 36px; }
-.pie-marca { display: flex; flex-direction: column; gap: 2px; }
+.pie a { color: inherit; text-decoration: none; }
+.pie a:hover { color: var(--amarillo); text-decoration: underline; }
+/* Columnas que se acomodan solas: si la agencia no cargó una dirección, esa columna no está */
+.pie-columnas { display: flex; flex-wrap: wrap; gap: 32px 48px; padding-top: 44px; padding-bottom: 36px; }
+.pie-marca { flex: 1 1 240px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .pie-nombre { font-weight: 900; font-size: 1.4rem; text-transform: uppercase; letter-spacing: 0.02em; }
 .pie-nombre .icono-avion { color: var(--amarillo); margin-right: 8px; }
 .pie .pincel { font-size: 1.5rem; }
-.pie-datos { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; font-weight: 700; }
-.pie-datos a { color: var(--amarillo); text-decoration: none; }
-.pie-datos a:hover { text-decoration: underline; }
-.pie-datos a.pie-agentes { margin-top: 6px; color: var(--crema); font-size: 0.75rem; font-weight: 600; }
+.pie .pie-instagram {
+  margin-top: 16px; padding: 8px 16px; border: 2px solid var(--amarillo); border-radius: 999px;
+  font-size: 0.85rem; font-weight: 700;
+}
+.pie .pie-instagram strong { color: var(--amarillo); }
+.pie .pie-instagram:hover { background: var(--amarillo); color: var(--azul); text-decoration: none; }
+.pie .pie-instagram:hover strong { color: var(--azul); }
+.pie-columna { flex: 0 0 auto; max-width: 280px; }
+.sin-corte { white-space: nowrap; }
+.pie-columna h2 { margin: 6px 0 14px; font-size: 0.8rem; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; color: var(--amarillo); }
+.pie-columna ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; font-weight: 600; }
+.pie-columna li { display: flex; align-items: flex-start; gap: 10px; line-height: 1.35; }
+.pie-icono { width: 18px; height: 18px; margin-top: 1px; flex-shrink: 0; fill: none; stroke: var(--amarillo); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* La franja legal, más chica y separada por una línea */
+.pie-legal { border-top: 1px solid rgba(243, 239, 234, 0.2); font-size: 0.8rem; }
+.pie-legal-interno { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; padding-top: 18px; padding-bottom: 22px; }
+.pie-legal-textos { display: flex; flex-direction: column; gap: 4px; }
+.pie-legal p { margin: 0; opacity: 0.85; }
+.pie-legal p a { text-decoration: underline; }
+.pie-legal-enlaces { display: flex; align-items: center; gap: 12px 20px; flex-wrap: wrap; font-weight: 700; }
+.pie-data-fiscal img { display: block; height: 64px; width: auto; border-radius: 4px; }
 
 /* ---------- Botones ---------- */
 .boton {
@@ -235,7 +263,13 @@ p { margin: 0 0 0.75rem; }
 .campo-ayuda { font-size: 0.82rem; color: var(--texto-suave); }
 .campo-error { font-size: 0.85rem; font-weight: 700; color: var(--coral); margin: 0; }
 .fila { display: flex; gap: 16px; flex-wrap: wrap; }
+/* El botón a la altura del campo: abajo de todo, con el mismo margen que deja el campo */
+.fila-abajo { align-items: flex-end; }
+.fila-abajo .boton { margin-bottom: 16px; }
 .tramo { border: 2px dashed var(--azul-velo); border-radius: var(--radio); padding: 14px 18px 4px; margin: 0 0 16px; }
+/* "Otro destino": el campo para escribirlo ocupa lo mismo que la lista, con el enlace para volver a ella abajo */
+.destino-otro { flex: 1; min-width: 160px; display: flex; flex-direction: column; }
+.destino-otro .boton-enlace { margin: -8px 0 14px; align-self: flex-start; }
 .tramo legend {
   padding: 3px 12px; border-radius: 999px; background: var(--amarillo); color: var(--azul);
   font-weight: 900; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.07em;
@@ -346,9 +380,9 @@ p { margin: 0 0 0.75rem; }
   transition: color 1s ease;
 }
 .portada-azul { color: var(--crema); }
-.portada-amarillo { color: var(--azul); }
-/* Las dos portadas ocupan la misma celda: el bloque toma el alto de la más alta y no salta al rotar */
-.portada-diapos { display: grid; }
+.portada-amarillo, .portada-claro { color: var(--azul); }
+/* Las portadas ocupan la misma celda: el bloque toma el alto de la más alta y no salta al rotar */
+.portada-diapos { display: grid; border-radius: inherit; }
 .portada-diapo {
   grid-area: 1 / 1;
   display: grid;
@@ -356,6 +390,8 @@ p { margin: 0 0 0.75rem; }
   align-items: center;
   gap: 24px;
   padding: var(--margen-portada) var(--margen-portada) calc(var(--margen-portada) + 36px);
+  border-radius: inherit; /* para que el borde de la portada clara siga las esquinas redondeadas */
+  isolation: isolate; /* los z-index de adentro (la ficha de los paquetes) no se pasan a las otras portadas */
   visibility: hidden;
   /* La que sale sigue a la vista hasta que la nueva termina de taparla */
   transition: visibility 0s 1s;
@@ -368,6 +404,9 @@ p { margin: 0 0 0.75rem; }
 }
 .diapo-azul { background: var(--azul); color: var(--crema); }
 .diapo-amarillo { background: var(--amarillo); color: var(--azul); }
+.diapo-claro { background: var(--papel); color: var(--azul); box-shadow: inset 0 0 0 3px var(--azul); }
+/* Sobre el fondo claro, el pincel amarillo lleva una sombra azul para que se lea */
+.diapo-claro .pincel { text-shadow: 0 0.06em 0 var(--azul); }
 /* Después del círculo, el texto entra deslizándose, de a un renglón */
 .portada-cambio .activa .portada-texto > * { animation: entrar-frase 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.35s both; }
 .portada-cambio .activa .portada-texto > :nth-child(2) { animation-delay: 0.43s; }
@@ -379,7 +418,8 @@ p { margin: 0 0 0.75rem; }
 /* Sobre el amarillo, el pincel va en azul */
 .diapo-amarillo .pincel { color: var(--azul); }
 .portada-bajada { max-width: 470px; font-size: 1.08rem; opacity: 0.9; }
-.portada-acciones { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 26px; }
+/* fit-content: la pausa con el mouse (Portada.jsx) es solo sobre los botones, no sobre el espacio vacío de al lado */
+.portada-acciones { display: flex; gap: 12px; flex-wrap: wrap; width: fit-content; margin-top: 26px; }
 /* La pausa y los puntitos, abajo a la izquierda, por encima de las dos portadas */
 .portada .rotacion-controles {
   position: absolute; z-index: 2; left: var(--margen-portada); bottom: clamp(20px, 3vw, 32px); margin: 0 0 0 -7px;
@@ -486,6 +526,61 @@ p { margin: 0 0 0.75rem; }
 }
 .pasaje-pie::before { left: -10px; }
 .pasaje-pie::after { right: -10px; }
+
+/* Paquetes: la ficha de un paquete flota, se va completando y recibe el sello de "Todo resuelto" */
+.portada-ficha { position: relative; width: 400px; height: 300px; justify-self: center; display: grid; place-items: center; }
+/* Detrás, un círculo amarillo suave y una órbita punteada que gira */
+.portada-ficha::before, .portada-ficha::after { content: ''; position: absolute; border-radius: 50%; }
+.portada-ficha::before { width: 250px; height: 250px; background: var(--amarillo); opacity: 0.35; }
+.portada-ficha::after {
+  width: 380px; height: 230px; border: 3px dashed var(--amarillo); animation: girar 50s linear infinite;
+}
+.ficha {
+  position: relative; z-index: 1; width: 340px; padding-bottom: 22px; border-radius: 24px;
+  background: var(--azul); color: var(--crema);
+  box-shadow: 0 10px 0 var(--azul-hondo);
+  animation: flotar-ficha 6s ease-in-out infinite;
+}
+@keyframes flotar-ficha {
+  0%, 100% { transform: rotate(-8deg) translateY(0); }
+  50% { transform: rotate(-6deg) translateY(-8px); }
+}
+.ficha-cabeza {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 18px 22px 14px; border-bottom: 2px solid rgba(243, 239, 234, 0.2);
+  font-size: 1.05rem; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase;
+}
+.ficha-cabeza .icono-avion { font-size: 1.7rem; color: var(--amarillo); }
+.ficha-servicio { display: flex; align-items: center; gap: 16px; padding: 12px 22px 0; }
+.ficha-servicio svg { width: 30px; height: 30px; fill: currentColor; }
+.ficha-servicio .icono-avion { font-size: 1.9rem; }
+/* Dos renglones por servicio, que se van llenando uno atrás del otro */
+.ficha-renglones { display: grid; flex: 1; gap: 7px; }
+.ficha-renglones span {
+  height: 9px; border-radius: 5px; background: var(--crema); opacity: 0.55;
+  transform-origin: left; animation: llenar 6s ease-out infinite;
+}
+.ficha-renglones span:last-child { width: 60%; opacity: 0.3; }
+.ficha-servicio:nth-child(2) .ficha-renglones span { animation-delay: 0.4s; }
+.ficha-servicio:nth-child(3) .ficha-renglones span { animation-delay: 0.8s; }
+@keyframes llenar {
+  0% { transform: scaleX(0); }
+  12%, 90% { transform: scaleX(1); }
+  100% { transform: scaleX(0); }
+}
+/* El sello cae cuando la ficha está completa */
+.ficha-sello {
+  position: absolute; right: -18px; bottom: -16px;
+  padding: 9px 18px; border-radius: 14px; background: var(--amarillo); color: var(--azul);
+  box-shadow: 0 4px 0 var(--amarillo-hondo);
+  font-size: 1rem; font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase;
+  animation: sellar 6s ease-out infinite;
+}
+@keyframes sellar {
+  0%, 30% { opacity: 0; transform: rotate(-8deg) scale(1.8); }
+  38%, 88% { opacity: 1; transform: rotate(-8deg) scale(1); }
+  100% { opacity: 0; transform: rotate(-8deg) scale(1); }
+}
 
 /* Frase de la marca en un bloque amarillo */
 /* Va rotando cada 10 segundos: el fondo cambia de color suave y el texto entra deslizándose */
@@ -738,7 +833,24 @@ p { margin: 0 0 0.75rem; }
 .desglose dt { color: var(--texto-suave); }
 .desglose dd { margin: 0; text-align: right; font-weight: 700; }
 .desglose .total { font-weight: 900; font-size: 1.15rem; color: var(--azul); border-top: 2px dashed var(--azul-velo); padding-top: 8px; }
+/* Puntaje del motor: se despliega para ver de dónde sale */
+.puntaje { max-width: 420px; margin: 12px 0 0 auto; }
+.puntaje summary { cursor: pointer; text-align: right; font-weight: 900; color: var(--azul); }
+.puntaje summary:focus-visible { outline: 3px solid var(--amarillo); outline-offset: 2px; border-radius: var(--radio-chico); }
+.puntaje .desglose { margin-top: 8px; }
+.puntaje .desglose .total { font-size: 1rem; }
+.puntaje .texto-suave { text-align: right; font-size: 0.85rem; }
 .validar { display: flex; justify-content: flex-end; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 12px; }
+/* Destinos pedidos: un "otro destino" se marca hasta que el agente le asigna uno del catálogo */
+.destino-pedido { margin-bottom: 4px; }
+.destino-pedido > .boton-enlace { margin: 0 0 0 10px; }
+.etiqueta-otro {
+  display: inline-block; margin-left: 8px; padding: 2px 10px; border-radius: 999px; background: var(--amarillo); color: var(--azul);
+  font-size: 0.7rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em;
+}
+.asignar-destino { max-width: 640px; margin: 8px 0 12px; padding: 12px 14px; border: 2px dashed var(--azul-velo); border-radius: var(--radio-chico); }
+.asignar-destino .campo { margin-bottom: 6px; }
+.asignar-destino > .boton-enlace { margin: 0; }
 
 /* Catálogo */
 .selector-tipo { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -899,10 +1011,22 @@ dialog.modal::backdrop {
 /* Al cambiar de pantalla el foco pasa al título (para el lector de pantalla): no hace falta remarcarlo */
 main[tabindex='-1']:focus, main h1[tabindex='-1']:focus { outline: none; }
 
+/* ---------- Política de privacidad ---------- */
+.pagina-legal { max-width: 820px; margin: 0 auto; }
+.texto-legal { line-height: 1.6; }
+.texto-legal h2 { margin: 28px 0 8px; font-size: 1.05rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.texto-legal h2:first-child { margin-top: 0; }
+.texto-legal p { margin: 0 0 12px; }
+.texto-legal ul { margin: 0 0 12px; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
+.texto-legal a { font-weight: 700; }
+/* La leyenda que pide la Agencia de Acceso a la Información Pública, destacada */
+.leyenda-aaip { padding: 14px 18px; border-radius: var(--radio-chico); background: var(--azul-tenue); font-size: 0.9rem; }
+.texto-legal .boton { margin-top: 12px; }
+
 /* ---------- Pantallas angostas (celular) ---------- */
 @media (max-width: 860px) {
   .portada-diapo { grid-template-columns: 1fr; }
-  .portada-vuelo, .portada-pasaje { transform: scale(0.75); margin: -40px 0 -50px; }
+  .portada-vuelo, .portada-pasaje, .portada-ficha { transform: scale(0.75); margin: -40px 0 -50px; }
   .asistente { grid-template-columns: 1fr; }
   .resumen { position: relative; top: 0; }
 }
@@ -911,20 +1035,26 @@ main[tabindex='-1']:focus, main h1[tabindex='-1']:focus { outline: none; }
   .encabezado-interno { justify-content: center; gap: 6px; padding-top: 12px; padding-bottom: 10px; }
   .marca-v { height: 38px; }
   .marca-texto { height: 30px; }
-  .navegacion { justify-content: center; gap: 2px; }
+  /* En dos columnas, pegadas a la barrita del medio: así ninguna fila arranca con una barrita suelta */
+  .navegacion { --separacion: 2px; display: grid; grid-template-columns: repeat(2, auto); justify-content: center; }
   .navegacion a { padding: 7px 11px; font-size: 0.72rem; }
+  .navegacion a:nth-child(odd) { justify-self: end; }
+  .navegacion a:nth-child(even) { justify-self: start; }
+  .navegacion a:nth-child(odd)::before { display: none; }
   /* Las fotos de los paquetes, más bajas: una debajo de la otra ocupaban demasiado */
   .tarjeta.tarjeta-paquete { aspect-ratio: 4 / 3; }
   .pasos { grid-template-columns: repeat(2, 1fr); }
   .estado-solicitud { align-items: flex-start; }
-  .pie-interno, .pie-datos { align-items: flex-start; }
+  .pie-columnas { gap: 28px 32px; padding-top: 36px; }
+  .pie-marca { flex-basis: 100%; }
+  .pie-legal-interno { flex-direction: column; align-items: flex-start; }
   .frase-marca { flex-direction: column; text-align: center; }
   .frase-marca p { justify-content: center; }
   .frase-marca .rotacion-controles { justify-content: center; margin-left: 0; }
   .barra-panel { border-radius: var(--radio); }
 }
 @media (max-width: 520px) {
-  .portada-vuelo, .portada-pasaje { display: none; }
+  .portada-vuelo, .portada-pasaje, .portada-ficha { display: none; }
   .banda { padding: 24px; }
   .tarjeta { padding: 20px; }
 }

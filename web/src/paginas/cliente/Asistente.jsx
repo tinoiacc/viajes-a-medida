@@ -10,7 +10,8 @@ import {
 const PASOS = ['Viaje', 'Pasajeros', 'Prioridades', 'Confirmación'];
 
 const SOLICITUD_INICIAL = {
-  destinos: [{ pais: '', idDestino: '', fechaDesde: '', fechaHasta: '' }],
+  // otro: el destino no está en la lista y el cliente escribe la ciudad o el lugar
+  destinos: [{ pais: '', idDestino: '', otro: false, ciudad: '', fechaDesde: '', fechaHasta: '' }],
   presupuestoMax: '',
   cantidadAdultos: 2,
   cantidadMenores: 0,
@@ -43,7 +44,9 @@ function validarPaso(paso, s) {
   const errores = {};
   if (paso === 0) {
     s.destinos.forEach((t, i) => {
-      if (!t.idDestino) errores[`destinos.${i}.idDestino`] = 'Elegí una localidad';
+      if (!t.pais) errores[`destinos.${i}.pais`] = 'Elegí un país';
+      else if (t.otro && t.ciudad.trim().length < 2) errores[`destinos.${i}.ciudad`] = 'Escribí la ciudad o el lugar';
+      else if (!t.otro && !t.idDestino) errores[`destinos.${i}.idDestino`] = 'Elegí un destino';
       if (!t.fechaDesde) errores[`destinos.${i}.fechaDesde`] = 'Indique la fecha de partida';
       else if (t.fechaDesde < hoyISO()) errores[`destinos.${i}.fechaDesde`] = 'La fecha de partida no puede ser anterior a hoy';
       if (!t.fechaHasta) errores[`destinos.${i}.fechaHasta`] = 'Indique la fecha de regreso';
@@ -96,13 +99,16 @@ export function Asistente() {
   const [solicitud, setSolicitud] = useState(SOLICITUD_INICIAL);
   const [errores, setErrores] = useState({});
   const [destinos, setDestinos] = useState([]);
+  const [paises, setPaises] = useState([]);
   const [errorGeneral, setErrorGeneral] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [resultado, setResultado] = useState(null);
 
-  // Al abrir el asistente, trae los destinos disponibles
+  // Al abrir el asistente, trae los destinos de la lista y los países
   useEffect(() => {
-    api.destinos().then(setDestinos).catch((e) => setErrorGeneral(e.message));
+    Promise.all([api.destinos(), api.paises()])
+      .then(([d, p]) => { setDestinos(d); setPaises(p); })
+      .catch((e) => setErrorGeneral(e.message));
   }, []);
 
   const cambiar = (campo, valor) => setSolicitud((s) => ({ ...s, [campo]: valor }));
@@ -134,9 +140,11 @@ export function Asistente() {
         cantidadAdultos: Number(solicitud.cantidadAdultos),
         cantidadMenores: Number(solicitud.cantidadMenores),
         edadesMenores: edadesCargadas(solicitud),
-        // El país solo sirve para elegir la localidad en pantalla: a la API va el destino
+        // Un destino de la lista va por su número; uno que no está, con lo que escribió el cliente y su país
         destinos: solicitud.destinos.map((t) => ({
-          idDestino: Number(t.idDestino), fechaDesde: t.fechaDesde, fechaHasta: t.fechaHasta,
+          ...(t.otro ? { pais: t.pais, ciudad: t.ciudad.trim() } : { idDestino: Number(t.idDestino) }),
+          fechaDesde: t.fechaDesde,
+          fechaHasta: t.fechaHasta,
         })),
       });
       setResultado(respuesta);
@@ -155,7 +163,7 @@ export function Asistente() {
 
   if (resultado) return <SolicitudEnviada resultado={resultado} email={solicitud.email} />;
 
-  const propiedades = { solicitud, cambiar, errores, destinos };
+  const propiedades = { solicitud, cambiar, errores, destinos, paises };
 
   return (
     <section>

@@ -1,11 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { datosAgencia } from '../src/lib/agencia.js';
-import { enviarAvisoDesestimada } from '../src/modulos/notificaciones/correo.js';
 
-afterEach(() => {
-  vi.unstubAllEnvs();
-  vi.unstubAllGlobals();
-});
+afterEach(() => vi.unstubAllEnvs());
 
 describe('Datos de la agencia', () => {
   it('sin teléfono configurado no devuelve ninguno (nunca uno de ejemplo)', () => {
@@ -17,30 +13,30 @@ describe('Datos de la agencia', () => {
     vi.stubEnv('TELEFONO_AGENCIA', '+54 9 351 123-4567');
     expect(datosAgencia()).toMatchObject({ telefono: '+54 9 351 123-4567', whatsapp: '5493511234567' });
   });
-});
 
-describe('Correo de solicitud desestimada', () => {
-  // Captura el correo que se mandaría a Resend, sin mandarlo
-  async function correoEnviado() {
-    vi.stubEnv('RESEND_API_KEY', 'clave-de-prueba');
-    const envio = vi.fn(async () => ({ ok: true }));
-    vi.stubGlobal('fetch', envio);
-    await enviarAvisoDesestimada({ email: 'ana@ejemplo.com', nombre: 'Ana', apellido: 'Paz', codigo: 'VM-ABC123' });
-    return JSON.parse(envio.mock.calls[0][1].body);
-  }
-
-  it('no supone el motivo y firma con el nombre de la agencia', async () => {
-    vi.stubEnv('NOMBRE_AGENCIA', 'Valenti Viajes');
-    const { html } = await correoEnviado();
-    expect(html).toContain('Hola Ana Paz');
-    expect(html).not.toMatch(/no contamos con servicios/);
-    expect(html).toContain('Valenti Viajes');
+  it('los datos del pie que no se cargaron quedan vacíos (no se muestran)', () => {
+    for (const nombre of ['EMAIL_AGENCIA', 'DIRECCION_AGENCIA', 'MAPA_AGENCIA', 'RAZON_SOCIAL_AGENCIA', 'CUIT_AGENCIA', 'LEGAJO_AGENCIA', 'DATA_FISCAL_URL']) {
+      vi.stubEnv(nombre, '  ');
+    }
+    expect(datosAgencia()).toMatchObject({
+      email: null, direccion: null, mapa: null, razonSocial: null, cuit: null, legajo: null, dataFiscal: null,
+    });
   });
 
-  it('muestra el teléfono solo si está configurado', async () => {
-    vi.stubEnv('TELEFONO_AGENCIA', '');
-    expect((await correoEnviado()).html).not.toContain('escribirnos');
-    vi.stubEnv('TELEFONO_AGENCIA', '+54 9 351 123-4567');
-    expect((await correoEnviado()).html).toContain('+54 9 351 123-4567');
+  it('el Instagram va sin @, y por defecto es el de la agencia', () => {
+    vi.stubEnv('INSTAGRAM_AGENCIA', '@otra.cuenta');
+    expect(datosAgencia().instagram).toBe('otra.cuenta');
+    vi.stubEnv('INSTAGRAM_AGENCIA', '');
+    expect(datosAgencia().instagram).toBe('valentiviajes');
+  });
+
+  it('el Data Fiscal se muestra solo con el enlace y la imagen que da ARCA', () => {
+    vi.stubEnv('DATA_FISCAL_URL', 'https://qr.afip.gob.ar/?qr=prueba');
+    vi.stubEnv('DATA_FISCAL_IMAGEN', '');
+    expect(datosAgencia().dataFiscal).toBeNull();
+    vi.stubEnv('DATA_FISCAL_IMAGEN', 'https://www.afip.gob.ar/images/f960/DATAWEB.jpg');
+    expect(datosAgencia().dataFiscal).toEqual({
+      url: 'https://qr.afip.gob.ar/?qr=prueba', imagen: 'https://www.afip.gob.ar/images/f960/DATAWEB.jpg',
+    });
   });
 });

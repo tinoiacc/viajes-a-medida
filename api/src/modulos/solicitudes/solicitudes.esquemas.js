@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { MONTO_MAXIMO } from '../../lib/formato.js';
+import { PAISES } from '../catalogo/paises.js';
 
 // Hoy a medianoche UTC: así llegan las fechas del navegador ("2027-01-10")
 export const hoy = () => {
@@ -7,12 +8,23 @@ export const hoy = () => {
   return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
 };
 
+// Un destino del viaje: uno de la lista o, si no está, "otro destino": la ciudad o el lugar que escribe
+// el cliente, con su país. El agente se lo asigna después, antes de armar las opciones.
+// Si llega un destino de la lista, la ciudad y el país no se usan
 const tramo = z
   .object({
-    idDestino: z.number({ message: 'Seleccione un destino' }).int().positive(),
+    idDestino: z.number({ message: 'Seleccione un destino' }).int().positive().optional(),
+    pais: z.enum(PAISES, { message: 'Seleccione un país de la lista' }).optional(),
+    ciudad: z.string({ message: 'Indique la ciudad o el lugar' }).trim()
+      .min(2, { message: 'Indique la ciudad o el lugar' })
+      .max(100, { message: 'La ciudad no puede superar los 100 caracteres' })
+      .optional(),
     fechaDesde: z.coerce.date({ message: 'La fecha de partida no es válida' }),
     fechaHasta: z.coerce.date({ message: 'La fecha de regreso no es válida' }),
   })
+  // Sin destino de la lista, va la ciudad (si llegó vacía, el error queda marcado en la ciudad)
+  .refine((t) => t.idDestino || t.ciudad !== undefined, { message: 'Seleccione un destino', path: ['idDestino'] })
+  .refine((t) => t.idDestino || t.pais, { message: 'Seleccione un país de la lista', path: ['pais'] })
   // HU-01, criterio 2
   .refine((t) => t.fechaHasta > t.fechaDesde, {
     message: 'La fecha de regreso debe ser posterior a la de partida',

@@ -4,6 +4,7 @@ import { ErrorHttp } from '../../middlewares/errores.js';
 import { ESTADOS, ETIQUETAS } from '../estados/maquinaEstados.js';
 import { conLimite } from './limitador.js';
 import { TIPOS, ETIQUETAS_TIPO } from '../solicitudes/tipos.js';
+import { nombreDestinoPedido } from '../solicitudes/destinoPedido.js';
 import {
   INCLUIR_PEDIDO_AEREO, INCLUIR_COTIZACION, vistaPedidoAereo, vistaOpcionAereo,
 } from '../aereo/aereo.vista.js';
@@ -39,7 +40,7 @@ export async function consultarSolicitud({ codigo, apellido }, ip) {
         opciones: {
           where: { descartada: false }, // HU-14 crit. 2: el cliente no ve las descartadas
           orderBy: { orden: 'asc' },
-          include: { servicios: { include: { servicio: true } }, ...INCLUIR_COTIZACION },
+          include: { servicios: { orderBy: { id: 'asc' }, include: { servicio: true } }, ...INCLUIR_COTIZACION },
         },
       },
     });
@@ -70,7 +71,7 @@ function vistaCliente(s) {
     cantidadMenores: s.cantidadMenores,
     presupuestoMax: aNumero(s.presupuestoMax),
     destinos: s.destinos.map((d) => ({
-      destino: d.destino.nombre,
+      destino: nombreDestinoPedido(d),
       fechaDesde: d.fechaDesde,
       fechaHasta: d.fechaHasta,
     })),
@@ -84,6 +85,22 @@ function vistaCliente(s) {
   };
 }
 
+// Un hotel que cambia de temporada a mitad de la estadía está en dos líneas seguidas (una por tarifa):
+// el cliente lo ve como una sola estadía
+function unirEstadias(lineas) {
+  const unidas = [];
+  for (const l of lineas) {
+    const anterior = unidas.at(-1);
+    if (l.servicio.tipo === 'Alojamiento' && anterior?.idServicio === l.idServicio
+        && anterior.fechaHasta.getTime() === l.fechaDesde.getTime()) {
+      unidas[unidas.length - 1] = { ...anterior, fechaHasta: l.fechaHasta, cantidad: anterior.cantidad + l.cantidad };
+    } else {
+      unidas.push(l);
+    }
+  }
+  return unidas;
+}
+
 // Una opción de viaje completo: su precio y sus servicios
 function vistaOpcionArmada(o) {
   return {
@@ -91,7 +108,7 @@ function vistaOpcionArmada(o) {
     precioFinal: aNumero(o.precioFinal),
     moneda: o.moneda,
     incluyeAereo: aNumero(o.importeAereo) > 0, // HU-13, crit. 2
-    servicios: o.servicios.map((os) => ({
+    servicios: unirEstadias(o.servicios).map((os) => ({
       tipo: os.servicio.tipo,
       nombre: os.servicio.nombre,
       categoria: os.servicio.categoria,

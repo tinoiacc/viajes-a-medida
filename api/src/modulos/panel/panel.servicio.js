@@ -6,6 +6,8 @@ import { redondear } from '../precios/motorPrecios.js';
 import { enviarAvisoPropuesta, enviarAvisoDesestimada } from '../notificaciones/correo.js';
 import { conSolicitudBloqueada } from '../estados/bloqueo.js';
 import { TIPOS, ETIQUETAS_TIPO } from '../solicitudes/tipos.js';
+import { nombreDestinoPedido } from '../solicitudes/destinoPedido.js';
+import { pesoConfort } from '../ensamblaje/motorEnsamblaje.js';
 import {
   INCLUIR_PEDIDO_AEREO, INCLUIR_COTIZACION, recorrido, vistaPedidoAereo, vistaOpcionAereo,
 } from '../aereo/aereo.vista.js';
@@ -33,7 +35,7 @@ export async function listarSolicitudes({ estado, tipo }) {
     // Viaje completo: sus destinos. Pedido de aéreo: el recorrido (Córdoba → Miami → Córdoba)
     destinos: s.tipo === TIPOS.SOLO_AEREO
       ? recorrido(s.tramosAereos)
-      : s.destinos.map((d) => d.destino.nombre),
+      : s.destinos.map(nombreDestinoPedido),
   }));
 }
 
@@ -92,8 +94,10 @@ export async function obtenerSolicitud(id) {
     agente: s.usuario,
     destinos: s.destinos.map((d) => ({
       id: d.id,
-      idDestino: d.idDestino,
-      destino: d.destino.nombre,
+      idDestino: d.idDestino, // null: un "otro destino" que falta asignar
+      destino: nombreDestinoPedido(d),
+      // "Otro destino": lo que escribió el cliente (null si lo eligió de la lista)
+      otroDestino: d.ciudad ? { ciudad: d.ciudad, pais: d.pais } : null,
       fechaDesde: d.fechaDesde,
       fechaHasta: d.fechaHasta,
     })),
@@ -117,6 +121,14 @@ export async function obtenerSolicitud(id) {
         tasasEImpuestos: redondear(precioFinal - costoNeto - margen - aereo), // HU-12, crit. 3
         importeAereo: aereo,
         precioFinal,
+        // Por qué el motor la puso en ese lugar: S = (1 − w)·precio + w·confort.
+        // null si el agente cambió sus servicios después de armarla
+        puntaje: o.puntaje === null ? null : {
+          total: aNumero(o.puntaje),
+          precio: aNumero(o.puntajePrecio),
+          confort: aNumero(o.puntajeConfort),
+          pesoConfort: pesoConfort(s.prioridadPrecioConfort),
+        },
         servicios: o.servicios.map((os) => ({
           id: os.id,
           idServicio: os.idServicio,
@@ -175,13 +187,39 @@ export async function cambiarEstado(id, estadoNuevo, idAgente) {
   });
 
   // Los correos salen recién con el cambio ya guardado.
-  const cliente = {
-    email: s.email, nombre: s.nombreCliente, apellido: s.apellidoCliente, codigo: s.codigoSeguimiento, tipo: s.tipo,
-  };
-  // Al validar la propuesta, se avisa al cliente que ya puede ver sus opciones
-  if (estadoNuevo === ESTADOS.PROPUESTA_ENVIADA) await enviarAvisoPropuesta(cliente);
+  const cliente = { email: s.email, nombre: s.nombreCliente, codigo: s.codigoSeguimiento, tipo: s.tipo };
+  // Al validar la propuesta, se avisa al cliente que ya puede ver sus opciones. En el aéreo, el correo
+  // dice hasta cuándo valen las tarifas: la validez más próxima de las opciones enviadas
+  if (estadoNuevo === ESTADOS.PROPUESTA_ENVIADA) {
+    const validez = s.opciones.map((o) => o.cotizacionAereo?.validaHasta).filter(Boolean);
+    await enviarAvisoPropuesta({
+      ...cliente,
+      cantidadOpciones: s.opciones.length,
+      validaHasta: validez.length > 0 ? new Date(Math.min(...validez)) : null,
+    });
+  }
   // Al desestimarla, también se le avisa: si no, el cliente esperaría una propuesta que no va a llegar
   if (estadoNuevo === ESTADOS.DESESTIMADA) await enviarAvisoDesestimada(cliente);
 
   return obtenerSolicitud(id);
+}
+
+// "Otro destino": el agente le asigna al destino que pidió el cliente uno del catálogo (uno que ya existía
+// o uno que acaba de crear), así el motor puede armar las opciones. Mientras arma, lo puede cambiar
+export async function asignarDestino(idSolicitud, idTramo, idDestino) {
+  await conSolicitudBloqueada(idSolicitud, async (tx) => {
+    const tramo = await tx.destinoSolicitado.findUnique({
+      where: { id: idTramo },
+      include: { solicitud: { select: { estado: true } } },
+    });
+    if (!tramo || tramo.idSolicitud !== idSolicitud) throw new ErrorHttp(404, 'El destino no es de esta solicitud');
+    if (tramo.solicitud.estado !== ESTADOS.EN_ARMADO) {
+      throw new ErrorHttp(409, 'Para asignar un destino, la solicitud tiene que estar En armado');
+    }
+    if (!tramo.ciudad) throw new ErrorHttp(409, 'Solo se asignan los destinos que el cliente pidió fuera de la lista');
+    if (!(await tx.destino.findUnique({ where: { id: idDestino } }))) throw new ErrorHttp(400, 'El destino no existe');
+
+    await tx.destinoSolicitado.update({ where: { id: idTramo }, data: { idDestino } });
+  });
+  return obtenerSolicitud(idSolicitud);
 }

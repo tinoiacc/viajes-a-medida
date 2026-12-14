@@ -6,11 +6,13 @@ import { crearOpcion } from '../opciones/opciones.servicio.js';
 import { ensamblar, ErrorEnsamblaje } from './motorEnsamblaje.js';
 import { conSolicitudBloqueada } from '../estados/bloqueo.js';
 import { TIPOS } from '../solicitudes/tipos.js';
+import { tiposDeCambio } from '../parametros/tipoCambio.servicio.js';
 
 // Los adicionales no se ensamblan: los agrega el agente al ajustar la propuesta
 const TIPOS_ENSAMBLADOS = ['Alojamiento', 'Traslado', 'Excursion'];
 
-// Servicios activos de un destino con tarifa vigente durante todo el tramo (la última cargada).
+// Servicios activos de un destino con sus tarifas que tocan alguna fecha del tramo, la más nueva primero.
+// Qué tarifa usa cada uno lo decide el motor (un alojamiento, noche por noche).
 // HU-09: los vencidos quedan afuera por la vigencia y los dados de baja, por el campo activo.
 // db: la transacción en curso (todas las lecturas van por la misma conexión que tiene el bloqueo)
 async function catalogoDelTramo(tramo, db = prisma) {
@@ -18,9 +20,8 @@ async function catalogoDelTramo(tramo, db = prisma) {
     where: { idDestino: tramo.idDestino, tipo: { in: TIPOS_ENSAMBLADOS }, activo: true },
     include: {
       tarifas: {
-        where: { vigenciaDesde: { lte: tramo.fechaDesde }, vigenciaHasta: { gte: tramo.fechaHasta } },
+        where: { vigenciaDesde: { lte: tramo.fechaHasta }, vigenciaHasta: { gte: tramo.fechaDesde } },
         orderBy: { id: 'desc' },
-        take: 1,
       },
     },
   });
@@ -32,7 +33,7 @@ async function catalogoDelTramo(tramo, db = prisma) {
       tipo: s.tipo,
       nombre: s.nombre,
       categoria: s.categoria,
-      tarifa: s.tarifas[0],
+      tarifas: s.tarifas,
     }));
 }
 
@@ -40,7 +41,7 @@ async function catalogoDelTramo(tramo, db = prisma) {
 export async function generarOpciones(idSolicitud) {
   // Todo en una transacción: si otro pedido cambia la solicitud a la vez, espera; si algo falla,
   // las opciones anteriores quedan como estaban
-  const avisos = await conSolicitudBloqueada(idSolicitud, async (tx) => {
+  const { avisos, resumen } = await conSolicitudBloqueada(idSolicitud, async (tx) => {
     const solicitud = await tx.solicitud.findUnique({
       where: { id: idSolicitud },
       include: { destinos: { include: { destino: true }, orderBy: { fechaDesde: 'asc' } } },
@@ -51,6 +52,10 @@ export async function generarOpciones(idSolicitud) {
     }
     if (solicitud.estado !== ESTADOS.EN_ARMADO) {
       throw new ErrorHttp(409, 'Para armar opciones, la solicitud tiene que estar En armado');
+    }
+    // "Otro destino": el motor busca los servicios por el destino del catálogo
+    if (solicitud.destinos.some((d) => !d.idDestino)) {
+      throw new ErrorHttp(409, 'Asigná los destinos que el cliente pidió fuera de la lista antes de armar las opciones');
     }
 
     // El catálogo vigente de cada destino pedido
@@ -74,7 +79,7 @@ export async function generarOpciones(idSolicitud) {
         prioridadRitmo: solicitud.prioridadRitmo,
         presupuestoMax: Number(solicitud.presupuestoMax),
         parametros: await tx.parametroComercial.findMany(),
-        tiposDeCambio: { ARS: Number(process.env.TIPO_CAMBIO_ARS_USD) },
+        tiposDeCambio: await tiposDeCambio(tx),
       });
     } catch (e) {
       // Los errores del motor (destino sin servicios) se informan al agente con un 409
@@ -85,10 +90,10 @@ export async function generarOpciones(idSolicitud) {
     // Las opciones nuevas reemplazan a las anteriores de la solicitud
     await tx.opcion.deleteMany({ where: { idSolicitud } });
     for (const [i, opcion] of resultado.opciones.entries()) {
-      await crearOpcion(idSolicitud, opcion.items, i + 1, tx);
+      await crearOpcion(idSolicitud, opcion, i + 1, tx);
     }
-    return resultado.avisos;
+    return resultado;
   });
 
-  return { ...(await obtenerSolicitud(idSolicitud)), avisos };
+  return { ...(await obtenerSolicitud(idSolicitud)), avisos, resumen };
 }

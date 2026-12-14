@@ -18,6 +18,29 @@ const dia = (fecha) => new Date(fecha).toISOString().slice(0, 10);
 export const noches = (desde, hasta) =>
   Math.round((new Date(hasta) - new Date(desde)) / 86400000);
 
+const UN_DIA = 86400000;
+
+// La última noche de una estadía: la del día anterior a la salida
+export const ultimaNoche = (salida) => new Date(new Date(salida).getTime() - UN_DIA);
+
+// Precio noche por noche de un alojamiento. La vigencia de una tarifa de alojamiento son las noches que
+// cubre: "del 1/1 al 31/1" incluye la noche del 31. Cada noche usa la tarifa vigente esa noche; si hay
+// varias, la última cargada (tarifas viene con la más nueva primero).
+// Devuelve los períodos seguidos con la misma tarifa, [{ tarifa, desde, hasta }], o null si alguna
+// noche no tiene tarifa
+export function tarifasPorNoche(tarifas, entrada, salida) {
+  const periodos = [];
+  for (let noche = new Date(entrada); noche < salida; noche = new Date(noche.getTime() + UN_DIA)) {
+    const tarifa = tarifas.find((t) => t.vigenciaDesde <= noche && noche <= t.vigenciaHasta);
+    if (!tarifa) return null;
+    const siguiente = new Date(noche.getTime() + UN_DIA);
+    const ultimo = periodos.at(-1);
+    if (ultimo?.tarifa === tarifa) ultimo.hasta = siguiente;
+    else periodos.push({ tarifa, desde: noche, hasta: siguiente });
+  }
+  return periodos;
+}
+
 // Unidades a cobrar de un servicio.
 // La tarifa vale para "base" pasajeros: con base 2, 3 pasajeros necesitan 2 unidades.
 export function calcularCantidad({ tipo, baseOcupacion, noches: cantidadNoches, pasajeros, cantidadAdicional = 1 }) {

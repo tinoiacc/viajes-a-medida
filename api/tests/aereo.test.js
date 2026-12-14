@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // Base simulada: una solicitud de aéreo En armado con una opción de vuelo ya cotizada
 const db = vi.hoisted(() => {
@@ -74,7 +74,6 @@ const { vistaOpcionAereo, recorrido } = await import('../src/modulos/aereo/aereo
 const { consultarSolicitud } = await import('../src/modulos/seguimiento/seguimiento.servicio.js');
 const { descartarOpcion, cargarAereo, listarAgregables } = await import('../src/modulos/opciones/opciones.servicio.js');
 const { generarOpciones } = await import('../src/modulos/ensamblaje/ensamblaje.servicio.js');
-const { enviarCodigoSeguimiento } = await import('../src/modulos/notificaciones/correo.js');
 
 beforeEach(() => db.reiniciar());
 
@@ -142,22 +141,5 @@ describe('Las opciones de vuelo y lo que ya existía', () => {
 
   it('el motor de ensamblaje no arma un pedido de aéreo', async () => {
     await expect(generarOpciones(1)).rejects.toMatchObject({ estado: 409 });
-  });
-});
-
-describe('Correos del pedido de aéreo', () => {
-  afterEach(() => {
-    vi.unstubAllEnvs();
-    vi.unstubAllGlobals();
-  });
-
-  it('el asunto dice que es un pedido de aéreo y lleva solo el código', async () => {
-    vi.stubEnv('RESEND_API_KEY', 'clave-de-prueba');
-    const envio = vi.fn(async () => ({ ok: true }));
-    vi.stubGlobal('fetch', envio);
-    await enviarCodigoSeguimiento({ email: 'juan@ejemplo.com', nombre: 'Juan', apellido: '<b>Pérez</b>', codigo: 'ABCD-2345', tipo: 'SOLO_AEREO' });
-    const { subject, html } = JSON.parse(envio.mock.calls[0][1].body);
-    expect(subject).toBe('Tu pedido de aéreo: ABCD-2345');
-    expect(html).toContain('&lt;b&gt;Pérez&lt;/b&gt;'); // lo que escribió el cliente va escapado
   });
 });

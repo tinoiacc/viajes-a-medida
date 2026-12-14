@@ -50,22 +50,22 @@ export async function crearProveedor({ nombre, monedaOperacion }) {
   return prisma.proveedor.create({ data: { nombre, monedaOperacion } });
 }
 
-// Si ya hay un país (o una provincia) escrito casi igual, se usa ese: "Mexico" pasa a ser "México"
-// si ya existía así. Evita que el mismo país aparezca dos veces por un acento o una mayúscula
+// Si ya hay una provincia escrita casi igual, se usa esa: "rio negro" pasa a ser "Río Negro" si ya
+// existía así. Evita que la misma provincia aparezca dos veces por un acento o una mayúscula
 export const unificar = (texto, existentes) =>
   existentes.find((e) => normalizar(e) === normalizar(texto)) ?? texto;
 
 // Crea un destino, si no hay otro con el mismo nombre. Se compara igual que en la importación
 // (sin mayúsculas ni acentos), porque el archivo CSV identifica el destino por su nombre
 export async function crearDestino({ nombre, provincia, pais }) {
-  const destinos = await prisma.destino.findMany({ select: { nombre: true, provincia: true, pais: true } });
+  const destinos = await prisma.destino.findMany({ select: { nombre: true, provincia: true } });
   const repetido = destinos.find((d) => normalizar(d.nombre) === normalizar(nombre));
   if (repetido) throw new ErrorHttp(409, `Ya existe el destino "${repetido.nombre}"`);
   return prisma.destino.create({
     data: {
       nombre,
       provincia: unificar(provincia, destinos.map((d) => d.provincia)),
-      pais: unificar(pais, destinos.map((d) => d.pais)),
+      pais, // ya viene de la lista de países
     },
     select: { id: true, nombre: true, provincia: true, pais: true },
   });

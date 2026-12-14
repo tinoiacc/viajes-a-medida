@@ -54,6 +54,15 @@ describe('Alta de una solicitud (HU-01)', () => {
     expect(camposConError({ ...base, destinos })).toEqual(['destinos.1.fechaDesde']);
   });
 
+  it('un destino que no está en la lista ("otro destino") va con la ciudad y su país', () => {
+    const otro = (datos) => [{ ...datos, fechaDesde: enDias(30), fechaHasta: enDias(35) }];
+    expect(camposConError({ ...base, destinos: otro({ ciudad: 'Hội An', pais: 'Vietnam' }) })).toEqual([]);
+    expect(camposConError({ ...base, destinos: otro({ ciudad: 'Hội An' }) })).toEqual(['destinos.0.pais']);
+    expect(camposConError({ ...base, destinos: otro({ ciudad: 'Hội An', pais: 'Vietnan' }) })).toEqual(['destinos.0.pais']);
+    expect(camposConError({ ...base, destinos: otro({ ciudad: ' ', pais: 'Vietnam' }) })).toEqual(['destinos.0.ciudad']);
+    expect(camposConError({ ...base, destinos: otro({}) })).toEqual(['destinos.0.idDestino', 'destinos.0.pais']);
+  });
+
   it('destinos desordenados no son válidos', () => {
     const destinos = [
       { idDestino: 1, fechaDesde: enDias(40), fechaHasta: enDias(45) },
