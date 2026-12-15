@@ -66,6 +66,7 @@ vi.mock('../src/lib/prisma.js', () => ({ prisma: db.prisma }));
 
 const { importarCatalogo } = await import('../src/modulos/catalogo/etl.js');
 const { unificar } = await import('../src/modulos/catalogo/catalogo.servicio.js');
+const { numero, fecha } = await import('../src/modulos/catalogo/perfiles.js');
 
 const ENCABEZADO = 'tipo,destino,servicio,categoria,tarifa_neta,moneda,base,vigencia_desde,vigencia_hasta,provincia,pais';
 const fila = (destino, servicio, provincia = '', pais = '', tarifa = '100.00') =>
@@ -130,6 +131,35 @@ describe('Importación del catálogo con destinos nuevos (HU-08)', () => {
 
   it('un archivo que no es CSV se rechaza entero', async () => {
     await expect(importarCatalogo(1, 'a,b\n"sin cerrar')).rejects.toMatchObject({ estado: 400 });
+  });
+});
+
+describe('Archivo guardado con Excel en español', () => {
+  // Punto y coma entre columnas, coma decimal, punto de miles, fechas dd/mm/aaaa, la marca BOM al
+  // principio, encabezados escritos a mano y una fila vacía que deja Excel al borrar celdas
+  const EXCEL = '\uFEFFTipo;Destino;Servicio;Categoría;Tarifa neta;Moneda;Base;Vigencia desde;Vigencia hasta;Provincia;País\n'
+    + 'Alojamiento;San Carlos de Bariloche;Posada del Río;3;169.400,50;ars;2;06/01/2027;31/01/2027;;\n'
+    + ';;;;;;;;;;\n'
+    + 'Traslado;Ushuaia;Traslado aeropuerto;;25,5;USD;1;1/2/27;28/02/2027;Tierra del Fuego;Argentina\n';
+
+  it('se importa igual que el CSV con comas', async () => {
+    const r = await importarCatalogo(1, EXCEL);
+    expect(r).toMatchObject({ importadas: 2, rechazadas: [], destinosCreados: ['Ushuaia'] });
+    expect(db.estado.tarifas.map((t) => [t.montoNeto, t.moneda])).toEqual([[169400.5, 'ARS'], [25.5, 'USD']]);
+    expect(db.estado.tarifas[0]).toMatchObject({
+      vigenciaDesde: new Date('2027-01-06T00:00:00Z'), vigenciaHasta: new Date('2027-01-31T00:00:00Z'),
+    });
+    expect(db.estado.tarifas[1].vigenciaDesde).toEqual(new Date('2027-02-01T00:00:00Z'));
+  });
+
+  it('los números y las fechas se leen según el formato del archivo', () => {
+    expect(numero('169.400,50', true)).toBe(169400.5);
+    expect(numero('169400.50', false)).toBe(169400.5);
+    expect(numero('', true)).toBeNaN();
+    expect(fecha('2027-01-31')).toEqual(new Date('2027-01-31T00:00:00Z'));
+    expect(fecha('31/01/2027')).toEqual(new Date('2027-01-31T00:00:00Z'));
+    expect(fecha('31/02/2027').getTime()).toBeNaN(); // ese día no existe
+    expect(fecha('enero 2027').getTime()).toBeNaN();
   });
 });
 

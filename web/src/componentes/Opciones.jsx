@@ -25,16 +25,16 @@ export function Desplegable({ etiqueta, opciones, valor, alCambiar, textoVacio =
 }
 
 // El consentimiento para usar y guardar los datos (Ley 25.326 y Decreto 1558/2001). Lo piden los dos formularios
-export function Consentimiento({ marcado, alCambiar, error, para = 'armar la propuesta' }) {
+export function Consentimiento({ marcado, alCambiar, error }) {
   return (
     <>
       <label className="casilla">
         <input type="checkbox" checked={marcado} onChange={(e) => alCambiar(e.target.checked)} />
         <span>
-          Acepto que mis datos se usen para {para} y que se almacenen en servidores
-          fuera del país (Ley 25.326 y Decreto 1558/2001).{' '}
-          {/* En otra pestaña, para no perder lo que ya cargó en el formulario */}
-          <a href="/privacidad" target="_blank" rel="noreferrer">Ver la política de privacidad</a>.
+          {/* El consentimiento que pide la Ley 25.326: la política explica para qué se usan los datos
+              y que se guardan en servidores fuera del país. Se abre en otra pestaña, para no perder
+              lo que ya se cargó en el formulario */}
+          Leí y acepto la <a href="/privacidad" target="_blank" rel="noreferrer">política de privacidad</a>.
         </span>
       </label>
       {error && <p className="campo-error">{error}</p>}

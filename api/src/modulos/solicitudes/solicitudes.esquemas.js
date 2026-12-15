@@ -71,9 +71,10 @@ export const comentarios = z.string().trim()
   .max(500, { message: 'Los comentarios no pueden superar los 500 caracteres' })
   .optional();
 
-// Ley 25.326 y Decreto 1558/2001: consentimiento para el almacenamiento fuera del país
+// Ley 25.326 y Decreto 1558/2001: consentimiento (la política de privacidad explica el uso de los datos
+// y su almacenamiento fuera del país)
 export const consentimientoDatos = z.literal(true, {
-  message: 'Debe aceptar el tratamiento de sus datos para continuar',
+  message: 'Debe aceptar la política de privacidad para continuar',
 });
 
 // HU-01, criterio 1: todos los campos obligatorios validados

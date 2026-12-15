@@ -5,15 +5,21 @@ import { perfiles, FORMATO_ESTANDAR, normalizar } from './perfiles.js';
 import { filaComun } from './catalogo.esquemas.js';
 import { guardarServicio, unificar } from './catalogo.servicio.js';
 
-// E: Extracción. Lee el archivo según el separador del perfil
+// E: Extracción. El separador es el del perfil o, si no tiene uno, el que use el encabezado: coma, o
+// punto y coma (así guarda los CSV Excel en español, y entonces la coma separa los decimales).
+// Los nombres de las columnas se comparan sin mayúsculas ni tildes ("Tarifa neta" = "tarifa_neta"),
+// y las filas vacías (las que deja Excel al borrar celdas: ";;;;") se saltean
 function extraer(contenido, perfil) {
-  return parse(contenido, {
-    columns: true,
-    delimiter: perfil.delimitador,
+  const delimitador = perfil.delimitador ?? (contenido.split('\n', 1)[0].includes(';') ? ';' : ',');
+  const registros = parse(contenido, {
+    columns: (encabezado) => encabezado.map((c) => normalizar(c).replace(/\s+/g, '_')),
+    delimiter: delimitador,
     skip_empty_lines: true,
+    skip_records_with_empty_values: true,
     trim: true,
     bom: true,
   });
+  return { registros, comaDecimal: delimitador === ';' };
 }
 
 export async function importarCatalogo(idProveedor, contenido) {
@@ -23,9 +29,9 @@ export async function importarCatalogo(idProveedor, contenido) {
   // Perfil propio del proveedor o, si no tiene, la plantilla estándar
   const perfil = perfiles[proveedor.nombre] ?? FORMATO_ESTANDAR;
 
-  let registros;
+  let registros, comaDecimal;
   try {
-    registros = extraer(contenido, perfil);
+    ({ registros, comaDecimal } = extraer(contenido, perfil));
   } catch {
     throw new ErrorHttp(400, 'El archivo no tiene un formato CSV válido');
   }
@@ -36,7 +42,7 @@ export async function importarCatalogo(idProveedor, contenido) {
   const validas = [];
   for (const [i, registro] of registros.entries()) {
     const fila = i + 2; // la fila 1 es el encabezado
-    const validacion = filaComun.safeParse(perfil.transformar(registro));
+    const validacion = filaComun.safeParse(perfil.transformar(registro, { comaDecimal }));
     if (validacion.success) validas.push({ fila, datos: validacion.data });
     else resultado.rechazadas.push({ fila, motivo: validacion.error.issues[0].message });
   }

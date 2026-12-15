@@ -124,7 +124,7 @@ function validarPedido(p, tramos) {
     if (!(Number(p.presupuestoMax) > 0)) errores.presupuestoMax = 'El presupuesto debe ser mayor a cero';
     else if (Number(p.presupuestoMax) > PRESUPUESTO_MAXIMO) errores.presupuestoMax = 'El presupuesto supera el máximo admitido';
   }
-  if (!p.consentimientoDatos) errores.consentimientoDatos = 'Debe aceptar el tratamiento de sus datos para continuar';
+  if (!p.consentimientoDatos) errores.consentimientoDatos = 'Debe aceptar la política de privacidad para continuar';
   return errores;
 }
 
@@ -353,7 +353,7 @@ export function PedidoAereo() {
             <textarea rows="3" maxLength={500} value={pedido.comentarios} onChange={(e) => cambiar('comentarios', e.target.value)} />
           </Campo>
 
-          <Consentimiento para="cotizar el pasaje" marcado={pedido.consentimientoDatos} error={errores.consentimientoDatos}
+          <Consentimiento marcado={pedido.consentimientoDatos} error={errores.consentimientoDatos}
             alCambiar={(v) => cambiar('consentimientoDatos', v)} />
 
           {errorGeneral && <p className="alerta alerta-error">{errorGeneral}</p>}

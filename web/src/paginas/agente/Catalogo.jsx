@@ -19,9 +19,26 @@ const VACIO = {
   idProveedor: '', idDestino: '', tipo: 'Alojamiento', nombre: '', categoria: '',
   montoNeto: '', moneda: 'USD', baseOcupacion: 2, vigenciaDesde: '', vigenciaHasta: '',
 };
-const PLANTILLA =
-  'tipo,destino,servicio,categoria,tarifa_neta,moneda,base,vigencia_desde,vigencia_hasta,provincia,pais\n' +
-  'Alojamiento,Bariloche,Hotel de ejemplo,4,150.00,USD,2,2026-11-01,2027-03-31,Río Negro,Argentina\n';
+// La plantilla, lista para abrir con Excel en español: punto y coma entre columnas, coma decimal y
+// fechas dd/mm/aaaa. La marca BOM del principio hace que Excel lea bien las tildes. El ejemplo muestra
+// un hotel con dos temporadas (una fila por tarifa) y una excursión
+const PLANTILLA = '\uFEFF' + [
+  'tipo;destino;servicio;categoria;tarifa_neta;moneda;base;vigencia_desde;vigencia_hasta;provincia;pais',
+  'Alojamiento;Bariloche;Hotel de ejemplo;4;150,00;USD;2;01/01/2027;31/03/2027;Río Negro;Argentina',
+  'Alojamiento;Bariloche;Hotel de ejemplo;4;120,00;USD;2;01/04/2027;30/06/2027;Río Negro;Argentina',
+  'Excursion;Bariloche;Circuito Chico;;35,00;USD;1;01/01/2027;31/12/2027;;',
+].join('\r\n') + '\r\n';
+
+// Excel guarda el CSV en UTF-8 o en la codificación de Windows, según cómo se elija guardarlo. Si el
+// archivo no es UTF-8 válido, se lee como Windows-1252: así las tildes y las eñes llegan bien
+async function leerTexto(archivo) {
+  const bytes = await archivo.arrayBuffer();
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder('windows-1252').decode(bytes);
+  }
+}
 
 // HU-08: carga del catálogo, a mano o con la plantilla estándar. HU-09: su mantenimiento
 export function Catalogo() {
@@ -276,7 +293,7 @@ function ImportarCsv({ agente, proveedores, alCrearProveedor, alCrearDestinos })
     }
     setImportando(true);
     try {
-      const r = await agente.importar(Number(idProveedor), await archivo.text());
+      const r = await agente.importar(Number(idProveedor), await leerTexto(archivo));
       setResultado(r);
       if (r.destinosCreados.length > 0) alCrearDestinos();
     } catch (err) {
@@ -299,11 +316,14 @@ function ImportarCsv({ agente, proveedores, alCrearProveedor, alCrearDestinos })
   return (
     <form className="tarjeta" onSubmit={importar}>
       <p className="texto-suave">
-        Cargá muchos servicios de una vez con la plantilla estándar de la plataforma (CSV separado por comas).{' '}
+        Cargá muchos servicios de una vez con la plantilla estándar de la plataforma: se completa con Excel y se
+        guarda como CSV.{' '}
         <button type="button" className="boton-enlace enlace" onClick={descargarPlantilla}>Descargar la plantilla</button>
       </p>
       <p className="campo-ayuda">
-        Si un destino todavía no existe, se crea solo cuando la fila trae la provincia (y el país; si falta, Argentina).
+        Los montos van como 1.500,50 y las fechas como 31/01/2027. En un alojamiento, cada temporada es otra fila
+        del mismo hotel. Si un destino todavía no existe, se crea solo cuando la fila trae la provincia (y el país;
+        si falta, Argentina).
       </p>
       <div className="fila">
         <SelectorProveedor agente={agente} proveedores={proveedores} valor={idProveedor}

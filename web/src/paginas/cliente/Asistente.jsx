@@ -79,7 +79,7 @@ function validarPaso(paso, s) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.email.trim())) errores.email = 'Ingrese un correo válido';
   }
   if (paso === 3 && !s.consentimientoDatos) {
-    errores.consentimientoDatos = 'Debe aceptar el tratamiento de sus datos para continuar';
+    errores.consentimientoDatos = 'Debe aceptar la política de privacidad para continuar';
   }
   return errores;
 }

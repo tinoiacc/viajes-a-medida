@@ -18,6 +18,11 @@ export function Privacidad() {
       </div>
 
       <div className="tarjeta texto-legal">
+        <p>
+          Al marcar "Leí y acepto la política de privacidad" en un formulario, aceptás que tus datos se usen y se
+          guarden como se explica acá, incluido en servidores fuera del país (Ley 25.326 y Decreto 1558/2001).
+        </p>
+
         <h2>Quién es responsable de tus datos</h2>
         <p>
           {titular}

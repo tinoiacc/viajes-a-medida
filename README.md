@@ -27,6 +27,7 @@ En pantalla el prototipo lleva la marca de **Valenti Viajes**, la agencia sobre 
 | Cliente | *Pedí tu aéreo*: pedir la cotización de un pasaje (ida y vuelta, solo ida o varios destinos, como Córdoba → Miami → Los Ángeles → Córdoba), con preferencias opcionales, documentación y servicios adicionales; seguirlo con el mismo código y elegir una opción por WhatsApp | Mejora posterior |
 | Agente | Ver por qué el motor puso cada opción en su lugar: su puntaje, con las partes de precio y confort y el peso que les dio la prioridad del cliente, y cuántas combinaciones comparó | Mejora posterior |
 | Agente | Cargar las temporadas de un hotel como tarifas del mismo servicio: el motor cobra la estadía noche por noche y, si cruza dos temporadas, usa las dos (el cliente ve una sola estadía) | Mejora posterior |
+| Agente | Importar el catálogo con un CSV guardado con Excel en español: punto y coma, coma decimal, fechas dd/mm/aaaa y con o sin UTF-8 | Mejora posterior |
 | Cliente | Recibir los correos con el diseño de la web, legibles en la compu y en el celular: el código en grande, un botón al seguimiento, un resumen de lo que pidió y, en el aéreo, hasta cuándo valen las tarifas | Mejora posterior |
 | Cliente | Ver en el pie la dirección de la oficina (con el mapa), el horario, el WhatsApp, el teléfono, el correo y el Instagram de la agencia, con los datos legales (titular, CUIT, legajo y Data Fiscal de ARCA) y la política de privacidad | Mejora posterior |
 | Agente | Asignarle a cada *otro destino* un destino del catálogo (uno que ya existe o uno nuevo) antes de armar las opciones | Mejora posterior |
@@ -135,7 +136,7 @@ La cuenta de demostración de las versiones anteriores (`agente@demo.com`) ya no
 La base arranca vacía, salvo la lista de destinos. Desde el panel del agente:
 
 1. **Márgenes:** primero, el **tipo de cambio** del dólar: con él se pasan a dólares las tarifas en pesos y, sin él, no se arman opciones. Cada vez que se actualiza queda guardado y vale el último. Después, el margen de la agencia (por ejemplo, 15 % para todos los servicios) y las tasas o impuestos que correspondan, cada uno con la fecha desde la que rige. Sin margen, las opciones se arman al costo neto. Un cambio rige para las opciones que se armen o se recalculen después: las ya armadas no cambian.
-2. **Catálogo:** los proveedores y sus servicios (alojamientos, traslados, excursiones y adicionales con su tarifa y su vigencia), a mano o con la plantilla CSV. El motor arma opciones para un destino solo si tiene servicios con tarifa vigente para las fechas del viaje. En un alojamiento, la vigencia son las noches que cubre la tarifa ("del 1/1 al 31/1" incluye la noche del 31) y cada temporada es otra tarifa del mismo hotel: el motor cobra cada noche con la tarifa de esa fecha.
+2. **Catálogo:** los proveedores y sus servicios (alojamientos, traslados, excursiones y adicionales con su tarifa y su vigencia), a mano o con la plantilla CSV. La plantilla se completa con Excel y se guarda como CSV: separado por punto y coma, con los montos como 1.500,50 y las fechas como 31/01/2027 (también se acepta el CSV separado por comas, con punto decimal y fechas 2027-01-31). El motor arma opciones para un destino solo si tiene servicios con tarifa vigente para las fechas del viaje. En un alojamiento, la vigencia son las noches que cubre la tarifa ("del 1/1 al 31/1" incluye la noche del 31) y cada temporada es otra tarifa del mismo hotel: el motor cobra cada noche con la tarifa de esa fecha.
 3. **Paquetes:** los que se publican en la página principal.
 
 ## Recorrido sugerido
@@ -215,7 +216,7 @@ Estos contadores **viven en la memoria de la API**: se reinician cada vez que la
 
 ## Pruebas
 
-**Pruebas automáticas** de la máquina de estados, de los motores de precios y de ensamblaje, del mantenimiento y la importación del catálogo, de la lista de destinos y de países, de los márgenes y el tipo de cambio, de los límites de intentos, de la configuración, de la validación de la solicitud y sus preferencias (con *otro destino*), de los paquetes, de los datos de la agencia (contacto y legales), de los correos y de *Pedí tu aéreo* (pedido, cotización, lista de ciudades y lo que ve el cliente) (176 pruebas):
+**Pruebas automáticas** de la máquina de estados, de los motores de precios y de ensamblaje, del mantenimiento y la importación del catálogo, de la lista de destinos y de países, de los márgenes y el tipo de cambio, de los límites de intentos, de la configuración, de la validación de la solicitud y sus preferencias (con *otro destino*), de los paquetes, de los datos de la agencia (contacto y legales), de los correos y de *Pedí tu aéreo* (pedido, cotización, lista de ciudades y lo que ve el cliente) (178 pruebas):
 
 ```bash
 cd api
