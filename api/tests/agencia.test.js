@@ -30,6 +30,13 @@ describe('Datos de la agencia', () => {
     expect(datosAgencia().instagram).toBe('valentiviajes');
   });
 
+  it('el mapa de Quiénes somos solo se acepta si es un mapa de Google', () => {
+    vi.stubEnv('MAPA_EMBED_AGENCIA', 'https://otro-sitio.com/maps/embed?pb=prueba');
+    expect(datosAgencia().mapaEmbed).toBeNull();
+    vi.stubEnv('MAPA_EMBED_AGENCIA', 'https://www.google.com/maps/embed?pb=prueba');
+    expect(datosAgencia().mapaEmbed).toBe('https://www.google.com/maps/embed?pb=prueba');
+  });
+
   it('el Data Fiscal se muestra solo con el enlace y la imagen que da ARCA', () => {
     vi.stubEnv('DATA_FISCAL_URL', 'https://qr.afip.gob.ar/?qr=prueba');
     vi.stubEnv('DATA_FISCAL_IMAGEN', '');

@@ -39,6 +39,7 @@ export default function App() {
             <NavLink to="/seguimiento" viewTransition>Consultá tu solicitud</NavLink>
             {/* Lleva al inicio y baja hasta la sección de paquetes */}
             <Link to="/#paquetes" viewTransition>Paquetes</Link>
+            <NavLink to="/nosotros" className="destacado" viewTransition>Nosotros</NavLink>
           </nav>
         </div>
       </header>

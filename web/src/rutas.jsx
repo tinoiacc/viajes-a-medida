@@ -6,6 +6,7 @@ import { PedidoAereo } from './paginas/cliente/PedidoAereo.jsx';
 import { Seguimiento } from './paginas/cliente/Seguimiento.jsx';
 import { DetallePaquete } from './paginas/cliente/Paquetes.jsx';
 import { Privacidad } from './paginas/cliente/Privacidad.jsx';
+import { Nosotros } from './paginas/cliente/Nosotros.jsx';
 import { PanelAgente } from './paginas/agente/PanelAgente.jsx';
 import { ListaSolicitudes } from './paginas/agente/ListaSolicitudes.jsx';
 import { DetalleSolicitud } from './paginas/agente/DetalleSolicitud.jsx';
@@ -30,6 +31,7 @@ export const router = createBrowserRouter([
           { path: 'seguimiento', element: <Seguimiento /> },
           { path: 'paquetes/:id', element: <DetallePaquete /> },
           { path: 'privacidad', element: <Privacidad /> },
+          { path: 'nosotros', element: <Nosotros /> },
           {
             path: 'agente',
             element: <PanelAgente />,

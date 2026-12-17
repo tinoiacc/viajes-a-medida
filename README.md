@@ -34,6 +34,7 @@ En pantalla el prototipo lleva la marca de **Valenti Viajes**, la agencia sobre 
 | Agente | Cargar y cambiar desde el panel los márgenes, comisiones, tasas e impuestos, con su vigencia (pestaña *Márgenes*) | Mejora posterior |
 | Agente | Actualizar el tipo de cambio del dólar desde el panel (pestaña *Márgenes*): queda el historial y vale el último | Mejora posterior |
 | Cliente | Ver una vista previa (logo, título y descripción) al compartir el enlace de la web por WhatsApp o redes | Mejora posterior |
+| Cliente | Conocer a la agencia en *Nosotros* (en la barra de arriba): quiénes son, la trayectoria de su director, el mapa de la oficina, fotos y cómo contactarla, armado como un perfil de Instagram | Mejora posterior |
 | Agente | Distinguir y filtrar las solicitudes por tipo (*Viaje completo* o *Solo aéreo*) y cargar a mano las opciones de vuelo de un pedido de aéreo: vuelos con escalas y horarios, precio, costo (interno), validez de la tarifa y comentarios | Mejora posterior |
 
 Las filas marcadas como *mejora posterior* se sumaron después de la entrega del documento y no tienen historia de usuario.
@@ -168,6 +169,8 @@ La base arranca vacía, salvo la lista de destinos. Desde el panel del agente:
 
 El pie muestra los datos de contacto y legales que estén cargados en `api/.env` (tabla de abajo); el que queda vacío no aparece, y una columna sin datos tampoco. La política de privacidad está en `/privacidad` y toma de ahí el titular, el CUIT, la dirección y el correo.
 
+**Nosotros:** la página `/nosotros` toma la dirección, el mapa, el horario y los contactos de los mismos datos. El mapa de la oficina (`MAPA_EMBED_AGENCIA`) se muestra en un cuadro que, al tocarlo, abre la ubicación en Google Maps. La reseña, los datos destacados y las fotos (en `web/public/nosotros/`) se cambian al principio de `web/src/paginas/cliente/Nosotros.jsx`.
+
 **Reclamos:** si está cargado `EMAIL_AGENCIA`, la franja legal suma "¿Reclamos o dudas? Escribinos a" ese correo.
 
 **Data Fiscal (Formulario 960/D):** con la clave fiscal del titular, en ARCA → *Formulario 960 D* → *Banner en sitio web*, cargar la dirección de la web. ARCA da un código HTML con un enlace y una imagen: el `href` del enlace va en `DATA_FISCAL_URL` y el `src` de la imagen en `DATA_FISCAL_IMAGEN`.
@@ -190,6 +193,7 @@ El pie muestra los datos de contacto y legales que estén cargados en `api/.env`
 | `EMAIL_AGENCIA` | Correo de contacto, para el pie y la política de privacidad (opcional) | `consultas@tu-dominio.com.ar` |
 | `DIRECCION_AGENCIA` | Dirección de la oficina, el texto que se ve en el pie (opcional) | `Av. Colón 1234, Córdoba` |
 | `MAPA_AGENCIA` | Enlace de Google Maps de la oficina (en Maps: *Compartir* → *Copiar vínculo*). Vacío: el pie busca la dirección | `https://maps.app.goo.gl/…` |
+| `MAPA_EMBED_AGENCIA` | Mapa de la oficina en *Nosotros*: la dirección de `src="…"` del código que da Google Maps (*Compartir* → *Insertar un mapa*). Solo se aceptan mapas de Google; vacío: no se muestra | `https://www.google.com/maps/embed?pb=…` |
 | `HORARIO_AGENCIA` | Horario de atención (opcional) | `Lunes a viernes de 9 a 18` |
 | `INSTAGRAM_AGENCIA` | Usuario de Instagram, sin @ (vacío = `valentiviajes`) | `valentiviajes` |
 | `RAZON_SOCIAL_AGENCIA`, `CUIT_AGENCIA` | Titular y CUIT, para la franja legal del pie y la política de privacidad (opcionales) | |
@@ -216,7 +220,7 @@ Estos contadores **viven en la memoria de la API**: se reinician cada vez que la
 
 ## Pruebas
 
-**Pruebas automáticas** de la máquina de estados, de los motores de precios y de ensamblaje, del mantenimiento y la importación del catálogo, de la lista de destinos y de países, de los márgenes y el tipo de cambio, de los límites de intentos, de la configuración, de la validación de la solicitud y sus preferencias (con *otro destino*), de los paquetes, de los datos de la agencia (contacto y legales), de los correos y de *Pedí tu aéreo* (pedido, cotización, lista de ciudades y lo que ve el cliente) (178 pruebas):
+**Pruebas automáticas** de la máquina de estados, de los motores de precios y de ensamblaje, del mantenimiento y la importación del catálogo, de la lista de destinos y de países, de los márgenes y el tipo de cambio, de los límites de intentos, de la configuración, de la validación de la solicitud y sus preferencias (con *otro destino*), de los paquetes, de los datos de la agencia (contacto, mapa y legales), de los correos y de *Pedí tu aéreo* (pedido, cotización, lista de ciudades y lo que ve el cliente) (179 pruebas):
 
 ```bash
 cd api
