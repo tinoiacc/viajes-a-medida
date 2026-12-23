@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { MONTO_MAXIMO } from '../../lib/formato.js';
 import { MONEDAS } from '../catalogo/catalogo.esquemas.js';
 
-export const MAX_IMAGEN = 2 * 1024 * 1024; // 2 MB
+const MAX_IMAGEN = 2 * 1024 * 1024; // 2 MB
 
 // Los primeros bytes de cada formato ("firma"). Que el texto diga "image/png" no alcanza:
 // el archivo tiene que empezar como un PNG de verdad (si no, podría ser un HTML disfrazado)

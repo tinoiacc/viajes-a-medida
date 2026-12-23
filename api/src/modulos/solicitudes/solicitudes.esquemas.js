@@ -48,7 +48,7 @@ export const listaSinRepetidos = (valores, mensaje) =>
     .default([])
     .transform((lista) => [...new Set(lista)]);
 
-export const edadMenor = z.number({ message: 'Indique la edad en años' })
+const edadMenor = z.number({ message: 'Indique la edad en años' })
   .int({ message: 'Indique la edad en años' })
   .min(0, { message: 'La edad debe ser de 0 a 17 años' })
   .max(17, { message: 'La edad debe ser de 0 a 17 años' });

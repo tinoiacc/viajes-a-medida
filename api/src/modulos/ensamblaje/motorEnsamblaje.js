@@ -6,9 +6,9 @@ import { normalizar } from '../../lib/formato.js';
 
 export class ErrorEnsamblaje extends Error {}
 
-export const MAX_OPCIONES = 3;
-export const MAX_ALOJAMIENTOS_POR_DESTINO = 4; // acota las combinaciones con varios destinos
-export const TOLERANCIA_PRESUPUESTO = 1.1;     // se aceptan opciones hasta un 10 % sobre el presupuesto
+const MAX_OPCIONES = 3;
+const MAX_ALOJAMIENTOS_POR_DESTINO = 4; // acota las combinaciones con varios destinos
+const TOLERANCIA_PRESUPUESTO = 1.1;     // se aceptan opciones hasta un 10 % sobre el presupuesto
 
 const plural = (n, singular, pluralTexto) => `${n} ${n === 1 ? singular : pluralTexto}`;
 
@@ -22,7 +22,7 @@ export const pesoConfort = (prioridadPrecioConfort) => (prioridadPrecioConfort -
 // Suma ponderada (análisis multicriterio): S = (1 − w)·Pn + w·Cn, con w = pesoConfort(prioridad).
 // Pn vale 1 para el candidato más barato; Cn vale 1 para el de mejor categoría.
 // Devuelve también Pn y Cn: así el agente ve por qué cada opción quedó en su lugar
-export function puntuar(candidatos, prioridadPrecioConfort) {
+function puntuar(candidatos, prioridadPrecioConfort) {
   const w = pesoConfort(prioridadPrecioConfort);
   const precios = candidatos.map((c) => c.precio);
   const categorias = candidatos.map((c) => c.categoria);

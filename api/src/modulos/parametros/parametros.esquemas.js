@@ -3,8 +3,8 @@ import { TIPOS_SERVICIO } from '../catalogo/catalogo.esquemas.js';
 
 // Margen y comisión se suman sobre el costo neto; tasas e impuestos, sobre el costo neto más el margen
 // (ver el motor de precios). Cada uno se aplica a todos los servicios o a un tipo
-export const CONCEPTOS = ['Margen', 'Comision', 'Tasa', 'Impuesto'];
-export const APLICA_A = ['Todos', ...TIPOS_SERVICIO];
+const CONCEPTOS = ['Margen', 'Comision', 'Tasa', 'Impuesto'];
+const APLICA_A = ['Todos', ...TIPOS_SERVICIO];
 
 // El tipo de cambio: cuántos pesos vale un dólar (la columna es Decimal(12,2))
 export const esquemaTipoCambio = z.object({

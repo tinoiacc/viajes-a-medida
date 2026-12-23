@@ -5,7 +5,7 @@ import { armarCorreo, aviso, boton, codigo, etapas, parrafo, resumen, subtitulo,
 // Envía un correo con Resend. Sin clave configurada, el envío se simula en la consola.
 async function enviarCorreo({ para, asunto, html, texto }) {
   if (!process.env.RESEND_API_KEY) {
-    console.log(`[correo simulado] Para: ${para} | Asunto: ${asunto}`);
+    console.log(`[correo simulado] Asunto: ${asunto}`); // sin la dirección: los datos del cliente no van al log
     return;
   }
   try {
@@ -15,6 +15,8 @@ async function enviarCorreo({ para, asunto, html, texto }) {
         Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
         'Content-Type': 'application/json',
       },
+      // Si Resend no contesta en 10 segundos se abandona: el cliente no se queda esperando
+      signal: AbortSignal.timeout(10000),
       body: JSON.stringify({
         from: process.env.CORREO_REMITENTE || 'onboarding@resend.dev',
         to: para,

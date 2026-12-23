@@ -3,7 +3,7 @@ import { normalizar } from '../../lib/formato.js';
 // Motor de precios (HU-12). Funciones puras: reciben datos y devuelven resultados,
 // sin acceder a la base. Por eso se pueden verificar con pruebas automáticas.
 
-export const MONEDA_COTIZACION = 'USD';
+const MONEDA_COTIZACION = 'USD';
 
 const CONCEPTOS_MARGEN = ['margen', 'comision'];  // se aplican sobre el costo neto
 const CONCEPTOS_IMPUESTO = ['tasa', 'impuesto'];  // se aplican sobre costo neto + margen

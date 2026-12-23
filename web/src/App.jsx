@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef } from 'react';
-import { Link, NavLink, Outlet, useLocation, useNavigationType } from 'react-router';
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import { Link, NavLink, Outlet, useLocation, useMatches, useNavigationType } from 'react-router';
 import { Pie } from './componentes/Pie.jsx';
 
 // Al cambiar de pantalla: se arranca desde arriba (salvo con "atrás", donde el navegador recupera
@@ -20,9 +20,20 @@ function useCambioDePantalla() {
   }, [pathname, tipo]);
 }
 
+// El título de la pestaña del navegador: el de la pantalla (handle.titulo en rutas.jsx) y la marca.
+// Ayuda a los buscadores y a quien tiene varias pestañas abiertas o usa un lector de pantalla
+const TITULO_INICIO = 'Valenti Viajes';
+function useTituloDePestana() {
+  const titulo = useMatches().findLast((m) => m.handle?.titulo)?.handle.titulo;
+  useEffect(() => {
+    document.title = titulo ? `${titulo} · Valenti Viajes` : TITULO_INICIO;
+  }, [titulo]);
+}
+
 // El marco de todas las pantallas: encabezado, la pantalla actual (Outlet, ver rutas.jsx) y pie
 export default function App() {
   useCambioDePantalla();
+  useTituloDePestana();
 
   return (
     <div className="app">
@@ -33,7 +44,7 @@ export default function App() {
             <img src="/logo-v.png" alt="" className="marca-v" width="134" height="120" />
             <img src="/logo-texto.png" alt="Valenti Viajes" className="marca-texto" width="416" height="120" />
           </Link>
-          <nav className="navegacion">
+          <nav className="navegacion" aria-label="Principal">
             <NavLink to="/solicitud" viewTransition>Armá tu viaje</NavLink>
             <NavLink to="/aereo" viewTransition>Pedí tu aéreo</NavLink>
             <NavLink to="/seguimiento" viewTransition>Consultá tu solicitud</NavLink>

@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import { z } from 'zod';
 import { rutasAuth } from './modulos/auth/auth.rutas.js';
 import { rutasSolicitudes } from './modulos/solicitudes/solicitudes.rutas.js';
 import { rutasCatalogo } from './modulos/catalogo/catalogo.rutas.js';
@@ -14,7 +15,13 @@ import { rutasParametros } from './modulos/parametros/parametros.rutas.js';
 import { datosAgencia } from './lib/agencia.js';
 import { datosCiudades } from './modulos/aereo/ciudades.js';
 
+// Los mensajes de validación que no tienen uno propio salen en español
+z.config(z.locales.es());
+
 export const app = express();
+
+// Sin el encabezado "X-Powered-By: Express": no hace falta anunciar con qué está hecha la API
+app.disable('x-powered-by');
 
 // Si la API está detrás de un proxy (hosting, CDN, balanceador), req.ip sería siempre la IP del proxy
 // y los bloqueos del login y del seguimiento serían uno solo para todos. TRUST_PROXY dice qué proxy
@@ -45,4 +52,7 @@ app.use('/api/panel/opciones', rutasOpciones);
 app.use('/api/panel/parametros', rutasParametros);
 app.use('/api/panel', rutasPanel);
 
-app.use(manejarErrores); 
+// Cualquier otra dirección: un 404 en JSON, como el resto de las respuestas
+app.use((req, res) => res.status(404).json({ error: 'La dirección pedida no existe' }));
+
+app.use(manejarErrores);

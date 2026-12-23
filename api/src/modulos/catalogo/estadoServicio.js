@@ -1,7 +1,7 @@
 // HU-09: estado de un servicio del catálogo. Son funciones puras (no tocan la base),
 // así se prueban solas, igual que los motores.
 
-export const ESTADOS_SERVICIO = { VIGENTE: 'Vigente', VENCIDO: 'Vencido', BAJA: 'Baja' };
+const ESTADOS_SERVICIO = { VIGENTE: 'Vigente', VENCIDO: 'Vencido', BAJA: 'Baja' };
 
 // La fecha de hoy a medianoche UTC, que es como se guardan las vigencias (tipo Date)
 export function hoyUTC(ahora = new Date()) {

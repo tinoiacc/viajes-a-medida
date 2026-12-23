@@ -1,15 +1,14 @@
 {
   "name": "api",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "API de Viajes a Medida: solicitudes, catálogo, cotización y panel del agente",
   "scripts": {
     "test": "vitest run",
     "agente": "node prisma/agente.js",
     "destinos": "node prisma/destinos.js",
     "correos:vista": "node scripts/vista-correos.js",
     "postinstall": "prisma generate",
-    "dev": "nodemon src/server.js",
+    "dev": "node --watch-path=src src/server.js",
     "start": "node src/server.js"
   },
   "keywords": [],
@@ -27,7 +26,6 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "nodemon": "^3.1.14",
     "prisma": "^6.19.3",
     "vitest": "^5.0.5"
   },

@@ -13,7 +13,7 @@ export function PanelAgente() {
   return (
     <section>
       <div className="barra-panel">
-        <nav className="pestanas">
+        <nav className="pestanas" aria-label="Secciones del panel">
           <NavLink to="/agente" end viewTransition>Solicitudes</NavLink>
           <NavLink to="/agente/catalogo" viewTransition>Catálogo</NavLink>
           <NavLink to="/agente/paquetes" viewTransition>Paquetes</NavLink>

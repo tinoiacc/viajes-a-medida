@@ -1,7 +1,7 @@
 // Prepara la foto de un paquete antes de subirla, en el navegador del agente.
 // Una foto de celular puede pesar varios MB y medir 4000 px: la página principal no necesita tanto,
 // y cada visitante la descargaría entera
-export const MAX_IMAGEN = 2 * 1024 * 1024; // 2 MB, el mismo límite que la API
+const MAX_IMAGEN = 2 * 1024 * 1024; // 2 MB, el mismo límite que la API
 const LADO_MAXIMO = 1600; // px: alcanza para la portada del detalle
 const PESO_PARA_ACHICAR = 1024 * 1024; // las de más de 1 MB se vuelven a comprimir aunque no sean grandes
 const TIPOS = ['image/jpeg', 'image/png', 'image/webp'];

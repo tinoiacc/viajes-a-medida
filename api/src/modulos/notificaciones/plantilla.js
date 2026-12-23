@@ -41,7 +41,7 @@ const ESTILO_CELULAR = `@media (max-width: 480px) {
 export const urlWeb = () => process.env.FRONTEND_URL || 'http://localhost:5173';
 
 // Escapa el texto antes de ponerlo en el HTML: lo que escribió el cliente nunca se toma como código
-export const escapar = (t) =>
+const escapar = (t) =>
   String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // Tabla de diseño: role="presentation" le avisa al lector de pantalla que no es una tabla de datos

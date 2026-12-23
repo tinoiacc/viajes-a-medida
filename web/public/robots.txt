@@ -1,0 +1,3 @@
+# El panel del agente no se indexa en los buscadores
+User-agent: *
+Disallow: /agente

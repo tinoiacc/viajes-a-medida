@@ -19,7 +19,7 @@ const hastaParaTarifa = (tipo, hasta) => (tipo === 'Alojamiento' ? ultimaNoche(h
 
 // Tarifa del servicio vigente durante todo el período (si hay varias, la última cargada).
 // db: la transacción en curso, si la hay
-export function tarifaVigente(idServicio, desde, hasta, db = prisma) {
+function tarifaVigente(idServicio, desde, hasta, db = prisma) {
   return db.tarifa.findFirst({
     where: { idServicio, vigenciaDesde: { lte: desde }, vigenciaHasta: { gte: hasta } },
     orderBy: { id: 'desc' },
@@ -28,7 +28,7 @@ export function tarifaVigente(idServicio, desde, hasta, db = prisma) {
 
 // HU-12: recalcula con el motor de precios y guarda el resultado en la opción.
 // db: la transacción en curso, para ver los cambios que todavía no se confirmaron
-export async function recalcularOpcion(idOpcion, db = prisma) {
+async function recalcularOpcion(idOpcion, db = prisma) {
   const [opcion, parametros, cambio] = await Promise.all([
     db.opcion.findUnique({
       where: { id: idOpcion },

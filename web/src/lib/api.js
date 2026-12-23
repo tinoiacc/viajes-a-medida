@@ -1,7 +1,7 @@
 const URL_API = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
 // Error que trae el código HTTP y, si los hay, los errores por campo de la API
-export class ErrorApi extends Error {
+class ErrorApi extends Error {
   constructor(mensaje, estado, detalles = []) {
     super(mensaje);
     this.estado = estado;
@@ -10,7 +10,7 @@ export class ErrorApi extends Error {
 }
 
 // Hace un pedido a la API y devuelve la respuesta en JSON (o como archivo, con comoArchivo)
-export async function pedir(ruta, { metodo = 'GET', cuerpo, token, comoArchivo = false } = {}) {
+async function pedir(ruta, { metodo = 'GET', cuerpo, token, comoArchivo = false } = {}) {
   let respuesta;
   try {
     respuesta = await fetch(`${URL_API}${ruta}`, {

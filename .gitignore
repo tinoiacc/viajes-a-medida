@@ -1,12 +1,17 @@
 # Dependencias
 node_modules/
 
-# Configuración con contraseñas y claves (nunca se sube)
+# Configuración con contraseñas y claves (nunca se sube). La plantilla, sin claves, sí
 .env
+.env.*
+!.env.example
 
 # Archivos generados al compilar el frontend
 dist/
 build/
+
+# Apuntes y documentos en PDF: no son parte del código
+*.pdf
 
 # Archivos del sistema y del editor
 .DS_Store

@@ -6,16 +6,16 @@ import {
 import { ciudadPorCodigo, esPaisValido, mismoLugar, esNacional, pasaPorEEUU } from './ciudades.js';
 
 // Las opciones de cada lista (la web muestra el texto de cada una: web/src/lib/aereo.js)
-export const MODALIDADES = ['SOLO_IDA', 'IDA_VUELTA', 'VARIOS_DESTINOS'];
-export const CLASES = ['ECONOMICA', 'PREMIUM', 'EJECUTIVA', 'PRIMERA'];
-export const EQUIPAJES = ['MOCHILA', 'CARRY_ON', 'BODEGA'];
-export const ESCALAS = ['DIRECTO', 'UNA'];
-export const HORARIOS = ['MANANA', 'TARDE', 'NOCHE'];
-export const SERVICIOS_ADICIONALES = ['HOTEL', 'ASISTENCIA', 'TRASLADOS', 'AUTO', 'VISA_EEUU'];
+const MODALIDADES = ['SOLO_IDA', 'IDA_VUELTA', 'VARIOS_DESTINOS'];
+const CLASES = ['ECONOMICA', 'PREMIUM', 'EJECUTIVA', 'PRIMERA'];
+const EQUIPAJES = ['MOCHILA', 'CARRY_ON', 'BODEGA'];
+const ESCALAS = ['DIRECTO', 'UNA'];
+const HORARIOS = ['MANANA', 'TARDE', 'NOCHE'];
+const SERVICIOS_ADICIONALES = ['HOTEL', 'ASISTENCIA', 'TRASLADOS', 'AUTO', 'VISA_EEUU'];
 
-export const MAX_PASAJEROS = 9;          // lo máximo que admite una reserva aérea
-export const MAX_TRAMOS = 6;
-export const MAX_VUELOS_POR_TRAMO = 4;   // hasta tres escalas
+const MAX_PASAJEROS = 9;          // lo máximo que admite una reserva aérea
+const MAX_TRAMOS = 6;
+const MAX_VUELOS_POR_TRAMO = 4;   // hasta tres escalas
 export const MAX_OPCIONES_AEREO = 5;     // opciones vigentes por pedido
 const DIAS_MAXIMOS_ANTICIPACION = 730;   // las aerolíneas venden con menos de un año: dos años es un tope holgado
 const DIAS_MAXIMOS_VALIDEZ = 30;

@@ -9,11 +9,11 @@ const CIUDADES = JSON.parse(readFileSync(new URL('./ciudades.json', import.meta.
 const PAIS_NACIONAL = 'Argentina';
 
 // Viajar a estos países (o hacer escala) les exige la visa de EE.UU. a los argentinos
-export const PAISES_VISA_EEUU = ['Estados Unidos', 'Puerto Rico'];
+const PAISES_VISA_EEUU = ['Estados Unidos', 'Puerto Rico'];
 
 // Para una ciudad que no está en la lista, el cliente elige el país de esta lista
 // (los países de la lista de ciudades y "Otro país")
-export const OTRO_PAIS = 'Otro país';
+const OTRO_PAIS = 'Otro país';
 const PAISES = [...new Set(CIUDADES.map((c) => c.pais))].sort((a, b) => a.localeCompare(b, 'es'));
 
 const porCodigo = new Map(CIUDADES.map((c) => [c.codigo, c]));

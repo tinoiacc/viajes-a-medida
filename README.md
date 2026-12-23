@@ -55,7 +55,7 @@ Las filas marcadas como *mejora posterior* se sumaron después de la entrega del
 
 ## Requisitos
 
-- **Node.js** 22 o superior (versión LTS): https://nodejs.org
+- **Node.js** 22.13 o superior, en una versión LTS (22 o 24): https://nodejs.org
 - **PostgreSQL** 16 o superior: https://www.postgresql.org/download
 - **Git**: https://git-scm.com
 
@@ -142,7 +142,7 @@ La base arranca vacía, salvo la lista de destinos. Desde el panel del agente:
 
 ## Recorrido sugerido
 
-0. **Agente:** pestaña *Márgenes* → el tipo de cambio del dólar (sin él no se arman opciones) y un margen del 15 % para todos los servicios. Pestaña *Catálogo* → un proveedor y, en Bariloche, al menos un alojamiento, un traslado y una excursión con una vigencia que cubra las fechas del viaje.
+0. **Agente:** pestaña *Márgenes* → el tipo de cambio del dólar (sin él no se arman opciones) y un margen del 15 % para todos los servicios. Pestaña *Catálogo* → un proveedor y, en Bariloche, al menos dos alojamientos (para poder reemplazar uno), un traslado, una excursión y un adicional (la asistencia al viajero), con una vigencia que cubra las fechas del viaje.
 1. **Cliente:** *Armá tu viaje* → Argentina, Bariloche, una semana dentro de un mes, 2 adultos, prioridad de categoría 4 y ritmo 2. En *Contanos más de tu viaje*, elegir alguna preferencia (por ejemplo, media pensión). Al enviar, copiar el código.
 2. **Agente:** ingresar, abrir la solicitud (se ven las preferencias), **Pasar a En armado** y **Armar opciones**.
 3. **Agente:** cargar un aéreo, reemplazar un hotel, agregar la asistencia al viajero y **Validar y enviar propuesta**.
@@ -150,7 +150,7 @@ La base arranca vacía, salvo la lista de destinos. Desde el panel del agente:
 5. **Agente:** pestaña *Catálogo* → *Importar CSV* con la plantilla (*Descargar la plantilla*): las filas con errores se informan una por una y las demás se cargan.
 6. **Agente:** pestaña *Catálogo* → *Mantenimiento* → editar una tarifa, poner una vigencia que ya pasó para verlo como *Vencido* y dar de baja un servicio: ninguno de los dos vuelve a aparecer al armar opciones.
 7. **Agente:** pestaña *Paquetes* → *Nuevo paquete* con una foto del celular (se achica sola) y fechas de viaje.
-8. **Cliente:** en el inicio, *Paquetes Disponibles* → filtrar, abrir el paquete y *Consultar por WhatsApp* (aparece si `TELEFONO_AGENCIA` está cargado).
+8. **Cliente:** en el inicio, *Paquetes Disponibles* → filtrar, abrir el paquete y *Enviar por WhatsApp* (aparece si `TELEFONO_AGENCIA` está cargado).
 9. **Agente:** desestimar otra solicitud: pide confirmación y al cliente le llega un aviso por correo.
 10. **Cliente:** *Pedí tu aéreo* → *Varios destinos*: Córdoba → Miami, a los tres días Miami → Los Ángeles (se puede buscar "los angeles" o "LAX") y la vuelta a Córdoba. Con 2 adultos y un bebé (los pasajeros van por categoría: adultos, niños de 2 a 11 y bebés menores de 2, sin edades); como pasa por EE.UU., aparecen las preguntas del pasaporte y la visa.
 11. **Agente:** filtrar por *Solo aéreo*, abrir el pedido, **Pasar a En armado** y **+ Agregar opción**: cargar los vuelos (con **+ Agregar escala** para la escala en Panamá), el precio, el costo, la validez y un comentario. **Validar y enviar propuesta** (si una opción venció, no deja enviarla).
@@ -160,7 +160,7 @@ La base arranca vacía, salvo la lista de destinos. Desde el panel del agente:
 
 ## Correo electrónico
 
-- **Sin configuración:** los correos se **simulan**. En la terminal de la API aparece `[correo simulado] Para: … | Asunto: …`.
+- **Sin configuración:** los correos se **simulan**. En la terminal de la API aparece `[correo simulado] Asunto: …`, sin la dirección del cliente, para que sus datos no queden en el registro.
 - **Con Resend:** crear una cuenta en https://resend.com, generar una API key y completarla en `api/.env` (`RESEND_API_KEY`). Sin un dominio propio verificado, Resend solo entrega correos a la dirección de la cuenta: usar ese mismo correo al cargar la solicitud.
 - **Diseño:** los tres correos (solicitud recibida, propuesta lista y solicitud desestimada) usan la misma plantilla, `api/src/modulos/notificaciones/plantilla.js`, con el logo y los colores de la web. Cada uno sale en HTML y en texto plano. Para verlos sin mandar nada: `npm run correos:vista` (en `api`) y abrir en el navegador los archivos de `api/vista-correos/`.
 - **El logo y los enlaces** de los correos usan `FRONTEND_URL`. En desarrollo apuntan a `localhost`, así que Gmail no muestra el logo (no puede entrar a la computadora de desarrollo); con la web publicada y `FRONTEND_URL` con el dominio, sí.
@@ -169,7 +169,7 @@ La base arranca vacía, salvo la lista de destinos. Desde el panel del agente:
 
 El pie muestra los datos de contacto y legales que estén cargados en `api/.env` (tabla de abajo); el que queda vacío no aparece, y una columna sin datos tampoco. La política de privacidad está en `/privacidad` y toma de ahí el titular, el CUIT, la dirección y el correo.
 
-**Nosotros:** la página `/nosotros` toma la dirección, el mapa, el horario y los contactos de los mismos datos. El mapa de la oficina (`MAPA_EMBED_AGENCIA`) se muestra en un cuadro que, al tocarlo, abre la ubicación en Google Maps. La reseña, los datos destacados y las fotos (en `web/public/nosotros/`) se cambian al principio de `web/src/paginas/cliente/Nosotros.jsx`.
+**Nosotros:** la página `/nosotros` toma la dirección, el mapa, el horario y los contactos de los mismos datos. El mapa de la oficina (`MAPA_EMBED_AGENCIA`) se muestra en un cuadro que, al tocarlo, abre la ubicación en Google Maps (para eso tiene que estar cargada también `DIRECCION_AGENCIA` o `MAPA_AGENCIA`). La reseña, los datos destacados y las fotos (en `web/public/nosotros/`) se cambian al principio de `web/src/paginas/cliente/Nosotros.jsx`.
 
 **Reclamos:** si está cargado `EMAIL_AGENCIA`, la franja legal suma "¿Reclamos o dudas? Escribinos a" ese correo.
 
@@ -198,7 +198,7 @@ El pie muestra los datos de contacto y legales que estén cargados en `api/.env`
 | `INSTAGRAM_AGENCIA` | Usuario de Instagram, sin @ (vacío = `valentiviajes`) | `valentiviajes` |
 | `RAZON_SOCIAL_AGENCIA`, `CUIT_AGENCIA` | Titular y CUIT, para la franja legal del pie y la política de privacidad (opcionales) | |
 | `LEGAJO_AGENCIA` | Número de legajo del Registro Nacional de Agencias de Viajes (RNAV, de FAEVYT); se ve como "Legajo RNAV N°" al lado del CUIT (opcional; solo el número) | `12345` |
-| `DATA_FISCAL_URL`, `DATA_FISCAL_IMAGEN` | El `href` y el `src` del código del Formulario 960/D que da ARCA (ver abajo) | |
+| `DATA_FISCAL_URL`, `DATA_FISCAL_IMAGEN` | El `href` y el `src` del código del Formulario 960/D que da ARCA (ver *Pie y datos legales*) | |
 
 ### En producción: `TRUST_PROXY`
 
@@ -227,7 +227,7 @@ cd api
 npm test
 ```
 
-**Pruebas de la API** por criterio de aceptación: abrir `api/pruebas.http` en VS Code con la extensión *REST Client* y ejecutar cada pedido con *Send Request*. Se usa con una **base de desarrollo, nunca con la de producción**: el archivo explica al principio cómo dejarla vacía y tiene una sección *Preparación* que carga dos proveedores de prueba con su catálogo y los márgenes, para que los identificadores coincidan. Las fechas de los viajes se calculan a partir del día en que se ejecutan (por ejemplo, "dentro de 30 días"), así que los pedidos no vencen.
+**Pruebas de la API** por criterio de aceptación: abrir `api/pruebas.http` en VS Code con la extensión *REST Client* y ejecutar cada pedido con *Send Request*. Se usa con una **base de desarrollo, nunca con la de producción**: el archivo explica al principio cómo dejarla vacía y tiene una sección *Preparación* que carga dos proveedores de prueba con su catálogo, los márgenes y el tipo de cambio, para que los identificadores coincidan. Las fechas de los viajes se calculan a partir del día en que se ejecutan (por ejemplo, "dentro de 30 días"), así que los pedidos no vencen.
 
 ## Estructura
 
@@ -241,9 +241,11 @@ viajes-a-medida/
 │   │   └── modulos/       auth, catalogo, solicitudes, seguimiento, panel,
 │   │                      estados, precios, ensamblaje, opciones, notificaciones, paquetes,
 │   │                      parametros (márgenes e impuestos), aereo (Pedí tu aéreo y la lista de ciudades)
+│   ├── scripts/           Vista previa de los correos
 │   ├── tests/             Pruebas automáticas
 │   └── pruebas.http       Pruebas de la API
 └── web/                   Frontend: React + Vite
+    ├── public/            Logos, íconos, fotos y la vista previa del enlace
     └── src/
         ├── lib/           Conexión con la API, sesión, formatos, preferencias, aéreo e imágenes
         ├── componentes/   Piezas reutilizables (selector con buscador, confirmación, copiar, itinerario)
@@ -270,7 +272,8 @@ Los países salen de una lista con todos los del mundo en español (`api/src/mod
 | `@prisma/client did not initialize yet` | `npx prisma generate` dentro de `api` |
 | `P1000: Authentication failed` | Revisar la contraseña de `DATABASE_URL` en `api/.env` |
 | `EPERM` al migrar (Windows) | Detener la API antes de correr comandos de Prisma |
+| La API muestra `API escuchando` pero se cierra enseguida | El puerto 3000 está ocupado, casi siempre por otra terminal con la API: cerrarla y volver a levantarla |
 | `EBUSY` al guardar un archivo (Windows) | Cerrar el Explorador de archivos con el panel de vista previa activado |
 | La página dice "No se pudo conectar con el servidor" | La API no está corriendo: levantarla en su terminal |
 | No aparece el teléfono de la agencia ni el botón de WhatsApp | Completar `TELEFONO_AGENCIA` en `api/.env` y reiniciar la API |
-| Al guardar un paquete: "El contenido enviado es demasiado grande" | La foto supera los 2 MB aun achicada (raro): usar una foto más liviana |
+| Al cargar un paquete: "La imagen no puede superar los 2 MB" | La foto supera los 2 MB aun achicada (raro): usar una foto más liviana |
