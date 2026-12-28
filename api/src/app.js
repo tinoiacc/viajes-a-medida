@@ -38,6 +38,8 @@ app.use('/api/panel/paquetes', requiereAgente, express.json({ limit: '3mb', infl
 app.use(express.json({ limit: '32kb', inflate: false }));
 
 app.get('/api/salud', (req, res) => res.json({ estado: 'ok' }));
+// Ruta temporal para medir los proxies del hosting y configurar TRUST_PROXY. Se borra después
+app.get('/api/ip', (req, res) => res.json({ ip: req.ip, xff: req.headers['x-forwarded-for'] ?? null }));
 app.get('/api/agencia', (req, res) => res.json(datosAgencia())); // contacto y datos legales, para la web
 // Ciudades y países del pedido de aéreo: cambian solo con una versión nueva, el navegador las guarda una hora
 app.get('/api/ciudades', (req, res) => res.set('Cache-Control', 'public, max-age=3600').json(datosCiudades()));
