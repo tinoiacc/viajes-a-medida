@@ -2,7 +2,8 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/logo-v.png" />
+    <!-- El ícono de la pestaña y de los resultados de Google, que lo pide cuadrado -->
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#00558e" />
     <title>Valenti Viajes · Armá tu viaje a medida</title>
@@ -22,6 +23,11 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Valenti Viajes: armá tu viaje a medida" />
     <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- El nombre del sitio que muestra Google en los resultados -->
+    <script type="application/ld+json">
+      { "@context": "https://schema.org", "@type": "WebSite", "name": "Valenti Viajes", "url": "%VITE_URL_WEB%/" }
+    </script>
   </head>
   <body>
     <div id="root"></div>
