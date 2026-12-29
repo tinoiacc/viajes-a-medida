@@ -26,7 +26,6 @@ const LETRA = "'Nunito', 'Segoe UI', Arial, Helvetica, sans-serif";
 // La franja del título, según el correo
 const TEMAS = {
   azul: { fondo: C.azul, titulo: '#ffffff', etiqueta: C.amarillo, texto: C.crema },
-  amarillo: { fondo: C.amarillo, titulo: C.azul, etiqueta: C.azul, texto: C.azul },
   claro: { fondo: C.azulTenue, titulo: C.azul, etiqueta: C.azul, texto: C.tinta },
 };
 
@@ -128,6 +127,8 @@ export function armarCorreo({ tema, etiqueta, titulo, intro, preencabezado, piez
     ? `Teléfono y WhatsApp: <a href="https://wa.me/${agencia.whatsapp}" style="color:${C.amarillo};text-decoration:none;font-weight:700">${escapar(agencia.telefono)}</a><br>`
     : '';
 
+  // El fondo del logo va como degradado de un solo color: el modo oscuro de Gmail en el iPhone cambia
+  // los fondos lisos, pero no los degradados, y el logo sigue sobre un fondo claro
   const html = `<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -141,7 +142,7 @@ export function armarCorreo({ tema, etiqueta, titulo, intro, preencabezado, piez
 <div style="display:none;max-height:0;overflow:hidden">${escapar(preencabezado)}</div>
 ${tabla(`<tr><td align="center" style="padding:24px 12px">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;border-radius:24px;overflow:hidden;background:${C.papel}">
-    <tr><td class="relleno" style="padding:22px 32px">
+    <tr><td class="relleno" style="padding:22px 32px;background-image:linear-gradient(${C.papel},${C.papel})">
       <a href="${escapar(web)}"><img src="${escapar(web)}/logo-correo.png" width="180" alt="${escapar(agencia.nombre)}" style="display:block;border:0;width:180px;height:auto"></a>
     </td></tr>
     <tr><td class="relleno" style="padding:32px;background:${t.fondo}">

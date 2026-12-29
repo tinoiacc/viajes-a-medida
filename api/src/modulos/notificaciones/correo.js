@@ -150,11 +150,11 @@ export function correoPropuesta({ nombre, codigo: cod, tipo, cantidadOpciones, v
   return {
     asunto: `${t.propuesta} · ${cod}`,
     ...armarCorreo({
-      tema: 'amarillo',
+      tema: 'azul',
       etiqueta: 'Propuesta lista',
       titulo: t.propuesta,
-      intro: `Hola ${nombre}, te preparamos ${cuantas}. Entrá con tu código y tu apellido para verlas y elegir la que más te guste.`,
-      preencabezado: `Te preparamos ${cuantas}. Entrá a verlas con tu código ${cod}.`,
+      intro: `Hola ${nombre}, te preparamos ${cuantas}. Entrá con tu código y tu apellido para ver todos los detalles.`,
+      preencabezado: `Te preparamos ${cuantas}. Entrá con tu código ${cod}.`,
       piezas: [
         boton('Ver mis opciones', enlaceSeguimiento(cod)),
         ...(validaHasta ? [aviso(`Las tarifas valen hasta el ${momento(validaHasta)} (hora de Argentina). Después hay que volver a cotizarlas.`)] : []),

@@ -30,8 +30,9 @@ export async function registrarSolicitud(datos) {
     include: INCLUIR_DETALLE,
   });
 
-  // El correo lleva el código y un resumen de lo que pidió, para que lo confirme
-  await enviarCodigoSeguimiento({
+  // El correo lleva el código y un resumen de lo que pidió, para que lo confirme. No se espera a que
+  // salga: el cliente ya ve el código en pantalla
+  enviarCodigoSeguimiento({
     email: solicitud.email,
     nombre: solicitud.nombreCliente,
     codigo,
