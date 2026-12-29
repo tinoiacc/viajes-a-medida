@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Las páginas públicas, para los buscadores. Los paquetes se encuentran solos por los enlaces del inicio -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://www.valentiviajes.com.ar/</loc></url>
+  <url><loc>https://www.valentiviajes.com.ar/solicitud</loc></url>
+  <url><loc>https://www.valentiviajes.com.ar/aereo</loc></url>
+  <url><loc>https://www.valentiviajes.com.ar/nosotros</loc></url>
+  <url><loc>https://www.valentiviajes.com.ar/privacidad</loc></url>
+</urlset>

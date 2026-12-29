@@ -1,3 +1,5 @@
 # El panel del agente no se indexa en los buscadores
 User-agent: *
 Disallow: /agente
+
+Sitemap: https://www.valentiviajes.com.ar/sitemap.xml
