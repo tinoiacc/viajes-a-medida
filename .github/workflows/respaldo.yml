@@ -1,0 +1,49 @@
+name: Copia de seguridad
+
+on:
+  schedule:
+    - cron: '10 3 * * *' # todos los días a las 03:10
+      timezone: America/Argentina/Cordoba
+  workflow_dispatch: # permite correrla a mano desde la pestaña Actions
+
+permissions: {} # no necesita ningún permiso sobre el repositorio
+
+jobs:
+  respaldo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VERSION_POSTGRES: 18 # la misma versión que la base de producción
+    steps:
+      - name: Copiar la base
+        env:
+          URL_BASE: ${{ secrets.URL_BASE_PRODUCCION }}
+        run: |
+          docker run --rm "postgres:$VERSION_POSTGRES" pg_dump "$URL_BASE" --format=custom --no-owner --no-acl > copia.dump
+          # Si la copia no se puede leer, el proceso se corta acá
+          docker run --rm -i "postgres:$VERSION_POSTGRES" pg_restore --list < copia.dump > /dev/null
+
+      - name: Subir la copia a Dropbox
+        env:
+          CLAVE: ${{ secrets.DROPBOX_APP_KEY }}
+          SECRETO: ${{ secrets.DROPBOX_APP_SECRET }}
+          TOKEN_RENOVACION: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
+        run: |
+          TOKEN=$(curl -sS --fail https://api.dropboxapi.com/oauth2/token \
+            -u "$CLAVE:$SECRETO" \
+            -d grant_type=refresh_token \
+            -d "refresh_token=$TOKEN_RENOVACION" | jq -er .access_token)
+          echo "::add-mask::$TOKEN"
+
+          # Cada archivo lleva el número de día o de mes y reemplaza al anterior con ese nombre:
+          # quedan las copias del último mes y una por cada uno de los últimos 12 meses
+          DIA=$(TZ=America/Argentina/Cordoba date +%d)
+          MES=$(TZ=America/Argentina/Cordoba date +%m)
+          for DESTINO in "diarias/dia-$DIA" "mensuales/mes-$MES"; do
+            curl -sS --fail -o /dev/null https://content.dropboxapi.com/2/files/upload \
+              -H "Authorization: Bearer $TOKEN" \
+              -H "Dropbox-API-Arg: {\"path\": \"/$DESTINO.dump\", \"mode\": \"overwrite\"}" \
+              -H "Content-Type: application/octet-stream" \
+              --data-binary @copia.dump
+            echo "Copia subida: $DESTINO.dump"
+          done
