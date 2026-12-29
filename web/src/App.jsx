@@ -20,20 +20,24 @@ function useCambioDePantalla() {
   }, [pathname, tipo]);
 }
 
-// El título de la pestaña del navegador: el de la pantalla (handle.titulo en rutas.jsx) y la marca.
-// Ayuda a los buscadores y a quien tiene varias pestañas abiertas o usa un lector de pantalla
+// El título de la pestaña y la descripción que muestran los buscadores: los de la pantalla (handle en
+// rutas.jsx). Sin descripción propia, queda la general de index.html. El título también ayuda a quien
+// tiene varias pestañas abiertas o usa un lector de pantalla
 const TITULO_INICIO = 'Valenti Viajes';
-function useTituloDePestana() {
-  const titulo = useMatches().findLast((m) => m.handle?.titulo)?.handle.titulo;
+const etiquetaDescripcion = document.querySelector('meta[name="description"]');
+const DESCRIPCION_GENERAL = etiquetaDescripcion.content;
+function useTituloYDescripcion() {
+  const { titulo, descripcion } = useMatches().findLast((m) => m.handle)?.handle ?? {};
   useEffect(() => {
     document.title = titulo ? `${titulo} · Valenti Viajes` : TITULO_INICIO;
-  }, [titulo]);
+    etiquetaDescripcion.content = descripcion ?? DESCRIPCION_GENERAL;
+  }, [titulo, descripcion]);
 }
 
 // El marco de todas las pantallas: encabezado, la pantalla actual (Outlet, ver rutas.jsx) y pie
 export default function App() {
   useCambioDePantalla();
-  useTituloDePestana();
+  useTituloYDescripcion();
 
   return (
     <div className="app">
