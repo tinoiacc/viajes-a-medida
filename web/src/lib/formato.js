@@ -3,6 +3,11 @@ export const formatearFecha = (fecha) =>
   new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
     .format(new Date(fecha));
 
+// Las fechas de un viaje, sin repetir el mes ni el año si son los mismos: "10 – 20 de ene de 2027"
+export const formatearPeriodo = (desde, hasta) =>
+  new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+    .formatRange(new Date(desde), new Date(hasta));
+
 // Día y mes de una fecha del viaje, corto: 28/1
 export const formatearDiaMes = (fecha) =>
   new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'numeric', timeZone: 'UTC' }).format(new Date(fecha));

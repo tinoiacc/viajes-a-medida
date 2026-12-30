@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useSesion } from '../../lib/contextoSesion.js';
 import { ACLARACIONES } from '../../lib/paquetes.js';
+import { formatearFecha } from '../../lib/formato.js';
 import { prepararImagen } from '../../lib/imagen.js';
 import { Campo } from '../../componentes/Campo.jsx';
 import { PrecioPaquete } from '../../componentes/PrecioPaquete.jsx';
 
 const VACIO = {
   titulo: '', precio: '', moneda: 'USD', aclaracionPrecio: 'DESDE', informacion: '',
-  viajeDesde: '', viajeHasta: '', publicado: true, imagen: '',
+  viajeDesde: '', viajeHasta: '', mostrarHasta: '', publicado: true, imagen: '',
 };
 
 // Las fechas llegan como "2027-01-10T00:00:00.000Z"; el campo de fecha usa "2027-01-10"
@@ -39,7 +40,7 @@ function useImagenPaquete(agente, paquete) {
   return url;
 }
 
-// Publicado, oculto, o publicado pero con el viaje ya terminado (el cliente no lo ve)
+// Publicado, oculto, o publicado pero pasado su último día (el cliente no lo ve)
 function estadoDe(p) {
   if (!p.publicado) return { texto: 'Oculto', clase: 'estado-Baja' };
   if (p.vencido) return { texto: 'Vencido', clase: 'estado-Vencido' };
@@ -104,7 +105,7 @@ export function Paquetes() {
         <div className="tarjeta tabla-contenedor">
           <table className="tabla">
             <thead>
-              <tr><th>Foto</th><th>Paquete</th><th>Precio</th><th>Estado</th><th>Acciones</th></tr>
+              <tr><th>Foto</th><th>Paquete</th><th>Precio</th><th>Mostrar hasta</th><th>Estado</th><th>Acciones</th></tr>
             </thead>
             <tbody>
               {paquetes.map((p) => {
@@ -114,6 +115,7 @@ export function Paquetes() {
                     <td><Miniatura agente={agente} paquete={p} /></td>
                     <td><strong>{p.titulo}</strong></td>
                     <td><PrecioPaquete paquete={p} /></td>
+                    <td>{formatearFecha(p.mostrarHasta)}</td>
                     <td><span className={`estado ${estado.clase}`}>{estado.texto}</span></td>
                     <td className="acciones-fila">
                       <button type="button" className="boton-enlace enlace" onClick={() => abrir(p)}>Editar</button>
@@ -126,8 +128,8 @@ export function Paquetes() {
         </div>
       )}
       <p className="texto-suave">
-        Un paquete <strong>vencido</strong> tiene el viaje ya terminado: el cliente no lo ve. Para volver a
-        mostrarlo, cambiale las fechas.
+        Un paquete <strong>vencido</strong> ya pasó su último día: el cliente no lo ve. Vuelve a mostrarse al
+        cambiarle la fecha &quot;Mostrar hasta&quot;.
       </p>
     </>
   );
@@ -141,6 +143,7 @@ function FormularioPaquete({ agente, paquete, alGuardar, alCancelar }) {
       aclaracionPrecio: paquete.aclaracionPrecio ?? '',
       viajeDesde: aCampoFecha(paquete.viajeDesde),
       viajeHasta: aCampoFecha(paquete.viajeHasta),
+      mostrarHasta: aCampoFecha(paquete.mostrarHasta),
       imagen: '', // vacía: se mantiene la que ya tiene
     }
     : VACIO);
@@ -172,6 +175,7 @@ function FormularioPaquete({ agente, paquete, alGuardar, alCancelar }) {
       informacion: datos.informacion,
       viajeDesde: datos.viajeDesde || null,
       viajeHasta: datos.viajeHasta || null,
+      mostrarHasta: datos.mostrarHasta,
       publicado: datos.publicado,
       imagen: datos.imagen || undefined,
     };
@@ -227,7 +231,7 @@ function FormularioPaquete({ agente, paquete, alGuardar, alCancelar }) {
 
       <Campo
         etiqueta="Información"
-        ayuda={`Fechas, pasajeros, qué incluye… Se muestra tal cual la escribís. ${datos.informacion.length}/3000`}
+        ayuda={`Pasajeros, qué incluye… Se muestra tal cual la escribís. ${datos.informacion.length}/3000`}
         error={errores.informacion}
       >
         <textarea rows="10" maxLength={3000} value={datos.informacion}
@@ -235,13 +239,18 @@ function FormularioPaquete({ agente, paquete, alGuardar, alCancelar }) {
       </Campo>
 
       <div className="fila">
-        <Campo etiqueta="Se puede viajar desde" error={errores.viajeDesde}
-          ayuda="Opcional. No se muestra: sirve para el filtro por fecha y para ocultar el paquete cuando el viaje ya pasó">
+        <Campo etiqueta="Inicio del viaje" error={errores.viajeDesde}
+          ayuda="Opcional. El cliente ve las fechas del viaje y puede filtrar por ellas">
           <input type="date" value={datos.viajeDesde} onChange={(e) => cambiar('viajeDesde', e.target.value)} />
         </Campo>
-        <Campo etiqueta="Hasta" error={errores.viajeHasta}>
+        <Campo etiqueta="Fin del viaje" error={errores.viajeHasta}>
           <input type="date" min={datos.viajeDesde} value={datos.viajeHasta}
             onChange={(e) => cambiar('viajeHasta', e.target.value)} />
+        </Campo>
+        <Campo etiqueta="Mostrar hasta" error={errores.mostrarHasta}
+          ayuda="El último día que se ve el paquete. El cliente no ve esta fecha">
+          <input type="date" max={datos.viajeDesde} value={datos.mostrarHasta}
+            onChange={(e) => cambiar('mostrarHasta', e.target.value)} />
         </Campo>
       </div>
 

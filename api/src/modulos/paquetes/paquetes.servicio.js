@@ -7,12 +7,9 @@ import { tipoCambioVigente } from '../parametros/tipoCambio.servicio.js';
 // La imagen no viaja en los listados: se pide aparte, con su propia dirección
 const SIN_IMAGEN = { omit: { imagen: true } };
 
-// Lo que ve el cliente: publicado y con el viaje sin terminar (o sin fechas). Un paquete vencido
-// no se borra: queda en el panel del agente, que puede cambiarle las fechas y volver a mostrarlo
-const visibleAlCliente = () => ({
-  publicado: true,
-  OR: [{ viajeHasta: null }, { viajeHasta: { gte: hoyUTC() } }],
-});
+// Lo que ve el cliente: publicado y hasta su último día ("mostrar hasta"). Un paquete vencido
+// no se borra: queda en el panel del agente, que puede cambiarle la fecha y volver a mostrarlo
+const visibleAlCliente = () => ({ publicado: true, mostrarHasta: { gte: hoyUTC() } });
 
 // pesosPorDolar: el tipo de cambio vigente (null si todavía no se cargó)
 function aRespuesta(p, pesosPorDolar, hoy = hoyUTC()) {
@@ -24,7 +21,7 @@ function aRespuesta(p, pesosPorDolar, hoy = hoyUTC()) {
     precio,
     // En dólares, para que el cliente pueda filtrar y ordenar paquetes de distintas monedas
     precioUsd,
-    vencido: p.viajeHasta !== null && p.viajeHasta < hoy,
+    vencido: p.mostrarHasta < hoy,
   };
 }
 

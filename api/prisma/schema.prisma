@@ -305,10 +305,11 @@ model PaqueteAgencia {
   moneda            String    @db.VarChar(3)
   aclaracionPrecio  String?   @map("aclaracion_precio") @db.VarChar(20)
   informacion       String    @db.VarChar(3000)
-  // Para el filtro por fecha del cliente y para ocultar el paquete cuando el viaje ya pasó.
-  // Las fechas que se le muestran al cliente van escritas en "informacion"
+  // Las fechas del viaje: el cliente las ve y filtra por ellas
   viajeDesde        DateTime? @map("viaje_desde") @db.Date
   viajeHasta        DateTime? @map("viaje_hasta") @db.Date
+  // El último día que el cliente ve el paquete
+  mostrarHasta      DateTime  @map("mostrar_hasta") @db.Date
   imagen            Bytes
   imagenTipo        String    @map("imagen_tipo") @db.VarChar(20)
   publicado         Boolean   @default(true)

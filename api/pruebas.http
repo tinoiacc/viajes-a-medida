@@ -787,6 +787,7 @@ Authorization: Bearer {{login.response.body.token}}
   "informacion": "7 noches con desayuno, traslados y excursión al Cerro Catedral.",
   "viajeDesde": "{{$localDatetime 'YYYY-MM-DD' 120 d}}",
   "viajeHasta": "{{$localDatetime 'YYYY-MM-DD' 127 d}}",
+  "mostrarHasta": "{{$localDatetime 'YYYY-MM-DD' 110 d}}",
   "imagen": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
 }
 
@@ -806,6 +807,7 @@ Authorization: Bearer {{login.response.body.token}}
   "precio": 100,
   "moneda": "USD",
   "informacion": "No debería guardarse.",
+  "mostrarHasta": "{{$localDatetime 'YYYY-MM-DD' 110 d}}",
   "imagen": "data:image/png;base64,PGh0bWw+PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0PjwvaHRtbD4="
 }
 
@@ -819,10 +821,11 @@ Authorization: Bearer {{login.response.body.token}}
   "precio": 1e15,
   "moneda": "USD",
   "informacion": "No debería guardarse.",
+  "mostrarHasta": "{{$localDatetime 'YYYY-MM-DD' 110 d}}",
   "imagen": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
 }
 
-### Viaje que ya pasó: sigue en el panel (vencido: true) pero desaparece de la lista pública
+### Pasó su "mostrar hasta": sigue en el panel (vencido: true) pero desaparece de la lista pública
 PUT {{api}}/panel/paquetes/{{paquete.response.body.id}}
 Content-Type: application/json
 Authorization: Bearer {{login.response.body.token}}
@@ -833,8 +836,9 @@ Authorization: Bearer {{login.response.body.token}}
   "moneda": "USD",
   "aclaracionPrecio": "POR_PERSONA",
   "informacion": "7 noches con desayuno, traslados y excursión al Cerro Catedral.",
-  "viajeDesde": "2025-02-01",
-  "viajeHasta": "2025-02-08"
+  "viajeDesde": "{{$localDatetime 'YYYY-MM-DD' 120 d}}",
+  "viajeHasta": "{{$localDatetime 'YYYY-MM-DD' 127 d}}",
+  "mostrarHasta": "2025-01-31"
 }
 
 ### Listado del agente: todos los paquetes, con "vencido"
@@ -844,7 +848,7 @@ Authorization: Bearer {{login.response.body.token}}
 ### El paquete vencido ya no se ve en público → 404
 GET {{api}}/paquetes/{{paquete.response.body.id}}
 
-### Fechas de nuevo en el futuro, pero oculto (publicado: false) → tampoco se ve en público
+### "Mostrar hasta" de nuevo en el futuro, pero oculto (publicado: false) → tampoco se ve en público
 PUT {{api}}/panel/paquetes/{{paquete.response.body.id}}
 Content-Type: application/json
 Authorization: Bearer {{login.response.body.token}}
@@ -856,6 +860,7 @@ Authorization: Bearer {{login.response.body.token}}
   "informacion": "7 noches con desayuno, traslados y excursión al Cerro Catedral.",
   "viajeDesde": "{{$localDatetime 'YYYY-MM-DD' 120 d}}",
   "viajeHasta": "{{$localDatetime 'YYYY-MM-DD' 127 d}}",
+  "mostrarHasta": "{{$localDatetime 'YYYY-MM-DD' 110 d}}",
   "publicado": false
 }
 

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { esquemaAltaPaquete, esquemaEdicionPaquete } from '../src/modulos/paquetes/paquetes.esquemas.js';
+import { hoyUTC } from '../src/modulos/catalogo/estadoServicio.js';
 
 // Los primeros bytes de cada formato, más un relleno: alcanza para probar la verificación de la firma
 const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(16)]);
@@ -12,6 +13,7 @@ const base = {
   precio: 1250,
   moneda: 'USD',
   informacion: '7 noches con desayuno y excursiones.',
+  mostrarHasta: '2027-01-25',
   imagen: comoDataUrl('image/png', PNG),
 };
 
@@ -77,6 +79,14 @@ describe('Esquema del paquete', () => {
     expect(camposConError(esquemaAltaPaquete, { ...base, viajeDesde: '2027-02-01' })).toEqual(['viajeHasta']);
     expect(camposConError(esquemaAltaPaquete, { ...base, viajeDesde: '2027-02-08', viajeHasta: '2027-02-01' })).toEqual(['viajeHasta']);
   });
+
+  it('"mostrar hasta" es obligatoria y no puede pasar el inicio del viaje', () => {
+    const viaje = { ...base, viajeDesde: '2027-02-01', viajeHasta: '2027-02-08' };
+    expect(camposConError(esquemaAltaPaquete, { ...base, mostrarHasta: '' })).toEqual(['mostrarHasta']);
+    expect(camposConError(esquemaAltaPaquete, { ...base, mostrarHasta: null })).toEqual(['mostrarHasta']);
+    expect(camposConError(esquemaAltaPaquete, { ...viaje, mostrarHasta: '2027-02-01' })).toEqual([]);
+    expect(camposConError(esquemaAltaPaquete, { ...viaje, mostrarHasta: '2027-02-02' })).toEqual(['mostrarHasta']);
+  });
 });
 
 // La base se reemplaza por una simulada: alcanza para ver qué se le pide y qué se responde
@@ -107,11 +117,10 @@ describe('Paquetes que ve el cliente', () => {
     db.tipoCambio = { pesosPorDolar: '1000', fecha: new Date() };
   });
 
-  it('pide solo los publicados con el viaje sin terminar (o sin fechas), y nunca la imagen', async () => {
+  it('pide solo los publicados que no pasaron su último día, y nunca la imagen', async () => {
     await listarPublicados();
     const [{ where, omit }] = db.pedidos;
-    expect(where.publicado).toBe(true);
-    expect(where.OR).toEqual([{ viajeHasta: null }, { viajeHasta: { gte: expect.any(Date) } }]);
+    expect(where).toEqual({ publicado: true, mostrarHasta: { gte: expect.any(Date) } });
     expect(omit).toEqual({ imagen: true });
   });
 
@@ -125,17 +134,17 @@ describe('Paquetes que ve el cliente', () => {
 
   it('al agente le marca los vencidos y le pasa el precio a dólares', async () => {
     db.paquetes = [
-      { id: 1, precio: '1500000', moneda: 'ARS', viajeHasta: new Date('2020-01-10') },
-      { id: 2, precio: '900', moneda: 'USD', viajeHasta: null },
+      { id: 1, precio: '1500000', moneda: 'ARS', mostrarHasta: new Date('2020-01-10') },
+      { id: 2, precio: '900', moneda: 'USD', mostrarHasta: hoyUTC() },
     ];
-    const [viejo, sinFechas] = await listarTodos();
+    const [viejo, ultimoDia] = await listarTodos();
     expect(viejo).toMatchObject({ vencido: true, precio: 1500000, precioUsd: 1500 });
-    expect(sinFechas).toMatchObject({ vencido: false, precio: 900, precioUsd: 900 });
+    expect(ultimoDia).toMatchObject({ vencido: false, precio: 900, precioUsd: 900 });
   });
 
   it('sin tipo de cambio cargado, un paquete en pesos queda sin precio en dólares', async () => {
     db.tipoCambio = null;
-    db.paquetes = [{ id: 1, precio: '1500000', moneda: 'ARS', viajeHasta: null }];
+    db.paquetes = [{ id: 1, precio: '1500000', moneda: 'ARS', mostrarHasta: hoyUTC() }];
     const [paquete] = await listarTodos();
     expect(paquete).toMatchObject({ precio: 1500000, precioUsd: null });
   });

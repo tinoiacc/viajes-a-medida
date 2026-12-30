@@ -5,6 +5,7 @@ import { ACLARACIONES } from '../../lib/paquetes.js';
 import { sinAcentos } from '../../lib/formato.js';
 import { Campo } from '../../componentes/Campo.jsx';
 import { PrecioPaquete } from '../../componentes/PrecioPaquete.jsx';
+import { TituloPaquete } from '../../componentes/TituloPaquete.jsx';
 import { MensajeAgencia } from '../../componentes/MensajeAgencia.jsx';
 
 const FILTROS_INICIALES = { texto: '', mes: '', anio: '', precioMax: '', orden: 'nuevos' };
@@ -163,7 +164,7 @@ export function PaquetesPublicados() {
               {/* Las fotos de la grilla están más abajo en la página: se cargan cuando se acercan a la pantalla */}
               <img src={urlImagenPaquete(p)} alt="" loading="lazy" />
               <div className="pie-paquete">
-                <h3>{p.titulo}</h3>
+                <TituloPaquete paquete={p} nivel="h3" />
                 <PrecioPaquete paquete={p} />
               </div>
             </NavLink>
@@ -211,7 +212,7 @@ export function DetallePaquete() {
             alt vacío porque el título va justo al lado (si no, el lector de pantalla lo diría dos veces) */}
         <img className="imagen-paquete" src={urlImagenPaquete(paquete)} alt="" fetchPriority="high" />
         <div className="portada-paquete-texto">
-          <h1>{paquete.titulo}</h1>
+          <TituloPaquete paquete={paquete} nivel="h1" />
           <PrecioPaquete paquete={paquete} />
         </div>
       </div>

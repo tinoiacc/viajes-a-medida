@@ -36,14 +36,16 @@ const campos = {
   informacion: z.string({ message: 'Escriba la información del paquete' }).trim()
     .min(1, { message: 'Escriba la información del paquete' })
     .max(3000, { message: 'La información no puede superar los 3000 caracteres' }),
-  // Fechas del viaje (opcionales): sirven para el filtro del cliente y para ocultar el paquete
-  // cuando el viaje ya pasó. Las que se le muestran al cliente van escritas en "informacion"
+  // Fechas del viaje (opcionales): el cliente las ve y filtra por ellas
   viajeDesde: z.coerce.date({ message: 'La fecha no es válida' }).nullable().optional(),
   viajeHasta: z.coerce.date({ message: 'La fecha no es válida' }).nullable().optional(),
+  // El último día que el cliente ve el paquete
+  mostrarHasta: z.string({ message: 'Indique hasta qué día se muestra' })
+    .pipe(z.coerce.date({ message: 'Indique hasta qué día se muestra' })),
   publicado: z.boolean().default(true),
 };
 
-// Las fechas son opcionales, pero van las dos juntas y en orden
+// Las fechas del viaje van las dos juntas y en orden, y el paquete no se muestra con el viaje ya empezado
 const conFechasValidas = (esquema) => esquema
   .refine((p) => !p.viajeDesde === !p.viajeHasta, {
     message: 'Indique las dos fechas o ninguna',
@@ -52,6 +54,10 @@ const conFechasValidas = (esquema) => esquema
   .refine((p) => !p.viajeDesde || !p.viajeHasta || p.viajeHasta >= p.viajeDesde, {
     message: 'La fecha final es anterior a la inicial',
     path: ['viajeHasta'],
+  })
+  .refine((p) => !p.viajeDesde || p.mostrarHasta <= p.viajeDesde, {
+    message: 'No puede ser posterior al inicio del viaje',
+    path: ['mostrarHasta'],
   });
 
 // Al crear, la imagen es obligatoria; al editar, si no viene se mantiene la anterior

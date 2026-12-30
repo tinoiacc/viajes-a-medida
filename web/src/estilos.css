@@ -722,6 +722,7 @@ p { margin: 0 0 0.75rem; }
 .pie-paquete .precio-paquete { align-self: flex-end; transform: rotate(3deg); transition: transform 0.3s; }
 .tarjeta-paquete:hover .pie-paquete .precio-paquete { transform: rotate(-2deg) scale(1.05); }
 .pie-paquete h3 { margin: 0; font-size: 1.45rem; line-height: 1.05; text-shadow: 0 2px 12px rgba(0, 63, 106, 0.5); }
+.fechas-paquete { margin: 6px 0 0; font-weight: 700; text-shadow: 0 2px 12px rgba(0, 63, 106, 0.5); }
 
 .precio-paquete { display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--texto-suave); }
 .precio-paquete strong { font-size: 1.15rem; letter-spacing: 0; color: var(--azul); }

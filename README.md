@@ -23,7 +23,7 @@ En pantalla el prototipo lleva la marca de **Valenti Viajes**, la agencia sobre 
 | Agente | Cargar el aéreo, reemplazar, agregar o quitar servicios, descartar opciones y validar la propuesta | HU-13, HU-14 |
 | Agente | Cambiar el estado de la solicitud, solo a los estados permitidos (al desestimarla, el cliente recibe un aviso por correo) | HU-15 |
 | Cliente | Ver los paquetes de la agencia en la página principal, filtrarlos (texto, mes, año, precio) y consultar uno por WhatsApp | Mejora posterior |
-| Agente | Crear, editar, publicar u ocultar paquetes con imagen (las fotos grandes se achican antes de subirse); los vencidos dejan de verse solos | Mejora posterior |
+| Agente | Crear, editar, publicar u ocultar paquetes con imagen (las fotos grandes se achican antes de subirse); cada uno deja de verse solo después de su fecha *Mostrar hasta* | Mejora posterior |
 | Cliente | *Pedí tu aéreo*: pedir la cotización de un pasaje (ida y vuelta, solo ida o varios destinos, como Córdoba → Miami → Los Ángeles → Córdoba), con preferencias opcionales, documentación y servicios adicionales; seguirlo con el mismo código y elegir una opción por WhatsApp | Mejora posterior |
 | Agente | Ver por qué el motor puso cada opción en su lugar: su puntaje, con las partes de precio y confort y el peso que les dio la prioridad del cliente, y cuántas combinaciones comparó | Mejora posterior |
 | Agente | Cargar las temporadas de un hotel como tarifas del mismo servicio: el motor cobra la estadía noche por noche y, si cruza dos temporadas, usa las dos (el cliente ve una sola estadía) | Mejora posterior |
@@ -149,7 +149,7 @@ La base arranca vacía, salvo la lista de destinos. Desde el panel del agente:
 4. **Cliente:** *Consultá tu solicitud* con el código y el apellido: aparecen las opciones.
 5. **Agente:** pestaña *Catálogo* → *Importar CSV* con la plantilla (*Descargar la plantilla*): las filas con errores se informan una por una y las demás se cargan.
 6. **Agente:** pestaña *Catálogo* → *Mantenimiento* → editar una tarifa, poner una vigencia que ya pasó para verlo como *Vencido* y dar de baja un servicio: ninguno de los dos vuelve a aparecer al armar opciones.
-7. **Agente:** pestaña *Paquetes* → *Nuevo paquete* con una foto del celular (se achica sola) y fechas de viaje.
+7. **Agente:** pestaña *Paquetes* → *Nuevo paquete* con una foto del celular (se achica sola), las fechas del viaje y hasta qué día se muestra.
 8. **Cliente:** en el inicio, *Paquetes Disponibles* → filtrar, abrir el paquete y *Enviar por WhatsApp* (aparece si `TELEFONO_AGENCIA` está cargado).
 9. **Agente:** desestimar otra solicitud: pide confirmación y al cliente le llega un aviso por correo.
 10. **Cliente:** *Pedí tu aéreo* → *Varios destinos*: Córdoba → Miami, a los tres días Miami → Los Ángeles (se puede buscar "los angeles" o "LAX") y la vuelta a Córdoba. Con 2 adultos y un bebé (los pasajeros van por categoría: adultos, niños de 2 a 11 y bebés menores de 2, sin edades); como pasa por EE.UU., aparecen las preguntas del pasaporte y la visa.
@@ -184,6 +184,7 @@ El pie muestra los datos de contacto y legales que estén cargados en `api/.env`
 | `PORT` | Puerto de la API | `3000` |
 | `FRONTEND_URL` | Dirección de la web: origen permitido (CORS) y base de los enlaces y del logo de los correos | `http://localhost:5173` (en producción, el dominio) |
 | `BLOQUEO_MINUTOS` | Minutos de bloqueo al pasar los límites de intentos (ver abajo) | `15` |
+| `TZ` | Zona horaria del servidor: define qué día es "hoy" para los vencimientos | `America/Argentina/Cordoba` |
 | `TRUST_PROXY` | Proxy de confianza en producción (ver abajo). Vacío en desarrollo | `1` o `10.0.0.0/8` |
 | `RESEND_API_KEY` | Clave de Resend (opcional) | `re_…` |
 | `CORREO_REMITENTE` | Remitente de los correos (opcional) | `Valenti Viajes <onboarding@resend.dev>` |
@@ -220,7 +221,7 @@ Estos contadores **viven en la memoria de la API**: se reinician cada vez que la
 
 ## Pruebas
 
-**Pruebas automáticas** de la máquina de estados, de los motores de precios y de ensamblaje, del mantenimiento y la importación del catálogo, de la lista de destinos y de países, de los márgenes y el tipo de cambio, de los límites de intentos, de la configuración, de la validación de la solicitud y sus preferencias (con *otro destino*), de los paquetes, de los datos de la agencia (contacto, mapa y legales), de los correos y de *Pedí tu aéreo* (pedido, cotización, lista de ciudades y lo que ve el cliente) (179 pruebas):
+**Pruebas automáticas** de la máquina de estados, de los motores de precios y de ensamblaje, del mantenimiento y la importación del catálogo, de la lista de destinos y de países, de los márgenes y el tipo de cambio, de los límites de intentos, de la configuración, de la validación de la solicitud y sus preferencias (con *otro destino*), de los paquetes, de los datos de la agencia (contacto, mapa y legales), de los correos y de *Pedí tu aéreo* (pedido, cotización, lista de ciudades y lo que ve el cliente) (180 pruebas):
 
 ```bash
 cd api
